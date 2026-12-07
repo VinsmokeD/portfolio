@@ -8,6 +8,7 @@ import { Profile } from "./schema.ts";
 export const profile = Profile.parse({
   name: "Mahmoud Allabadi",
   fullName: "Mahmoud Mohammad Jaber Allabadi",
+  nameAr: "محمود اللبدي",
   headline: "Offensive security and detection engineering",
   positioning: "I build the range, attack it, and write the detections that catch the attack.",
   based: "Jordan",
@@ -15,6 +16,8 @@ export const profile = Profile.parse({
   links: {
     linkedin: "https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/",
     github: "https://github.com/VinsmokeD",
+    hackthebox: "https://profile.hackthebox.com/profile/019c57c2-9262-70f2-8d6c-1a19c9e6a68d",
+    tryhackme: "https://tryhackme.com/p/MahmoudMJL",
   },
   githubUser: "VinsmokeD",
   education: [

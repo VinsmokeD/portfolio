@@ -22,10 +22,10 @@ const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.fullName,
-  alternateName: profile.name,
   jobTitle: profile.headline,
   url: site.href,
-  sameAs: [profile.links.linkedin, profile.links.github],
+  sameAs: Object.values(profile.links),
+  alternateName: [profile.name, profile.nameAr],
   alumniOf: { "@type": "CollegeOrUniversity", name: "University of Jordan" },
   knowsLanguage: profile.languages,
 };

@@ -41,11 +41,12 @@ export type SkyRepo = z.infer<typeof SkyRepo>;
 export const Profile = z.object({
   name: z.string(),
   fullName: z.string(),
+  nameAr: z.string(),
   headline: z.string(),
   positioning: z.string(),
   based: z.string(),
   email: z.email(),
-  links: z.object({ linkedin: z.url(), github: z.url() }),
+  links: z.object({ linkedin: z.url(), github: z.url(), hackthebox: z.url(), tryhackme: z.url() }),
   githubUser: z.string(),
   education: z.array(Role),
   experience: z.array(Role),

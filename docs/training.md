@@ -6,7 +6,7 @@ site is down. Free.
 
 ## TryHackMe
 
-Set `THM_USERNAME` in `apps/api/wrangler.jsonc`. No key is needed: it reads your public profile.
+No key is needed: it reads your public profile.
 Your profile must be public (TryHackMe > Settings > Profile privacy).
 
 ## Hack The Box

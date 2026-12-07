@@ -5,8 +5,9 @@ import type { AppEnv, Env } from "../env.ts";
  * Hack The Box and TryHackMe stats, public data only, cached for six hours and refreshed by the cron.
  *
  * - TryHackMe: the public profile endpoint, no key. tryhackme.com/api/v2/public-profile?username=…
- * - Hack The Box: the v4 profile endpoint needs a personal App Token (free, HTB account settings),
- *   kept as the HTB_APP_TOKEN secret. Without it, only the profile link is shown.
+ * - Hack The Box: profiles now live at profile.hackthebox.com/profile/<uuid> and show no public stats.
+ *   With a personal App Token (free, HTB account settings, the HTB_APP_TOKEN secret) we read rank,
+ *   points and owns from the labs API. Without it, the card shows the handle and the profile link.
  *
  * Both upstreams are unofficial and change without notice, so every field is optional, numbers are
  * checked, and the last good result is kept when an upstream fails.
@@ -54,14 +55,14 @@ export function shapeThm(username: string, raw: unknown): Training {
   };
 }
 
-export function shapeHtb(userId: string, raw: unknown): Training {
+export function shapeHtb(profileId: string, handle: string, raw: unknown): Training {
   const p = ((raw as { profile?: Record<string, unknown> } | null)?.profile ?? {}) as Record<string, unknown>;
   const userOwns = num(p.user_owns);
   const systemOwns = num(p.system_owns);
   return {
     platform: "hackthebox",
-    handle: str(p.name) ?? userId,
-    url: `https://app.hackthebox.com/profile/${encodeURIComponent(userId)}`,
+    handle: str(p.name) ?? handle,
+    url: `https://profile.hackthebox.com/profile/${encodeURIComponent(profileId)}`,
     rank: str(p.rank) !== "0" ? str(p.rank) : null,
     points: num(p.points) || null,
     solved: userOwns != null || systemOwns != null ? (userOwns ?? 0) + (systemOwns ?? 0) : null,
@@ -92,21 +93,26 @@ export async function loadTraining(env: Env): Promise<Training[]> {
       ),
     );
   }
-  if (env.HTB_USER_ID && /^\d{1,10}$/.test(env.HTB_USER_ID)) {
-    const id = env.HTB_USER_ID;
-    out.push(
-      (env.HTB_APP_TOKEN
-        ? getJson(`https://labs.hackthebox.com/api/v4/user/profile/basic/${id}`, {
-            authorization: `Bearer ${env.HTB_APP_TOKEN}`,
-          })
-        : Promise.resolve(null)
-      ).then((raw) => shapeHtb(id, raw)),
-    );
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (env.HTB_PROFILE_ID && uuid.test(env.HTB_PROFILE_ID)) {
+    const id = env.HTB_PROFILE_ID;
+    out.push(loadHtbStats(env.HTB_APP_TOKEN).then((raw) => shapeHtb(id, env.HTB_HANDLE ?? "", raw)));
   }
   return (await Promise.all(out)).filter((t): t is Training => t !== null);
 }
 
-const CACHE_KEY = "https://cache.internal/training/v1";
+/** The token identifies its owner, so we ask who that is, then read their public profile. */
+async function loadHtbStats(token: string | undefined): Promise<unknown | null> {
+  if (!token) return null;
+  const auth = { authorization: `Bearer ${token}` };
+  const me = (await getJson("https://labs.hackthebox.com/api/v4/user/info", auth)) as {
+    info?: { id?: unknown };
+  } | null;
+  const id = num(me?.info?.id);
+  return id ? getJson(`https://labs.hackthebox.com/api/v4/user/profile/basic/${id}`, auth) : null;
+}
+
+const CACHE_KEY = "https://cache.internal/training/v2";
 
 /** Keeps the previous value for any platform whose upstream returned nothing useful this time. */
 function merge(fresh: Training[], previous: Training[]): Training[] {

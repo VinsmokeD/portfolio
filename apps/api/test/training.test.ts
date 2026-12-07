@@ -14,9 +14,13 @@ describe("training profiles", () => {
   });
 
   it("shapes a Hack The Box profile and adds owns", () => {
-    const t = shapeHtb("123", { profile: { name: "neo", rank: "Hacker", points: 40, user_owns: 10, system_owns: 7 } });
+    const id = "019c57c2-9262-70f2-8d6c-1a19c9e6a68d";
+    const t = shapeHtb(id, "VinsmokeDM", {
+      profile: { name: "neo", rank: "Hacker", points: 40, user_owns: 10, system_owns: 7 },
+    });
     expect(t).toMatchObject({ handle: "neo", rank: "Hacker", points: 40, solved: 17 });
-    expect(t.url).toBe("https://app.hackthebox.com/profile/123");
+    expect(t.url).toBe(`https://profile.hackthebox.com/profile/${id}`);
+    expect(shapeHtb(id, "VinsmokeDM", null)).toMatchObject({ handle: "VinsmokeDM", rank: null });
   });
 
   it("survives garbage without leaking markup", () => {
@@ -25,6 +29,6 @@ describe("training profiles", () => {
     expect(t.points).toBeNull();
     expect(t.badges).toBeNull();
     expect(shapeThm("x", { data: { rank: 0, topPercentage: 0 } })).toMatchObject({ rank: null, topPercent: null });
-    expect(shapeHtb("1", null)).toMatchObject({ handle: "1", rank: null, solved: null });
+    expect(shapeHtb("x", "h", null)).toMatchObject({ handle: "h", rank: null, solved: null });
   });
 });

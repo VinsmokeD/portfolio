@@ -43,9 +43,10 @@
     // Live presence. Fill in to switch it on (see docs/presence.md). Both are public identifiers.
     "DISCORD_USER_ID": "",
     "LASTFM_USER": "",
-    // Hack The Box numeric user id and TryHackMe username, both public. See docs/training.md.
-    "HTB_USER_ID": "",
-    "THM_USERNAME": ""
+    // Public profile handles. See docs/training.md.
+    "HTB_PROFILE_ID": "019c57c2-9262-70f2-8d6c-1a19c9e6a68d",
+    "HTB_HANDLE": "VinsmokeDM",
+    "THM_USERNAME": "MahmoudMJL"
   },
   // Workers AI always runs remotely, also in local dev: it then spends the same free daily allowance.
   "ai": { "binding": "AI", "remote": true },

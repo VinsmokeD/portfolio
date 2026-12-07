@@ -13,7 +13,8 @@ export interface Env {
   TURNSTILE_SITE_KEY: string;
   DISCORD_USER_ID?: string;
   LASTFM_USER?: string;
-  HTB_USER_ID?: string;
+  HTB_PROFILE_ID?: string;
+  HTB_HANDLE?: string;
   THM_USERNAME?: string;
 
   SESSION_SECRET: string;
