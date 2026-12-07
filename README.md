@@ -1,0 +1,16 @@
+# allabadi
+
+Mahmoud Allabadi's portfolio: a cinematic WebGL night scene, a small security-minded edge API, and the
+automation around them. Runs entirely on free tiers.
+
+```sh
+pnpm install          # Node 26 LTS, pnpm 12
+pnpm dev              # site on :4321, API via `pnpm --filter @allabadi/api dev` on :8787
+pnpm ci               # lint, typecheck, test, build: exactly what CI runs
+pnpm import:legacy    # re-import the 3D design artifact into apps/web
+```
+
+- [Architecture and security](docs/ARCHITECTURE.md)
+- [Going live for free](docs/setup.md)
+- [Live presence: Discord, Spotify, Apple Music](docs/presence.md)
+- [Security policy](SECURITY.md)

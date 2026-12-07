@@ -1,0 +1,8 @@
+/* Where the Turnstile check appears if Cloudflare needs the visitor to click. */
+.ts-box {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+}

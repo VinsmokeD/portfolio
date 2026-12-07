@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import "../../styles/pages.css";
+
+const posts = (await getCollection("writeups", (p) => import.meta.env.DEV || !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+<Base title="Write-ups: Mahmoud Allabadi" description="CTF write-ups, security research and lab notes.">
+  <main class="page">
+    <a class="back" href="/">Back to the night sky</a>
+    <h1>Write-ups</h1>
+    <p class="lede">CTF solutions, research notes and lab reports.</p>
+    {posts.length === 0 && <p class="muted">The first write-ups are on their way.</p>}
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <a href={`/writeups/${p.id}/`}>{p.data.title}</a>
+          <span class="muted">{p.data.date.toISOString().slice(0, 10)} · {p.data.kind}</span>
+          <p>{p.data.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>

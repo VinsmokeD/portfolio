@@ -1,0 +1,166 @@
+import { Profile } from "./schema.ts";
+
+/**
+ * Single source of truth for facts about Mahmoud.
+ * The web app renders from it and the AI guide answers only from it.
+ * Edit here, never in prompts.
+ */
+export const profile = Profile.parse({
+  name: "Mahmoud Allabadi",
+  fullName: "Mahmoud Mohammad Jaber Allabadi",
+  headline: "Cyber security engineer and full-stack builder",
+  based: "Jordan",
+  email: "mahmoudmallabadi@gmail.com",
+  links: {
+    linkedin: "https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/",
+    github: "https://github.com/VinsmokeD",
+  },
+  githubUser: "VinsmokeD",
+  education: [
+    {
+      title: "B.Sc. Cyber Security",
+      where: "University of Jordan, 2026",
+      summary: "Graduation project: Parallax, a red and blue cyber range.",
+    },
+  ],
+  experience: [
+    {
+      title: "Offensive security intern",
+      where: "Green Circle for Cybersecurity, 2025-2026",
+      summary: "Built SUPERNOVA, a team network vulnerability scanner.",
+      unconfirmed: true,
+    },
+    {
+      title: "AI security research",
+      where: "Hayyan Horizons, 2026",
+      summary: "OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.",
+      unconfirmed: true,
+    },
+  ],
+  skills:
+    "Python, TypeScript, JavaScript. FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Elasticsearch, Filebeat, Splunk. Network scanning, detection engineering, Active Directory, LLM security.",
+  languages: ["Arabic", "English"],
+  projects: [
+    {
+      id: "parallax",
+      name: "Parallax",
+      role: "Graduation project, University of Jordan, 2026. Team build.",
+      line: "A red and blue cyber range for university security labs.",
+      details:
+        "Students attack Docker-isolated scenarios from a Kali terminal in the browser. Every command flows through Filebeat into Elasticsearch, where detection rules raise alerts for the blue team. Three scenarios: a healthcare web app pentest, an Active Directory compromise at a bank, and a phishing campaign with a full SOC response.",
+      stack: ["FastAPI", "React + Vite", "PostgreSQL", "Redis", "Elasticsearch", "Filebeat", "Nginx", "Docker"],
+      repo: "JUTerminal1",
+      public: true,
+    },
+    {
+      id: "tfaddal",
+      name: "Tfaddal",
+      role: "Founder project, 2026. In progress.",
+      line: "Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.",
+      details:
+        "A multi-tenant platform: one codebase, every business its own storefront and data, with checkout, an assistant that answers customers, and a link into a local network of nearby businesses.",
+      stack: ["TypeScript", "Multi-tenant", "Payments", "AI assistant"],
+      repo: "tfaddal",
+      public: false,
+      unconfirmed: true,
+    },
+    {
+      id: "supernova",
+      name: "SUPERNOVA",
+      role: "Offensive security internship, Green Circle for Cybersecurity, 2025-2026. Team build.",
+      line: "An internal network vulnerability scanner for authorised lab networks.",
+      details:
+        "Finds live machines, scans ports, fingerprints services from banners and probes, checks classic misconfigurations and maps versions to known CVEs. Every finding is marked verified or probable.",
+      stack: ["Python", "Sockets", "Banner grabbing", "CVE mapping", "CLI"],
+      repo: "mysupernove",
+      public: true,
+    },
+    {
+      id: "owasp",
+      name: "OWASP LLM Top 10 lab",
+      role: "AI security research, Hayyan Horizons, 2026.",
+      line: "A study, demo and defense package for the OWASP Top 10 for LLM applications.",
+      details:
+        "Research notes per risk, presentation briefs, incident playbooks, an AI bill of materials template, and an offline browser demo showing the attack, the vulnerable behaviour, the protected behaviour and which control fired.",
+      stack: ["JavaScript", "Python", "Threat modelling", "Guardrails", "Playbooks"],
+      repo: "OWASP-LLM",
+      public: true,
+    },
+    {
+      id: "cdr",
+      name: "CDR Radio",
+      role: "Product build, 2026. Live on Railway.",
+      line: "Background music and radio for restaurants, run from one screen.",
+      details:
+        "Staff run it from a kiosk view on the venue screen and guests tune in from their phones. Only licensed audio is uploaded through the Studio. The whole interface works in Arabic and English.",
+      stack: ["TypeScript", "Kiosk mode", "Guest mode", "Arabic + English", "Railway"],
+      repo: "cdr-radio",
+      public: false,
+    },
+    {
+      id: "splunk",
+      name: "Hayyan Splunk",
+      role: "Hayyan Horizons, 2026.",
+      line: "Splunk work from his time with Hayyan Horizons.",
+      details: "A Python project around Splunk searches and detections.",
+      stack: ["Python", "Splunk"],
+      repo: "Hayyan_Splunk",
+      public: false,
+      small: true,
+      unconfirmed: true,
+    },
+    {
+      id: "portfolio1",
+      name: "The first portfolio",
+      role: "2025-2026. Live on Vercel.",
+      line: "His earlier cyber security portfolio, the one this site replaces.",
+      details: "A TypeScript site deployed on Vercel.",
+      stack: ["TypeScript", "Vercel"],
+      repo: "cyber-portfolio",
+      public: false,
+      site: "https://cyber-portfolio-mu.vercel.app",
+      small: true,
+    },
+    {
+      id: "exam",
+      name: "Examination Platform",
+      role: "Software Project course, University of Jordan, 2025.",
+      line: "An online exam platform built for the Software Project course.",
+      details: "A Python web platform for creating and taking exams.",
+      stack: ["Python"],
+      repo: "ExaminationPlatform",
+      public: false,
+      small: true,
+      unconfirmed: true,
+    },
+    {
+      id: "ldap",
+      name: "LDAP sign-in app",
+      role: "2025.",
+      line: "A web app that signs users in against an LDAP directory.",
+      details: "Directory-backed authentication for a web app.",
+      stack: ["LDAP", "Web app", "Auth"],
+      repo: "authproj",
+      public: false,
+      small: true,
+    },
+  ],
+  sky: [
+    { name: "authproj", label: "LDAP sign-in web app", public: false },
+    { name: "JU-Terminal", label: "Parallax, first iteration", public: false },
+    {
+      name: "cyber-portfolio",
+      label: "The first portfolio, live on Vercel",
+      public: false,
+      site: "https://cyber-portfolio-mu.vercel.app",
+    },
+    { name: "ExaminationPlatform", label: "Exam platform for the Software Project course", public: false },
+    { name: "mysupernove", label: "SUPERNOVA network vulnerability scanner", public: true },
+    { name: "JU-TerminalF", label: "Parallax, second iteration", public: false },
+    { name: "JUTerminal1", label: "Parallax, the red and blue cyber range", public: true },
+    { name: "Hayyan_Splunk", label: "Splunk work, Hayyan Horizons", public: false },
+    { name: "OWASP-LLM", label: "OWASP Top 10 for LLM apps, research and demos", public: true },
+    { name: "tfaddal", label: "Tfaddal, multi-tenant business platform", public: false },
+    { name: "cdr-radio", label: "CDR Radio, music and radio for restaurants", public: false },
+  ],
+});

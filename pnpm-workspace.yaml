@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply-chain hardening
+# Refuse versions published in the last 3 days, so a hijacked release is usually caught before we install it.
+minimumReleaseAge: 4320
+# Install scripts are denied by default. Only the toolchain's native binaries may run theirs.
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  sharp: true
+  workerd: true
+  core-js: false
+# Fail if a dependency's trust evidence (provenance or signature) gets weaker than an earlier release.
+trustPolicy: no-downgrade

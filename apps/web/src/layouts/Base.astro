@@ -1,0 +1,57 @@
+---
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/instrument-sans/400.css";
+import "@fontsource/instrument-sans/500.css";
+import "@fontsource/instrument-sans/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import { profile } from "@allabadi/content";
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: "en" | "ar";
+  path?: string;
+}
+const { title, description, lang = "en", path = Astro.url.pathname } = Astro.props;
+const site = Astro.site ?? new URL("https://allabadi.workers.dev");
+const canonical = new URL(path, site).href;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.fullName,
+  alternateName: profile.name,
+  jobTitle: profile.headline,
+  url: site.href,
+  sameAs: [profile.links.linkedin, profile.links.github],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Jordan" },
+  knowsLanguage: profile.languages,
+};
+---
+<!doctype html>
+<html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL("/", site).href} />
+    <link rel="alternate" hreflang="ar" href={new URL("/ar/", site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#03050c" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og.png", site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

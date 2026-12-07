@@ -1,0 +1,19 @@
+---
+import { profile } from "@allabadi/content";
+import Base from "../layouts/Base.astro";
+import body from "../legacy/body.html?raw";
+import "../legacy/legacy.css";
+import "../styles/platform.css";
+---
+<Base
+  title={`${profile.name}: cyber security engineer and builder`}
+  description="Cyber security engineer and full-stack builder from Jordan. A red and blue cyber range, a network scanner, an LLM security lab and more, told as a 3D night scene."
+>
+  <Fragment set:html={body} />
+  <script>
+    // Order matters: capabilities first, then the content layer, then the WebGL scene.
+    import "../scripts/platform.ts";
+    import "../legacy/content.js";
+    import "../legacy/scene.js";
+  </script>
+</Base>

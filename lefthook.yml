@@ -1,0 +1,9 @@
+# Fast local guard rails. CI runs the same checks, so nothing here is the only line of defence.
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,mjs,ts,json,jsonc,astro,css}"
+      run: pnpm biome check --no-errors-on-unmatched {staged_files}
+    secrets:
+      run: command -v gitleaks >/dev/null && gitleaks git --staged --redact --no-banner || echo "gitleaks not installed, CI will scan"

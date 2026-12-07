@@ -1,0 +1,75 @@
+name: Deploy
+
+# Reusable deploy. CI calls it for production after every check passes on main,
+# and for a private preview version on pull requests from this repository.
+on:
+  workflow_call:
+    inputs:
+      production:
+        type: boolean
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Deploy to production (main only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: ${{ inputs.production && 'Production' || 'Preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.production && 'production' || 'preview' }}
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: deploy-${{ inputs.production && 'production' || github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Refuse production from any branch but main
+        if: inputs.production && github.ref != 'refs/heads/main'
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@allabadi/web
+      - name: Upload a preview version (takes no live traffic)
+        if: ${{ !inputs.production }}
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ALIAS: ${{ github.head_ref || github.ref_name }}
+        run: pnpm wrangler versions upload --preview-alias "$(echo "$ALIAS" | tr -c 'a-zA-Z0-9-' '-' | cut -c1-40)"
+      - name: Migrate the database, then deploy
+        if: inputs.production
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm wrangler d1 migrations apply DB --remote
+          pnpm wrangler deploy
+      - name: Smoke test the live site
+        if: inputs.production
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          curl -fsS "$SITE_URL/api/health"
+          curl -fsSI "$SITE_URL/" | grep -i '^content-security-policy:'

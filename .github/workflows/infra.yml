@@ -1,0 +1,55 @@
+name: Infra
+
+# OpenTofu for the parts Wrangler does not own (a custom domain's DNS, TLS and WAF settings).
+# Only needed once a domain exists. Plans on PRs; applies only by hand, behind the production environment.
+on:
+  pull_request:
+    paths: ["infra/**"]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the plan
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: infra
+  cancel-in-progress: false
+
+jobs:
+  tofu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.apply && 'production' || 'preview' }}
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: infra/tofu
+    env:
+      TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_INFRA_TOKEN }}
+      TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+      TF_VAR_domain: ${{ vars.DOMAIN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: ${{ inputs.apply == true }}
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.11
+      - run: tofu fmt -check -recursive
+      - run: tofu init -input=false
+      - run: tofu validate
+      - run: tofu plan -input=false -out=tfplan
+      - name: Apply and commit the encrypted state
+        if: inputs.apply == true && github.ref == 'refs/heads/main'
+        run: |
+          tofu apply -input=false tfplan
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add terraform.tfstate
+          git commit -m "infra: update encrypted state" || exit 0
+          git push

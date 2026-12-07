@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+SESSION_SECRET=dev-only-change-me-at-least-32-characters-long
+# Cloudflare Turnstile test secret that always passes.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# sha256 of the flag "flag{dev}". Comma-separate several.
+CTF_FLAG_SHA256=07e8484c6b697d7361146313d56cecf8d00dc8a7c5c781e887d4cad4a62fa28d
+# Optional
+GITHUB_TOKEN=
+ANTHROPIC_API_KEY=
+LASTFM_API_KEY=

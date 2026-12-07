@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  --night: #03050c;
+  --ink: #eef1f8;
+  --mist: #9aa4c4;
+  --line: rgba(225, 230, 255, 0.12);
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font:
+    17px / 1.65 "Instrument Sans",
+    system-ui,
+    sans-serif;
+}
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 12vh 1.5rem 6rem;
+}
+h1 {
+  font:
+    400 clamp(2.4rem, 6vw, 3.6rem) / 1.05 "Instrument Serif",
+    Georgia,
+    serif;
+  margin: 0.4em 0;
+}
+[dir="rtl"] h1 {
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+}
+.back {
+  color: var(--mist);
+  font-size: 0.9rem;
+}
+.lede {
+  font-size: 1.15rem;
+}
+.muted {
+  color: var(--mist);
+}
+.list {
+  list-style: none;
+  padding: 0;
+}
+.list li {
+  border-top: 1px solid var(--line);
+  padding: 1.2rem 0;
+}
+.list a {
+  font-size: 1.2rem;
+}
+.list span {
+  display: block;
+  font-size: 0.85rem;
+}
+.prose :is(pre, code) {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
