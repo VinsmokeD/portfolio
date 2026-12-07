@@ -14,6 +14,7 @@
       "!apps/web/src/legacy",
       "!**/worker-configuration.d.ts",
       "!packages/brand/tokens.css",
+      "!packages/brand/assets",
       "!packages/brand/tokens.json"
     ]
   },
