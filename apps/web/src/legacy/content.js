@@ -293,6 +293,8 @@ document.getElementById('shoot').onclick=async e=>{const btn=e.currentTarget,old
 /* never leave the veil down if the 3D fails to start */
 setTimeout(()=>document.body.classList.add('ready'),4500);
 
+/* the corner text belongs to the opening view only */
+{const cc=document.querySelector('.codecol');if(cc){const f=()=>{cc.style.opacity=Math.max(0,1-scrollY/(innerHeight*.5));};addEventListener('scroll',f,{passive:true});f();}}
 /* time of day */
 const h=new Date().getHours();const tod=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
 window.TOD=tod;document.getElementById('tod').textContent='© 2026 Mahmoud Allabadi';

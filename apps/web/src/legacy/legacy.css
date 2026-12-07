@@ -277,6 +277,7 @@ body.photo.dragging #gl{cursor:grabbing}
 @media(max-width:760px){#photoBtn,#sndBtn{display:none}.nav .pill.ghost{padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.grain{animation:none!important}}
 .contact h2+.mailrow{margin-top:20px}
+.contact .train,.contact .mailrow,.contact h2{text-shadow:0 1px 14px rgba(3,5,12,.95),0 0 4px rgba(3,5,12,.7)}
 .contact .train{font-size:14.5px;color:var(--mist);margin:22px auto 0}
 .sig{display:block;width:clamp(220px,20vw,260px);height:auto;margin:0 auto;color:var(--ink)}
 .contact .sigwrap{margin:22px auto 0;width:min(320px,80vw)}.contact .sigwrap::before{content:"";display:block;width:144px;height:22px;margin:0 auto 16px;background:var(--stitch) 0 0/48px 22px repeat-x}
@@ -304,4 +305,12 @@ html{scroll-padding-top:84px}
 .card::before,.about .card::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:var(--lattice) 0 0/24px 24px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .foot,.sky .role{color:var(--mist)}
 .acard{background:var(--glass)}
+
+/* reference look: hero centred at the top over the sky, faint detection and scan text in the upper corners of the opening view */
+@media(min-width:761px){.hero{place-items:start center;text-align:center;padding:clamp(112px,15vh,160px) 24px 0}.hero>div{max-width:940px}.hero h1{font-size:clamp(48px,5vw,78px)}.hero p,.hero .avail{margin-left:auto;margin-right:auto}.hero .cta{justify-content:center}.hero>div::before{inset:-14% -6%;background:radial-gradient(closest-side,rgba(5,7,13,.5),transparent 75%)}}
+.codecol{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity .5s}
+.codecol pre{position:absolute;margin:0;font:10.5px/1.6 var(--mono);color:rgba(159,177,204,.2);white-space:pre;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.codecol .cl{left:30px;top:clamp(150px,24vh,240px)}.codecol .cr{right:56px;top:clamp(120px,17vh,170px)}
+@media(max-width:1100px){.codecol{display:none}}
+body.flat .codecol,body.no-gl .codecol,body.photo .codecol{display:none}
 .vignette{background:linear-gradient(rgba(5,7,13,.4),transparent 18%,transparent 74%,rgba(5,7,13,.5))}
