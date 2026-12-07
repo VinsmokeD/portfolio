@@ -7,6 +7,7 @@ import "@fontsource/instrument-sans/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@allabadi/brand/tokens.css";
+import { color } from "@allabadi/brand";
 import { profile } from "@allabadi/content";
 
 interface Props {
@@ -45,7 +46,7 @@ const person = {
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/icons/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#03050c" />
+    <meta name="theme-color" content={color.night} />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

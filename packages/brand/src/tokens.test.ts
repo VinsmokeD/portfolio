@@ -10,7 +10,7 @@ describe("brand tokens", () => {
   });
 
   it("exposes colours by name", () => {
-    expect(color.night).toBe("#03050c");
-    expect(color.poppy).toBe("#e5364d");
+    expect(color.night).toBe("#05070d");
+    expect(color.poppy).toBe("#e5364b");
   });
 });
