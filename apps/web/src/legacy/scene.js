@@ -95,18 +95,9 @@ vec4 vshade(vec4 F,float r,float th,float amp){float d=F.r,fine=F.g,lanes=F.b,ar
  float inner=(1.-smoothstep(0.,er+6.,r))*uOpen;c+=vec3(.16,.2,.36)*inner*.5;
  float a=dens*(.62+core*1.2)+ring*eye*.3+inner*.12;c+=vec3(.72,.78,1.)*ring*eye*.8;
  return vec4(c*(1.+core*1.8)*amp,clamp(a,0.,1.));}
-vec3 nebAt(vec2 p0){float sq=mix(1.,2.6,uMark)*(1.+uBlink*7.);vec2 p=vec2(p0.x,p0.y*sq);
+vec3 nebAt(vec2 p0){vec2 p=p0;
  float r=length(p);float th=atan(p.y,p.x);vec4 A=vshade(vfield(tA,r,th),r,th,1.);vec3 col=A.rgb*A.a;
  if(uB>.5){float rb=r/1.12;vec4 B=vshade(vfield(tB,rb,th),rb,th,.55);col+=B.rgb*B.a;}
- if(uMark>.001){float lum=dot(col,vec3(.3,.5,.2));
-  /* upper lid steel, lower lid poppy */
-  col=mix(col,vec3(.8,.14,.18)*lum*1.1,uMark*smoothstep(.5,-1.5,p0.y)*.95);
-  col=mix(col,vec3(.66,.71,.9)*lum*1.3,uMark*smoothstep(-.5,1.5,p0.y)*.35);
-  /* the slit pupil, tapering to points, with a seven-point star cut at its heart */
-  float R=13.;float v=clamp(abs(p.y)/R,0.,1.);float w=1.5*(1.-v*v)+.05;
-  float slit=exp(-pow(p0.x/w,2.)*2.)*smoothstep(1.,.82,v);
-  float an=3.14159265/7.;float bn=mod(atan(p0.x,p0.y),2.*an)-an;vec2 sq=length(p0)*vec2(cos(bn),abs(sin(bn)));vec2 SA=vec2(.95,0.),SB=.475*vec2(cos(an),sin(an)),se=SB-SA,sw=sq-SA;float sh=clamp(dot(sw,se)/dot(se,se),0.,1.);float sd=length(sw-se*sh)*(se.x*sw.y-se.y*sw.x>0.?-1.:1.);float saa=max(fwidth(sd),.004);float cut=smoothstep(-saa,saa,sd);
-  col=col*(1.-.85*uMark*smoothstep(R*1.15,0.,r))+vec3(.93,.95,1.)*slit*uMark*1.4*mix(1.,cut,.92);col*=1.-.75*uMark*(1.-cut);}
  return col;}`;
 const ENV=`vec3 vortexSeen(vec3 o,vec3 d){float dn=dot(d,uVN);dn=abs(dn)<1e-4?1e-4:dn;float tt=dot(uVC-o,uVN)/dn;vec3 h=o+d*max(tt,0.)-uVC;vec2 p=vec2(dot(h,uVX),dot(h,uVY))/uVS;return nebAt(p)*step(0.,tt)*smoothstep(.012,.11,d.y);}
 vec3 groundAt(vec3 o,vec3 d){float t=abs(o.y)/max(-d.y,.002);vec2 xz=o.xz+d.xz*t;float n=snoise(xz*.3)*.5+.5,m=snoise(xz*2.1+n)*.5+.5;
@@ -136,7 +127,7 @@ dome.renderOrder=-10;scene.add(dome);
   fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.86,.9,1.),vA*(1.-smoothstep(.05,.5,d)));}`});
  const s=new THREE.Points(g,m);s.renderOrder=-9;s.frustumCulled=false;scene.add(s);window.__stars=s;}
 
-/* the vortex: an eye in the sky, lifted high and tilted, so it reads as a disc hanging in space.
+/* the vortex: a spiral galaxy in the sky, lifted high and tilted, so it reads as a disc hanging in space.
    Its cloud field is expensive noise, baked once into a log-polar texture and only sampled per frame.
    It is drawn as part of the backdrop, so land always stands in front of it, and its arms thin out in the air above the horizon. */
 const vortex=new THREE.Group();vortex.position.copy(VC);vortex.rotation.x=VTILT;vortex.scale.setScalar(VSC);scene.add(vortex);
@@ -303,7 +294,7 @@ const mistMat=(alpha,sc)=>new THREE.ShaderMaterial({uniforms:{...U,uA:{value:alp
  void main(){vec3 hz=uHz*1.9+vec3(.05,.06,.12);float a=exp(-max(vW.y+2.,0.)*.16)*(.75+.25*fbm(vec2(vW.x*.012+uTime*.004,vW.y*.05)));
   float glow=exp(-abs(vW.x-uVC.x)/120.);a*=smoothstep(0.,.08,vUv.x)*(1.-smoothstep(.92,1.,vUv.x))*(1.-smoothstep(.7,1.,vUv.y));
   gl_FragColor=vec4(hz*(.8+glow*.9)*uTint,a*.9);}`}));hz.position.set(0,12,-170);scene.add(hz);}
-/* the lake: still water under the eye. Ray traced against the same sky, vortex and ridges, with wind ripples that stretch reflections */
+/* the lake: still water under the galaxy. Ray traced against the same sky, vortex and ridges, with wind ripples that stretch reflections */
 {const g=new THREE.PlaneGeometry(108,70,1,1);g.rotateX(-Math.PI/2);
  const m=new THREE.ShaderMaterial({uniforms:U,
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -482,7 +473,7 @@ addEventListener('pointermove',e=>{mouse.set(e.clientX/innerWidth*2-1,-(e.client
 document.addEventListener('pointerleave',()=>mouse.set(9,9));
 addEventListener('click',e=>{if(PH.on)return;if(e.pointerType!=='mouse'&&!e.target.closest('a,button,.card,.case,.term,.tip,.nav,.ask,.acard,.range,.phud')){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);const h=ray.intersectObjects(HITS,false);if(h.length){openCase(h[0].object.userData.i);return;}}if(hover>=0&&!e.target.closest('a,button,.card,.case,.term,.tip,.nav,.ask,.acard,.range,.phud'))openCase(hover);});
 
-/* film pipeline: MSAA scene buffer, light shafts from the eye, bloom, neutral tone mapping, then grade, vignette, fringing and grain */
+/* film pipeline: MSAA scene buffer, light shafts from the galaxy core, bloom, neutral tone mapping, then grade, vignette, fringing and grain */
 let composer=null,bloom=null,grade=null,rays=null,sceneRT=null;
 if(PP){const [{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{ShaderPass}]=PP;
  sceneRT=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:small?2:4});
@@ -578,17 +569,15 @@ const loop=now=>{requestAnimationFrame(loop);
  STONES.forEach((m,k)=>{const u=m.material.uniforms;const on=hover===m.userData.i||archHot===k;u.uSeen.value=archW;u.uHov.value+=((on?1:0)-u.uHov.value)*(1-Math.exp(-dt*6));const rise=Math.min(1,Math.max(0,(Ssm-(ARCI-1.6))*1.1-k*.12));m.visible=rise>.001;{const sc=SRAD*grow(rise)*(1+u.uHov.value*.06);m.scale.setScalar(Math.max(sc,.001));if(u.uR)u.uR.value=Math.max(sc,.001);}m.position.y=SRAD+.45+Math.sin(t*.7+k*2.1)*.02+u.uHov.value*.08+(1-ease(rise))*.25;u.uC.value.copy(m.position);});
  if(window.SND)SND.stage(Ssm,skyW,Math.max(0,Ssm-(keys.length-2)));
  /* labels */
- {const endK=keys.length-1;const want=Ssm>endK-.15&&!PH.on?1:0;markV+=(want-markV)*(reduce?1:1-Math.exp(-rdt*3.2));if(markV<.002)markV=0;U.uMark.value=ease(Math.min(1,markV));
-  if(markV>.97&&!blinkAt&&!blinkDone)blinkAt=now+2400;if(markV<.5){blinkAt=0;blinkDone=false;}
-  if(blinkAt&&now>=blinkAt){const e=now-blinkAt;U.uBlink.value=e<90?e/90:e<130?1:e<330?1-(e-130)/200:0;if(e<5&&window.__navBlink)window.__navBlink();if(e>=330){blinkAt=0;blinkDone=true;U.uBlink.value=0;}}
-  const sg=document.querySelector('.contact .sig');if(sg&&!sigOn&&markV>.8){sigOn=true;sg.classList.add('on');}
+ {const endK=keys.length-1;
+  const sg=document.querySelector('.contact .sig');if(sg&&!sigOn&&Ssm>endK-.15&&!PH.on){sigOn=true;sg.classList.add('on');}
   if(window.__rail)window.__rail(Ssm);}
  const showL=skyW>.55&&!PH.on;labels.classList.toggle('off',!showL);labels.inert=!showL;labels.style.opacity=PH.on?0:Math.max(0,(skyW-.4)/.6);
  if(skyW>.05&&!PH.on){labelEls.forEach((el,k)=>{tmp.copy(repoPos[k]).project(camera);const x=(tmp.x+1)/2*innerWidth,y=(1-tmp.y)/2*innerHeight;LP[k]=[x,y];el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;el.style.visibility=tmp.z<1?'visible':'hidden';});
   if(!(frames%10)){const placed=[];labelEls.forEach((el,k)=>{const [x,y]=LP[k];const w=el.firstChild.offsetWidth||80;let up=false;for(const q of placed){if(Math.abs(q[0]-x)<(w+q[2])/2+6&&Math.abs((q[1]+(q[3]?-16:16))-(y+16))<18){up=true;break;}}el.classList.toggle('up',up);placed.push([x,y,w,up]);});}}
  else if(tip.style.display==='block'){tip.style.display='none';}
  hint.style.opacity=PH.on?0:Math.max(0,Math.min(intro*2-1,1-scrollY/120));
- /* light shafts aim at the eye of the vortex while it is on screen */
+ /* light shafts aim at the core of the vortex while it is on screen */
  if(rays&&rung<1&&!window.__noRays){tmp.copy(VC).project(camera);const on=tmp.z<1?1-smoothstep01(Math.max(Math.abs(tmp.x),Math.abs(tmp.y)),.9,1.7):0;
   rays.uniforms.uC.value.set(tmp.x*.5+.5,tmp.y*.5+.5);rays.uniforms.uAmt.value=on*(.55-skyW*.3);rays.uniforms.uTime.value=t;rays.enabled=on>.01;}
  if(composer){grade.uniforms.uTime.value=t;grade.uniforms.uFade.value=reduce?1:Math.min(1,intro*2.2);bloom.strength=.56+skyW*.1;composer.render();}else renderer.render(scene,camera);
@@ -597,6 +586,6 @@ const loop=now=>{requestAnimationFrame(loop);
 const smoothstep01=(x,a,b)=>sst(a,b,x);
 function grow(x){if(x<=0)return 0;if(x>=1)return 1;const c=1.45,y=x-1;return 1+(c+1)*y*y*y+c*y*y;}
 requestAnimationFrame(loop);
-window.__three={get mark(){return markV},get blink(){return [blinkAt,blinkDone]},scene,camera,rays,get dpr(){return dpr},get rung(){return rung}};
+window.__three={scene,camera,rays,get dpr(){return dpr},get rung(){return rung}};
 }
 }

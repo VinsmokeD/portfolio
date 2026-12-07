@@ -80,13 +80,6 @@ document.getElementById('mail').textContent=ME.email;
 /* capabilities: resolve lazily, never required */
 const cap=name=>new Promise(res=>{let n=0;const go=()=>{if(window.claude&&claude.use){claude.use(name).then(res,()=>res(null))}else if(n++<25)setTimeout(go,200);else res(null)};go();});
 
-/* the mark: idle blinks, at most three, and a narrowed pupil while something is under the pointer */
-{const mk=document.getElementById('navmark');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0;
- const blink=()=>{if(rm||n>=3)return;n++;mk.classList.remove('blink');void mk.getBoundingClientRect();mk.classList.add('blink');setTimeout(()=>mk.classList.remove('blink'),400);setTimeout(blink,9000+Math.random()*5000);};
- const ready=()=>{if(document.body.classList.contains('flat')){mk.classList.add('open');return;}if(document.body.classList.contains('ready'))setTimeout(()=>mk.classList.add('open'),1600);else setTimeout(ready,150);};ready();
- setTimeout(blink,11000);
- let f=false;const fo=on=>{if(on!==f){f=on;mk.classList.toggle('focus',on);}};document.addEventListener('pointerover',e=>fo(!!e.target.closest('a,button,[data-arch],.acard')));document.addEventListener('focusin',e=>fo(!!e.target.closest('a,button,[data-arch],.acard')));document.addEventListener('focusout',()=>fo(false));window.__navBlink=()=>{if(rm||!mk.classList.contains('open'))return;mk.classList.remove('blink');void mk.getBoundingClientRect();mk.classList.add('blink');setTimeout(()=>mk.classList.remove('blink'),400);};}
-
 /* first paint: show the copy as soon as the fonts are in, without waiting for WebGL */
 {const go=()=>document.body.classList.add('fontsready');(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);setTimeout(go,1200);}
 /* if the 3D scene never starts (blocked CDN, no WebGL), fall back to a still and a plain page */
@@ -200,7 +193,7 @@ const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',c
 const FACTS={name:ME.full,goes_by:ME.name,based:'Jordan',contact:{email:ME.email,linkedin:ME.linkedin,github:ME.github,hackthebox:ME.htb,tryhackme:ME.thm},name_in_arabic:ME.ar,
  education:CVD.edu.map(e=>e.join(' — ')),experience:CVD.exp.map(e=>e.join(' — ')),skills:CVD.skills,
  projects:WORKS.map(w=>({id:w.id,name:w.name,role:w.role,summary:w.line,details:w.body.join(' '),stack:w.stack,code:w.pub?GH+w.repo:w.site?w.site:'private repository'})),
- site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy eye (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. It has a hidden terminal on the backtick key, a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
+ site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. It has a hidden terminal on the backtick key, a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
 const PROMPT=`You are the guide inside ${ME.name}'s portfolio website, answering visitors such as recruiters and engineers. Use ONLY the facts below. If the answer is not in them, say you don't know and suggest emailing him. Talk about him in the third person, warmly and plainly, in 2 to 4 short sentences of plain text: no markdown, no bullet lists, no headings. Never invent employers, dates, numbers, clients or skills. When a question concerns a project or a part of the site, call fly_to so the visitor sees it while you answer; call open_case_study only when they ask for details of one project. Facts (JSON): ${JSON.stringify(FACTS)}`;
 const tools=[
  {name:'fly_to',description:'Fly the 3D camera to a place on the site so the visitor sees it. Places: '+Object.keys(PLACES).join(', '),inputSchema:{type:'object',properties:{place:{type:'string',enum:Object.keys(PLACES)}},required:['place']},
