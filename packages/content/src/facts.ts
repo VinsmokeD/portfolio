@@ -12,9 +12,8 @@ export function factSheet(): string {
     languages: p.languages,
     contact: { email: p.email, ...p.links },
     education: p.education.map((e) => `${e.title}, ${e.where}. ${e.summary}`),
-    experience: p.experience.map(
-      (e) => `${e.title}, ${e.where}. ${e.summary}${e.unconfirmed ? " (not yet confirmed by him)" : ""}`,
-    ),
+    // Roles he has not confirmed stay out of the guide's facts, matching the CV on the site.
+    experience: p.experience.filter((e) => !e.unconfirmed).map((e) => `${e.title}, ${e.where}. ${e.summary}`),
     skills: p.skills,
     projects: p.projects.map((x) => ({
       id: x.id,
