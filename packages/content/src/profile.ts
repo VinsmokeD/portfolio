@@ -86,6 +86,8 @@ export const profile = Profile.parse({
       stack: ["TypeScript", "Multi-tenant", "Payments", "AI assistant"],
       repo: "tfaddal",
       public: false,
+      // Shown on the site; details not yet confirmed by him. Flip when he answers.
+      unconfirmed: true,
     },
     {
       id: "cdr",
@@ -108,6 +110,8 @@ export const profile = Profile.parse({
       repo: "Hayyan_Splunk",
       public: false,
       small: true,
+      // Shown on the site; details not yet confirmed by him. Flip when he answers.
+      unconfirmed: true,
     },
     {
       id: "portfolio1",
@@ -131,6 +135,8 @@ export const profile = Profile.parse({
       repo: "ExaminationPlatform",
       public: false,
       small: true,
+      // Shown on the site; details not yet confirmed by him. Flip when he answers.
+      unconfirmed: true,
     },
     {
       id: "ldap",
