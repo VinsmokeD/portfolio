@@ -32,13 +32,11 @@ export const profile = Profile.parse({
       title: "Offensive security intern",
       where: "Green Circle for Cybersecurity, 2025-2026",
       summary: "Built SUPERNOVA, a team network vulnerability scanner.",
-      unconfirmed: true,
     },
     {
       title: "AI security research",
       where: "Hayyan Horizons, 2026",
       summary: "OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.",
-      unconfirmed: true,
     },
   ],
   skills:

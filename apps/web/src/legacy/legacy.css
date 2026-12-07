@@ -2,9 +2,9 @@
 /*
 VOICE: quiet, nocturnal, confident. A security engineer's night watch, told in few words.
 IDEA: red team below, blue team above. A field of red poppies under a blue galaxy, one figure standing between them: the purple teamer.
-PICTURE: a real-time WebGL scene. GPU particle vortex with a swirling fbm nebula, a poppy field, a cloaked figure, project monoliths, and a sky of real repositories.
+PICTURE: a real-time WebGL scene. A baked nebula eye lifted over a poppy field and a still lake, a small backlit figure, projects held in ray-traced glass orbs, and a sky of real repositories.
 COLOUR and TYPE: navy night #03050c, starlight #eef1f8, steel cloud #a9b6e6, poppy #e5364d. Desaturated, photographic, graded in a film pass. Instrument Serif for display, Instrument Sans for text, JetBrains Mono only inside the shell.
-LAYOUT: a fixed canvas; HTML chapters scroll over it and steer one continuous camera flight: field, monoliths, stone circle, sky, into the eye.
+LAYOUT: a fixed canvas; HTML chapters scroll over it and steer one continuous camera flight: field, orbs, the ring by the lake, sky, into the eye.
 */
 :root{color-scheme:dark;--night:#03050c;--ink:#eef1f8;--mist:#9aa4c4;--nebula:#a9b6e6;--poppy:#e5364d;--glass:rgba(8,11,26,.5);--line:rgba(225,230,255,.12);--serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -25,8 +25,15 @@ body.ready .veil{opacity:0}
 
 /* nav */
 .nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);width:max-content;max-width:calc(100vw - 24px)}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:12px;font:400 20px/1 var(--serif);letter-spacing:.005em}
-.brand svg{width:22px;height:22px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:12px;font:400 20px/1 var(--serif);letter-spacing:.01em}
+.brand svg{width:34px;height:18px;flex:none;overflow:visible}
+#navmark .lid-t,#navmark .lid-b,#navmark .pupil{transform-box:view-box;transform-origin:32px 32px}
+body.ready #navmark .lid-t,body.ready #navmark .lid-b{animation:mkopen .9s cubic-bezier(.16,.8,.2,1) .4s both}body.ready #navmark .pupil{animation:mkopen .5s cubic-bezier(.16,.8,.2,1) 1s both}
+#navmark .lid-t,#navmark .lid-b,#navmark .pupil{transform:scaleY(0)}
+@keyframes mkopen{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+body.ready #navmark.blink .lid-t,body.ready #navmark.blink .lid-b,body.ready #navmark.blink .pupil{animation:mkblink .33s both}
+@keyframes mkblink{0%{transform:scaleY(1);animation-timing-function:cubic-bezier(.4,0,1,1)}27%{transform:scaleY(.04)}39%{transform:scaleY(.04);animation-timing-function:cubic-bezier(.16,.8,.2,1)}100%{transform:scaleY(1)}}
+#navmark .pupil{transition:transform .4s cubic-bezier(.16,.8,.2,1)}#navmark.focus .pupil{transform:scaleX(.6);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
 .nav a.l{text-decoration:none;color:var(--mist);padding:9px 11px;border-radius:999px;font-size:14px;transition:color .2s}
 .nav a.l:hover{color:var(--ink)}
 .pill{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;background:var(--ink);color:#0a0e2c;text-decoration:none;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
@@ -43,7 +50,7 @@ main a,main button,.card,.case{pointer-events:auto}
 body.ready .hero h1 .ln>span{transform:none}body.ready .hero h1 .ln:nth-child(1)>span{transition-delay:1.1s}body.ready .hero h1 .ln:nth-child(2)>span{transition-delay:1.3s}
 .hero .rv{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease 1.9s,transform 1.2s cubic-bezier(.16,.8,.2,1) 1.9s}.hero .cta.rv{transition-delay:2.2s}
 body.ready .hero .rv{opacity:1;transform:none}
-.hero p{max-width:38em;margin:20px auto 28px;color:#d9deec;font-size:clamp(15px,1.35vw,17.5px);text-shadow:0 0 10px rgba(3,5,12,.95),0 0 28px rgba(3,5,12,.9)}
+.hero p{max-width:38em;margin:20px auto 8px;color:#d9deec;font-size:clamp(15px,1.35vw,17.5px);text-shadow:0 0 10px rgba(3,5,12,.95),0 0 28px rgba(3,5,12,.9)}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .cta .pill{min-height:46px;padding:12px 22px}
 .cta .ghost{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -259,3 +266,12 @@ body.photo.dragging #gl{cursor:grabbing}
   .step .card{transition:none;transform:none;opacity:1}
   .case .sheet{animation:none}
 }
+.hero .avail{margin:0 auto 26px;color:var(--mist);font-size:14.5px}
+.hero>div{position:relative;isolation:isolate}.hero>div::before{content:"";position:absolute;inset:-12% -10%;z-index:-1;background:radial-gradient(closest-side,rgba(3,5,12,.55),transparent 70%);pointer-events:none}
+@media(min-width:1000px){.hero{place-items:end start;text-align:left;padding:0 clamp(40px,6vw,96px) clamp(96px,15vh,150px)}.hero>div{max-width:560px;isolation:isolate}.hero h1{font-size:clamp(44px,4.6vw,70px)}.hero p,.hero .avail{margin-left:0}.hero .cta{justify-content:flex-start}}
+.skip{position:fixed;left:12px;top:12px;z-index:100;transform:translateY(-200%);padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--night);font-weight:600;text-decoration:none}.skip:focus{transform:none}
+@media(max-width:760px){#photoBtn,#sndBtn{display:none}.nav .pill.ghost{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.grain{animation:none!important}#navmark .lid-t,#navmark .lid-b,#navmark .pupil{animation:none!important;transform:none!important}}
+.contact .train{font-size:14.5px;color:var(--mist);margin:22px auto 0}.contact .train a{color:var(--ink);text-underline-offset:3px}
+.sig{display:block;width:150px;height:auto;margin:26px auto 0;color:#a9b6e6;opacity:.85}
+.cvsig{margin-top:36px}.cvsig .sig{margin:0;width:140px}

@@ -9,29 +9,29 @@ window.WORKS=[
   stack:['FastAPI','React + Vite','PostgreSQL','Redis','Elasticsearch','Filebeat','Nginx','Docker'],
   flow:[['Browser Kali','attacker terminal','red'],['Scenario nets','isolated Docker','red'],['Filebeat','ships every log'],['Elasticsearch','indexes events','blue'],['Detection rules','raise alerts','blue'],['SOC console','React dashboard','blue']],
   repo:'JUTerminal1',pub:true},
- {id:'tfaddal',name:'Tfaddal',kind:1,role:'Founder project, 2026. In progress.',line:'Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.',
-  body:['Tfaddal (تفضّل, "please, come in") is a multi-tenant platform: one codebase, every business its own storefront and data.','Each tenant gets a site, checkout, an assistant that answers customers, and a link into a local network of nearby businesses.'],
-  stack:['TypeScript','Multi-tenant','Payments','AI assistant'],
-  flow:[['Tenant router','one domain per business'],['Site + checkout','per tenant'],['AI front desk','answers customers','blue'],['Neighbourhood','local network'],['Isolated data','per tenant','blue']],
-  todo:'Architecture shown is my reading of the project summary. Confirm the details.',repo:'tfaddal'},
  {id:'supernova',name:'SUPERNOVA',kind:2,role:'Offensive security internship, Green Circle for Cybersecurity, 2025–2026. Team build.',line:'An internal network vulnerability scanner for authorised lab networks.',
   body:['Point it at a host or a CIDR range. It finds live machines, scans ports, fingerprints services from banners and active probes, checks for classic misconfigurations and maps versions to known CVEs.','Every finding is marked verified or probable, so nothing pretends to be more certain than it is.'],
   stack:['Python','Sockets','Banner grabbing','CVE mapping','CLI'],
   flow:[['Discovery','IP, host or CIDR','red'],['Port scan','top100, ranges','red'],['Service ID','banners + probes'],['Misconfig checks','FTP, SMB, RDP, headers'],['CVE map','local list','blue'],['report.json','plus terminal summary','blue']],
   repo:'mysupernove',pub:true},
- {id:'owasp',name:'OWASP LLM Top 10 lab',kind:3,role:'AI security research, Hayyan Horizons, 2026.',line:'A study, demo and defense package for the OWASP Top 10 for LLM applications.',
+ {id:'owasp',name:'OWASP LLM Top 10 lab',kind:3,role:'AI security research internship, Hayyan Horizons, 2026.',line:'A study, demo and defense package for the OWASP Top 10 for LLM applications.',
   body:['Deep research notes per risk, presentation briefs, incident playbooks, an AI bill of materials template, and an offline browser demo.','For each risk the demo shows a realistic attack prompt, the vulnerable behaviour, the protected behaviour, and a trace of which control fired. No API key needed.'],
   stack:['JavaScript','Python','Threat modelling','Guardrails','Playbooks'],
   flow:[['Attack prompt','injection, leakage','red'],['Input guard','policy checks','blue'],['Model','LLM'],['Tool middleware','scoped actions','blue'],['Output guard','filters','blue'],['Control trace','what fired']],
   repo:'OWASP-LLM',pub:true},
+ {id:'tfaddal',name:'Tfaddal',kind:1,role:'Own build, 2026. In progress.',line:'Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.',
+  body:['Tfaddal (تفضّل, "please, come in") is a multi-tenant platform: one codebase, every business its own storefront and data.','Each tenant gets a site, checkout, an assistant that answers customers, and a link into a local network of nearby businesses.'],
+  stack:['TypeScript','Multi-tenant','Payments','AI assistant'],
+  flow:[['Tenant router','one domain per business'],['Site + checkout','per tenant'],['AI front desk','answers customers','blue'],['Neighbourhood','local network'],['Isolated data','per tenant','blue']],
+  repo:'tfaddal'},
  {id:'cdr',name:'CDR Radio',kind:4,role:'Product build, 2026. Live on Railway.',line:'Background music and radio for restaurants, run from one screen.',
   body:['CDR Radio plays the right music on a restaurant floor without anyone babysitting it. Staff run it from a kiosk view on the venue screen, and guests can tune in from their own phones in guest mode.','Music comes in through the Studio, where only licensed audio is uploaded, so every track that plays is cleared to play in public. The whole interface works in Arabic and English.'],
   stack:['TypeScript','Kiosk mode','Guest mode','Arabic + English','Railway'],
   flow:[['Studio','licensed uploads','blue'],['Library','cleared tracks'],['Station','what plays when'],['Kiosk view','venue screen'],['Guest mode','listeners on phones','red']],
   repo:'cdr-radio'},
- {id:'splunk',name:'Hayyan Splunk',kind:5.1,small:true,role:'Hayyan Horizons, 2026.',line:'Splunk work from my time with Hayyan Horizons.',body:['A Python project around Splunk searches and detections.'],stack:['Python','Splunk'],flow:[['Logs'],['Splunk','search + detect','blue'],['Alerts','blue']],todo:'Details to confirm.',repo:'Hayyan_Splunk'},
+ {id:'splunk',name:'Hayyan Splunk',kind:5.1,small:true,role:'Hayyan Horizons internship, 2026.',line:'Python tooling around Splunk searches and detections, from my internship at Hayyan Horizons.',body:['A Python project around Splunk searches and detections.'],stack:['Python','Splunk'],flow:[['Logs'],['Splunk','search + detect','blue'],['Alerts','blue']],repo:'Hayyan_Splunk'},
  {id:'portfolio1',name:'The first portfolio',kind:5.3,small:true,role:'2025–2026. Live on Vercel.',line:'My earlier cyber security portfolio, the one this site replaces.',body:['A TypeScript site built and deployed on Vercel. Still live if you want to compare.'],stack:['TypeScript','Vercel'],flow:[['Next.js-style app'],['Vercel','deploy']],site:'https://cyber-portfolio-mu.vercel.app',repo:'cyber-portfolio'},
- {id:'exam',name:'Examination Platform',kind:5.5,small:true,role:'Software Project course, University of Jordan, 2025.',line:'An online exam platform built for the Software Project course.',body:['A Python web platform for creating and taking exams.'],stack:['Python'],flow:[['Teacher','builds exams'],['Platform','serves + grades'],['Student','takes exams']],todo:'Details to confirm.',repo:'ExaminationPlatform'},
+ {id:'exam',name:'Examination Platform',kind:5.5,small:true,role:'Software Project course, University of Jordan, 2025.',line:'An online exam platform built for the Software Project course.',body:['A Python web platform for creating and taking exams.'],stack:['Python'],flow:[['Teacher','builds exams'],['Platform','serves + grades'],['Student','takes exams']],repo:'ExaminationPlatform'},
  {id:'ldap',name:'LDAP sign-in app',kind:5.7,small:true,role:'2025.',line:'A web app that signs users in against an LDAP directory.',body:['Directory-backed authentication for a web app: users sign in with the same account the directory already holds.'],stack:['LDAP','Web app','Auth'],flow:[['Browser','sign in'],['Web app','checks'],['LDAP','directory','blue']],repo:'authproj'}
 ];
 window.PROJECTS=WORKS.filter(w=>!w.small);window.ARCH=WORKS.filter(w=>w.small);
@@ -43,13 +43,13 @@ window.REPOS=[
  ['mysupernove','Python','2026-02-22','2026-12-05',112,'SUPERNOVA network vulnerability scanner',1],
  ['JU-TerminalF','JavaScript','2026-03-28','2026-03-31',260,'Parallax, second iteration',0],
  ['JUTerminal1','Python','2026-04-04','2026-12-05',53302,'Parallax, the red and blue cyber range',1],
- ['Hayyan_Splunk','Python','2026-04-18','2026-12-05',519,'Splunk work, Hayyan Horizons',0],
+ ['Hayyan_Splunk','Python','2026-04-18','2026-12-05',519,'Splunk work, Hayyan Horizons internship',0],
  ['OWASP-LLM','JavaScript','2026-05-05','2026-05-12',30607,'OWASP Top 10 for LLM apps, research and demos',1],
  ['tfaddal','TypeScript','2026-10-15','2026-10-17',909,'Tfaddal, multi-tenant business platform',0],
  ['cdr-radio','TypeScript','2026-11-23','2026-11-27',54339,'CDR Radio, music and radio for restaurants',0]
 ];
 window.LANG={TypeScript:'#7fa8ff',Python:'#ffd479',JavaScript:'#f2f08a',none:'#cdd3ff'};
-window.ME={name:'Mahmoud Allabadi',full:'Mahmoud Mohammad Jaber Allabadi',email:'mahmoudmallabadi@gmail.com',linkedin:'https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/',github:'https://github.com/VinsmokeD'};
+window.ME={name:'Mahmoud Allabadi',full:'Mahmoud Mohammad Jaber Allabadi',email:'mahmoudmallabadi@gmail.com',linkedin:'https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/',github:'https://github.com/VinsmokeD',htb:'https://profile.hackthebox.com/profile/019c57c2-9262-70f2-8d6c-1a19c9e6a68d',thm:'https://tryhackme.com/p/MahmoudMJL',ar:'محمود اللبدي'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const idx=w=>WORKS.indexOf(w);
 const codeBtn=(w,cls)=>w.pub?`<a class="pill ${cls}" href="${GH+esc(w.repo)}">Code</a>`:w.site?`<a class="pill ${cls}" href="${esc(w.site)}">Live site</a>`:`<span class="chip lock" title="This repository is private">Private code, walkthrough on request</span>`;
@@ -61,10 +61,11 @@ document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k,v])=>`<
 
 /* case study */
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
-window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;
+window.bgInert=on=>{['top','hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
+window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;bgInert(true);
  sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${n[2]||''}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row" style="margin-top:10px">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
  caseEl.classList.add('open');sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
-window.closeCase=()=>{caseEl.classList.remove('open');lastFocus&&lastFocus.focus&&lastFocus.focus();};
+window.closeCase=()=>{caseEl.classList.remove('open');bgInert(false);lastFocus&&lastFocus.focus&&lastFocus.focus();};
 caseEl.addEventListener('click',e=>{if(e.target===caseEl||e.target.closest('.x'))closeCase();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openCase(+b.dataset.case);const t=e.target.closest('[data-term]');if(t)openTerm();const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,c);});
 window.copyText=async(t,el)=>{const old=el.textContent;try{await navigator.clipboard.writeText(t);el.textContent='Copied'}catch(_){el.textContent='Copy blocked here'}setTimeout(()=>el.textContent=old,1600);};
@@ -79,23 +80,30 @@ document.getElementById('mail').textContent=ME.email;
 /* capabilities: resolve lazily, never required */
 const cap=name=>new Promise(res=>{let n=0;const go=()=>{if(window.claude&&claude.use){claude.use(name).then(res,()=>res(null))}else if(n++<25)setTimeout(go,200);else res(null)};go();});
 
+/* the mark: idle blinks, at most three, and a narrowed pupil while something is under the pointer */
+{const mk=document.getElementById('navmark');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0;
+ const blink=()=>{if(rm||n>=3)return;n++;mk.classList.remove('blink');void mk.getBoundingClientRect();mk.classList.add('blink');setTimeout(()=>mk.classList.remove('blink'),400);setTimeout(blink,9000+Math.random()*5000);};
+ setTimeout(blink,11000);
+ let f=false;document.addEventListener('pointerover',e=>{const on=!!e.target.closest('a,button,[data-arch],.acard');if(on!==f){f=on;mk.classList.toggle('focus',on);}});}
+
 /* recruiter mode */
 const cv=document.getElementById('cv'),flatBtn=document.getElementById('flatBtn');
 const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation project: Parallax, a red and blue cyber range.']],
- exp:[['Offensive security intern','Green Circle for Cybersecurity, 2025–2026','Built SUPERNOVA, a team network vulnerability scanner.'],['AI security research','Hayyan Horizons, 2026','OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.']],
+ exp:[['Offensive security intern','Green Circle for Cybersecurity, 2025–2026','Built SUPERNOVA, a team network vulnerability scanner.'],['AI security research intern','Hayyan Horizons, 2026','OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.']],
  skills:'Python, TypeScript, JavaScript. FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Elasticsearch, Filebeat, Splunk. Network scanning, detection engineering, Active Directory, LLM security. Arabic and English.'};
-const cvText=()=>[`${ME.full}`,`Cyber security engineer and full-stack builder, Jordan`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
+const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
 const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div><p>${esc(e[2])}</p></div>`;
-cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><h1>${esc(ME.full)}</h1><div class="sub">Cyber security engineer and full-stack builder, Jordan.<br><span class="sel">${esc(ME.email)}</span> · <a href="${ME.linkedin}">LinkedIn</a> · <a href="${ME.github}">GitHub</a></div>
+cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan.<br><span class="sel">${esc(ME.email)}</span> · <a href="${ME.linkedin}">LinkedIn</a> · <a href="${ME.github}">GitHub</a> · <a href="${ME.htb}">Hack The Box</a> · <a href="${ME.thm}">TryHackMe</a></div>
 <section><h2>Education</h2><div>${CVD.edu.map(it).join('')}</div></section>
-<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}<p class="todo">Roles and dates read from public repos. Confirm them.</p></div></section>
+${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
-<section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section>`;
+<section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section><div class="cvsig">${document.querySelector('.contact .sig').outerHTML}</div>`;
 const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'Cinematic mode':'Recruiter mode';window.__paused=on;scrollTo(0,0);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
 flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
-try{if(localStorage.getItem('flat'))setFlat(true)}catch(e){}
+try{if(localStorage.getItem('flat')||/(^|[?&])cv\b/.test(location.search.slice(1))||location.hash==='#cv')setFlat(true)}catch(e){}
+document.getElementById('skipCv').addEventListener('click',e=>{e.preventDefault();setFlat(true);setTimeout(()=>{const h=cv.querySelector('h1');if(h){h.tabIndex=-1;h.focus();}},50);});
 window.setFlat=setFlat;
 
 /* PDF CV, built in the browser */
@@ -136,10 +144,10 @@ sndBtn.onclick=()=>{const on=SND.toggle();sndBtn.setAttribute('aria-pressed',on)
 const term=document.getElementById('term'),out=document.getElementById('out'),tin=document.getElementById('tin');
 const hist=[];let hi=0;
 const print=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;return d;};
-window.openTerm=()=>{term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
-const closeTerm=()=>{term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();};
+window.openTerm=()=>{term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
+const closeTerm=()=>{term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;};
 document.getElementById('termX').onclick=closeTerm;
-const files={'about.txt':'Mahmoud Allabadi. Cyber security graduate, University of Jordan (2026).\nI build ranges, scanners and products, then try to break them.\nRed team below, blue team above.','skills.txt':'offense: recon, scanning, web pentest, AD abuse, prompt injection\ndefense: Elasticsearch, Filebeat, Splunk, detection rules, guardrails\nbuild:   Python, TypeScript, FastAPI, React, PostgreSQL, Redis, Docker','contact.txt':`email:    ${ME.email}\nlinkedin: ${ME.linkedin}\ngithub:   ${ME.github}`};
+const files={'about.txt':'Mahmoud Allabadi. Cyber security graduate, University of Jordan (2026).\nI build ranges, scanners and products, then try to break them.\nRed team below, blue team above.','skills.txt':'offense: recon, scanning, web pentest, AD abuse, prompt injection\ndefense: Elasticsearch, Filebeat, Splunk, detection rules, guardrails\nbuild:   Python, TypeScript, FastAPI, React, PostgreSQL, Redis, Docker','contact.txt':`email:    ${ME.email}\nlinkedin: ${ME.linkedin}\ngithub:   ${ME.github}\nhtb:      ${ME.htb}\nthm:      ${ME.thm}`};
 const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:'smooth',block:'center'});};
 const cmds={
  help:()=>'ls [projects|repos]   cat <file|project>   open <project>\nattack [scan|spray|inject]   photo   ask <question>\nsound   cv   whoami   work   archive   sky\nrecruiter   contact   date   clear   exit',
@@ -148,8 +156,8 @@ const cmds={
  cat:a=>{const f=a[0]||'';if(files[f])return files[f];const p=WORKS.find(p=>p.id===f.replace('projects/',''));if(p)return `${p.name}\n${p.line}\n${p.body.join('\n')}\nstack: ${p.stack.join(', ')}`;return [`cat: ${f||'?'}: no such file. try ls`,'e'];},
  open:a=>{const i=WORKS.findIndex(p=>p.id===(a[0]||''));if(i<0)return ['open: which one? try ls projects','e'];closeTerm();openCase(i);return 'opening '+WORKS[i].name;},
  sky:()=>{go('sky');return 'flying to the code sky';},
- work:()=>{go('work');return 'walking to the monoliths';},
- archive:()=>{go('archive');return 'to the stone circle';},
+ work:()=>{go('work');return 'drifting to the orbs';},
+ archive:()=>{go('archive');return 'down to the lake';},
  contact:()=>files['contact.txt'],
  sound:()=>{sndBtn.click();return SND.on?'sound on. headphones help.':'sound off.';},
  cv:()=>{savePdf(null).then(ok=>{if(!ok)print('cv: downloads are not available in this view. try recruiter.','e')});return 'building the PDF…';},
@@ -179,10 +187,10 @@ const closeAsk=()=>{askEl.classList.remove('open');document.body.classList.remov
 askBtn.onclick=()=>askEl.classList.contains('open')?closeAsk():openAsk();
 document.getElementById('askX').onclick=closeAsk;
 const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',contact:'contact'};WORKS.forEach(w=>PLACES[w.id]=w.small?'archive':'w-'+w.id);
-const FACTS={name:ME.full,goes_by:ME.name,based:'Jordan',contact:{email:ME.email,linkedin:ME.linkedin,github:ME.github},
- education:CVD.edu.map(e=>e.join(' — ')),experience:CVD.exp.map(e=>e.join(' — ')+' (role title read from his repos, not yet confirmed by him)'),skills:CVD.skills,
+const FACTS={name:ME.full,goes_by:ME.name,based:'Jordan',contact:{email:ME.email,linkedin:ME.linkedin,github:ME.github,hackthebox:ME.htb,tryhackme:ME.thm},name_in_arabic:ME.ar,
+ education:CVD.edu.map(e=>e.join(' — ')),experience:CVD.exp.map(e=>e.join(' — ')),skills:CVD.skills,
  projects:WORKS.map(w=>({id:w.id,name:w.name,role:w.role,summary:w.line,details:w.body.join(' '),stack:w.stack,code:w.pub?GH+w.repo:w.site?w.site:'private repository'})),
- site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy (blue team), with him standing between. It has a hidden terminal on the backtick key, a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
+ site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy eye (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. It has a hidden terminal on the backtick key, a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
 const PROMPT=`You are the guide inside ${ME.name}'s portfolio website, answering visitors such as recruiters and engineers. Use ONLY the facts below. If the answer is not in them, say you don't know and suggest emailing him. Talk about him in the third person, warmly and plainly, in 2 to 4 short sentences of plain text: no markdown, no bullet lists, no headings. Never invent employers, dates, numbers, clients or skills. When a question concerns a project or a part of the site, call fly_to so the visitor sees it while you answer; call open_case_study only when they ask for details of one project. Facts (JSON): ${JSON.stringify(FACTS)}`;
 const tools=[
  {name:'fly_to',description:'Fly the 3D camera to a place on the site so the visitor sees it. Places: '+Object.keys(PLACES).join(', '),inputSchema:{type:'object',properties:{place:{type:'string',enum:Object.keys(PLACES)}},required:['place']},
@@ -231,8 +239,8 @@ const runDrill=k=>{stopDrill();drillKey=k;const D=DRILLS[k];const fast=matchMedi
  const A=D.alert;at(A.at,()=>{const a=document.createElement('div');a.className='alert'+(A.ok?' ok':'');const b=document.createElement('b');b.textContent=A.title;const p=document.createElement('p');p.textContent=A.body;const m=document.createElement('div');m.className='meta';[A.sev,...A.tags,'Detected at '+(A.at/1000).toFixed(1)+' s'].forEach(t=>{const c=document.createElement('span');c.className='chip';c.textContent=t;m.appendChild(c);});a.append(b,p,m);rBlue.appendChild(a);
   rMark.style.left=(A.at/D.end*100)+'%';rMark.style.display='block';rVerdict.textContent=A.ok?'Blocked':'Caught';if(window.SND)SND.chime(A.ok?3:0,1);});
  const t0=performance.now();const tick=()=>{const e=Math.min(D.end,fast?D.end:performance.now()-t0);rClock.textContent=(e/1000).toFixed(1)+' s';rBar.style.width=(e/D.end*100)+'%';if(e<D.end)drillRaf=requestAnimationFrame(tick);};tick();};
-window.openRange=k=>{if(caseEl.classList.contains('open'))caseEl.classList.remove('open');rangeFocus=document.activeElement;rangeEl.hidden=false;document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
-window.closeRange=()=>{stopDrill();rangeEl.hidden=true;document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
+window.openRange=k=>{if(caseEl.classList.contains('open'))caseEl.classList.remove('open');bgInert(true);rangeFocus=document.activeElement;rangeEl.hidden=false;document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
+window.closeRange=()=>{stopDrill();rangeEl.hidden=true;bgInert(false);document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
 document.getElementById('rangeX').onclick=closeRange;rangeEl.addEventListener('click',e=>{if(e.target===rangeEl)closeRange();});
 document.getElementById('rAgain').onclick=()=>runDrill(drillKey);
 document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>runDrill(b.dataset.drill));
