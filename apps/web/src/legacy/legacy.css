@@ -3,6 +3,7 @@
 VOICE: quiet, nocturnal, confident. A security engineer's night watch, told in few words.
 IDEA: red team below, blue team above, one figure between. The emblem is "the Screen": a carved mashrabiya screen (craft from home, built to keep watch) that is also a real 15 x 15 maze; its strongest bars spell his M and red light shows only along the one route, through a single breach.
 PICTURE: a real-time WebGL scene. Poppies and a still lake under level bands of cold light, projects held in ray-traced glass orbs, a sky of real repositories; at the end the Screen is carved over the horizon and the light runs the maze.
+ONE IDEA: one night, one light, one material. The site and the scene share a palette; every panel is the same dark glass with the lattice as its top edge; the stitch band is the only divider.
 COLOUR and TYPE: brand v4. night #05070d, abyss #0c1120, starlight #eef1f6, mist #98a2b3, steel #9fb1cc (carved wood), wire #4a5368, poppy #e5364b (light, stitches), blush #ffb3bb (small red text), stone #c2ab8a (craft accents only), clay #1a1410 (one warm panel). Instrument Serif for display, Instrument Sans for text, JetBrains Mono only inside the shell.
 CRAFT: a light touch of Jordanian and Palestinian work. One pattern per view, low contrast, never behind body text: the mashrabiya lattice (nav, hero edges, the clay panel) and the tatreez stitch band (diamonds and zig-zags only) under section titles and above the sign-off.
 LAYOUT: a fixed canvas; HTML chapters scroll over it and steer one continuous camera flight: field, orbs, the ring by the lake, sky, the Screen over the lake.
@@ -292,3 +293,15 @@ body.no-gl{background:linear-gradient(#05070d 0,#0c1120 34%,rgba(159,177,204,.26
 body.no-gl .veil,body.no-gl .hint,body.no-gl #gl{display:none}body.no-gl .chap.step,body.no-gl .chap.work-head{min-height:auto}
 @media(max-width:760px){.hero{place-items:end center;padding:0 18px 30px}.hero h1{font-size:clamp(32px,9vw,40px)}.hero p{font-size:15px;margin-top:14px}.hero>div::before{inset:-30% -20% -10%;background:radial-gradient(closest-side,rgba(5,7,13,.82),rgba(5,7,13,.5) 60%,transparent)}.hero .avail{color:var(--ink);font-size:13.5px;margin-bottom:18px}.contact [data-term]{display:none}.nav{background:rgba(12,17,32,.82)}.nav a.l.keep{display:inline-block;padding:8px 9px}}
 html{scroll-padding-top:84px}
+
+/* unify: one night, one material. Panels are the same dark glass everywhere, with the mashrabiya lattice as their top edge.
+   No clay panel, no hero edge lattice, no film-grain overlay; secondary text a step brighter for contrast. */
+:root{--glass:rgba(10,14,26,.74);--line:rgba(159,177,204,.18);--mist:#a9b2c0}
+.grain{display:none}
+.hero::before,.hero::after{display:none}
+.nav{background:rgba(10,14,26,.7)}.nav::before{opacity:.22}
+.card,.about .card{position:relative;overflow:hidden;background:var(--glass);border-color:var(--line);padding-top:38px}
+.card::before,.about .card::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:var(--lattice) 0 0/24px 24px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
+.foot,.sky .role{color:var(--mist)}
+.acard{background:var(--glass)}
+.vignette{background:linear-gradient(rgba(5,7,13,.4),transparent 18%,transparent 74%,rgba(5,7,13,.5))}

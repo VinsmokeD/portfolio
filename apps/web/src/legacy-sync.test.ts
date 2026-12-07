@@ -22,4 +22,8 @@ describe("imported site matches packages/content", () => {
     const rows = [...exp.matchAll(/\['([^']+)','([^']+)','([^']+)'/g)].map(([, t, w]) => [t, dash(w ?? "")]);
     expect(rows).toEqual(profile.experience.map((e) => [e.title, dash(e.where)]));
   });
+
+  it("states the same availability", () => {
+    expect(js).toContain(`availability:'${profile.availability}'`);
+  });
 });

@@ -9,6 +9,7 @@ export function factSheet(): string {
     headline: p.headline,
     positioning: p.positioning,
     based: p.based,
+    availability: p.availability,
     languages: p.languages,
     contact: { email: p.email, ...p.links },
     education: p.education.map((e) => `${e.title}, ${e.where}. ${e.summary}`),

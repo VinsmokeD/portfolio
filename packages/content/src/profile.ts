@@ -12,6 +12,7 @@ export const profile = Profile.parse({
   headline: "Offensive security and detection engineering",
   positioning: "I build the range, attack it, and write the detections that catch the attack.",
   based: "Jordan",
+  availability: "Open to all roles, remote or on-site.",
   email: "mahmoudmallabadi@gmail.com",
   links: {
     linkedin: "https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/",

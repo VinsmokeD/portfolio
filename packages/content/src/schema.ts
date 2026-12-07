@@ -45,6 +45,8 @@ export const Profile = z.object({
   headline: z.string(),
   positioning: z.string(),
   based: z.string(),
+  /** Who he is open to working with, as the site states it. */
+  availability: z.string().min(1),
   email: z.email(),
   links: z.object({ linkedin: z.url(), github: z.url(), hackthebox: z.url(), tryhackme: z.url() }),
   githubUser: z.string(),
