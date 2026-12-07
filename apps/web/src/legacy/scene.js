@@ -105,8 +105,8 @@ vec3 nebAt(vec2 p0){float sq=mix(1.,2.6,uMark)*(1.+uBlink*7.);vec2 p=vec2(p0.x,p
   /* the slit pupil, tapering to points, with a seven-point star cut at its heart */
   float R=13.;float v=clamp(abs(p.y)/R,0.,1.);float w=1.5*(1.-v*v)+.05;
   float slit=exp(-pow(p0.x/w,2.)*2.)*smoothstep(1.,.82,v);
-  float sa=atan(p0.y,p0.x);float sr=length(p0);float star=.62+.28*cos(7.*sa+1.5708);float cut=smoothstep(star-.08,star+.08,sr);
-  col=col*(1.-.85*uMark*smoothstep(R*1.15,0.,r))+vec3(.93,.95,1.)*slit*uMark*1.4*mix(1.,cut,.92);}
+  float an=3.14159265/7.;float bn=mod(atan(p0.x,p0.y),2.*an)-an;vec2 sq=length(p0)*vec2(cos(bn),abs(sin(bn)));vec2 SA=vec2(.95,0.),SB=.475*vec2(cos(an),sin(an)),se=SB-SA,sw=sq-SA;float sh=clamp(dot(sw,se)/dot(se,se),0.,1.);float sd=length(sw-se*sh)*(se.x*sw.y-se.y*sw.x>0.?-1.:1.);float saa=max(fwidth(sd),.004);float cut=smoothstep(-saa,saa,sd);
+  col=col*(1.-.85*uMark*smoothstep(R*1.15,0.,r))+vec3(.93,.95,1.)*slit*uMark*1.4*mix(1.,cut,.92);col*=1.-.75*uMark*(1.-cut);}
  return col;}`;
 const ENV=`vec3 vortexSeen(vec3 o,vec3 d){float dn=dot(d,uVN);dn=abs(dn)<1e-4?1e-4:dn;float tt=dot(uVC-o,uVN)/dn;vec3 h=o+d*max(tt,0.)-uVC;vec2 p=vec2(dot(h,uVX),dot(h,uVY))/uVS;return nebAt(p)*step(0.,tt)*smoothstep(.012,.11,d.y);}
 vec3 groundAt(vec3 o,vec3 d){float t=abs(o.y)/max(-d.y,.002);vec2 xz=o.xz+d.xz*t;float n=snoise(xz*.3)*.5+.5,m=snoise(xz*2.1+n)*.5+.5;
