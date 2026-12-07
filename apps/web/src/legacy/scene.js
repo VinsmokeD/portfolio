@@ -469,13 +469,14 @@ const SCR=(()=>{const D=window.SCREEN;if(!D)return null;
   light(g,T);
   if(cf)g.drawImage(cf,0,0,CW,CH);else front(g,T);
   ticks(g,T);tex.needsUpdate=true;};
- /* place it from the last camera pose: centred in the free space above the closing line, at most 320 px tall */
+ /* place it from the last camera pose, at most 320 px tall */
  const cam2=new THREE.PerspectiveCamera(50,1,.05,900),KP=V3(keys[keys.length-1].p),KT=V3(keys[keys.length-1].t),q=new THREE.Vector3(),f2=new THREE.Vector3(),rt=new THREE.Vector3(),up=new THREE.Vector3();
  const place=()=>{const h2=document.querySelector('.contact h2'),nav=document.querySelector('.nav');if(!h2)return;
   const maxS=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-  const top=(nav?nav.getBoundingClientRect().bottom:0)+18,bot=h2.getBoundingClientRect().top+scrollY-maxS-26;
-  const hp=Math.min(bot-top,320,innerWidth*.62);mesh.userData.ok=hp>=64;if(!mesh.userData.ok)return;
-  const cy=(top+bot)/2;
+  /* it sits just above the closing line; the space above it is at least a quarter of its width (56 px on wide screens) */
+  const nb=nav?nav.getBoundingClientRect().bottom:0,bot=h2.getBoundingClientRect().top+scrollY-maxS-26,av=bot-nb,minTop=innerWidth>760?56:24;
+  const hp=Math.min(320,innerWidth*.62,av/1.25,av-minTop);mesh.userData.ok=hp>=64;if(!mesh.userData.ok)return;
+  const cy=bot-hp/2;
   cam2.fov=baseFov();cam2.aspect=innerWidth/innerHeight;const ly=innerWidth<innerHeight?.1:0;
   if(ly)cam2.setViewOffset(innerWidth,innerHeight,0,ly*innerHeight,innerWidth,innerHeight);else cam2.clearViewOffset();cam2.updateProjectionMatrix();
   cam2.position.copy(KP);cam2.lookAt(KT);cam2.updateMatrixWorld(true);

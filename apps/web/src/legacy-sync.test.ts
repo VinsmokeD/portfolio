@@ -8,13 +8,13 @@ const js = readFileSync(new URL("./legacy/content.js", import.meta.url), "utf8")
 const dash = (s: string) => s.replace(/[–—]/g, "-");
 
 describe("imported site matches packages/content", () => {
-  const works = [...js.matchAll(/\{id:'([^']+)',name:'([^']+)',kind:[^,]+,(?:small:true,)?role:'([^']+)'/g)].map(
-    ([, id, name, role]) => ({ id, name, role: dash(role ?? "") }),
-  );
+  const works = [
+    ...js.matchAll(/\{id:'([^']+)',name:'([^']+)',kind:[^,]+,(?:small:true,)?role:'([^']+)',line:'([^']+)'/g),
+  ].map(([, id, name, role, line]) => ({ id, name, role: dash(role ?? ""), line }));
 
-  it("shows the same projects with the same roles", () => {
+  it("shows the same projects with the same roles and one-line summaries", () => {
     expect(works.length).toBeGreaterThan(0);
-    expect(works).toEqual(profile.projects.map((p) => ({ id: p.id, name: p.name, role: dash(p.role) })));
+    expect(works).toEqual(profile.projects.map((p) => ({ id: p.id, name: p.name, role: dash(p.role), line: p.line })));
   });
 
   it("shows the same experience in the CV", () => {

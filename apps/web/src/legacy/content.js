@@ -23,12 +23,12 @@ window.screenSVG=uid=>{const D=SCREEN,O=D.O,S=D.S,N=D.N,X1=O+N*S,ex=O+D.exit*S,f
 const GH='https://github.com/VinsmokeD/';
 window.WORKS=[
  {id:'parallax',name:'Parallax',kind:0,role:'Graduation project, University of Jordan, 2026. Team build.',line:'A red and blue cyber range for university security labs.',
-  body:['Students attack Docker-isolated scenarios from a Kali terminal in the browser. Every command they run flows through Filebeat into Elasticsearch, where detection rules raise alerts for the blue team watching the same incident.','Three scenarios ship today: a healthcare web app pentest, an Active Directory compromise at a bank, and a phishing campaign with a full SOC response. It went through three iterations (JU-Terminal, JU-TerminalF, then JUTerminal1) before this one.'],
+  body:['Students attack Docker-isolated scenarios from a Kali terminal in the browser. Every command they run flows through Filebeat into Elasticsearch, where detection rules raise alerts for the blue team watching the same incident.','Three scenarios ship today: a healthcare web app pentest, an Active Directory compromise at a bank, and a phishing campaign with a full SOC response. Built over three iterations: JU-Terminal, JU-TerminalF and JUTerminal1.'],
   stack:['FastAPI','React + Vite','PostgreSQL','Redis','Elasticsearch','Filebeat','Nginx','Docker'],
   flow:[['Browser Kali','attacker terminal','red'],['Scenario nets','isolated Docker','red'],['Filebeat','ships every log'],['Elasticsearch','indexes events','blue'],['Detection rules','raise alerts','blue'],['SOC console','React dashboard','blue']],
   repo:'JUTerminal1',pub:true},
  {id:'supernova',name:'SUPERNOVA',kind:2,role:'Offensive security internship, Green Circle for Cybersecurity, 2025–2026. Team build.',line:'An internal network vulnerability scanner for authorised lab networks.',
-  body:['Point it at a host or a CIDR range. It finds live machines, scans ports, fingerprints services from banners and active probes, checks for classic misconfigurations and maps versions to known CVEs.','Every finding is marked verified or probable, so findings are labelled verified or probable.'],
+  body:['Point it at a host or a CIDR range. It finds live machines, scans ports, fingerprints services from banners and active probes, checks for classic misconfigurations and maps versions to known CVEs.','Each finding is marked verified or probable.'],
   stack:['Python','Sockets','Banner grabbing','CVE mapping','CLI'],
   flow:[['Discovery','IP, host or CIDR','red'],['Port scan','top100, ranges','red'],['Service ID','banners + probes'],['Misconfig checks','FTP, SMB, RDP, headers'],['CVE map','local list','blue'],['report.json','plus terminal summary','blue']],
   repo:'mysupernove',pub:true},
@@ -37,18 +37,18 @@ window.WORKS=[
   stack:['JavaScript','Python','Threat modelling','Guardrails','Playbooks'],
   flow:[['Attack prompt','injection, leakage','red'],['Input guard','policy checks','blue'],['Model','LLM'],['Tool middleware','scoped actions','blue'],['Output guard','filters','blue'],['Control trace','what fired']],
   repo:'OWASP-LLM',pub:true},
- {id:'tfaddal',name:'Tfaddal',kind:1,role:'Own build, 2026. In progress.',line:'Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.',
-  body:['Tfaddal (تفضّل, "please, come in") is a multi-tenant platform: one codebase, every business its own storefront and data.','Each tenant gets a site, checkout, an assistant that answers customers, and a link into a local network of nearby businesses.'],
+ {id:'tfaddal',name:'Tfaddal',kind:1,role:'Own build, 2026. In progress.',line:'A platform that gives each business a website, checkout, an AI front desk and a local network.',
+  body:['A multi-tenant platform: one codebase, with each business keeping its own storefront and data.','Each business gets a site, checkout, an assistant that answers customers, and a link to nearby businesses. Launching in Jordan first.'],
   stack:['TypeScript','Multi-tenant','Payments','AI assistant'],
   flow:[['Tenant router','one domain per business'],['Site + checkout','per tenant'],['AI front desk','answers customers','blue'],['Neighbourhood','local network'],['Isolated data','per tenant','blue']],
   repo:'tfaddal'},
  {id:'cdr',name:'CDR Radio',kind:4,role:'Product build, 2026. Live on Railway.',line:'Background music and radio for restaurants, run from one screen.',
-  body:['CDR Radio plays the right music on a restaurant floor without anyone babysitting it. Staff run it from a kiosk view on the venue screen, and guests can tune in from their own phones in guest mode.','Music comes in through the Studio, where only licensed audio is uploaded, so every track that plays is cleared to play in public. The whole interface works in Arabic and English.'],
+  body:['Staff run it from a kiosk view on the venue screen, and guests can listen on their own phones.','Only licensed audio is uploaded through the Studio, so every track is cleared for public play. Arabic and English.'],
   stack:['TypeScript','Kiosk mode','Guest mode','Arabic + English','Railway'],
   flow:[['Studio','licensed uploads','blue'],['Library','cleared tracks'],['Station','what plays when'],['Kiosk view','venue screen'],['Guest mode','listeners on phones','red']],
   repo:'cdr-radio'},
- {id:'splunk',name:'Hayyan Splunk',kind:5.1,small:true,role:'Hayyan Horizons internship, 2026.',line:'Python tooling around Splunk searches and detections, from my internship at Hayyan Horizons.',body:['A Python project around Splunk searches and detections.'],stack:['Python','Splunk'],flow:[['Logs'],['Splunk','search + detect','blue'],['Alerts','blue']],repo:'Hayyan_Splunk'},
- {id:'portfolio1',name:'The first portfolio',kind:5.3,small:true,role:'2025–2026. Live on Vercel.',line:'My earlier cyber security portfolio, the one this site replaces.',body:['A TypeScript site built and deployed on Vercel. Still live if you want to compare.'],stack:['TypeScript','Vercel'],flow:[['Next.js-style app'],['Vercel','deploy']],site:'https://cyber-portfolio-mu.vercel.app',repo:'cyber-portfolio'},
+ {id:'splunk',name:'Hayyan Splunk',kind:5.1,small:true,role:'Hayyan Horizons internship, 2026.',line:'Python tooling for Splunk searches and detections.',body:['A Python project around Splunk searches and detections.'],stack:['Python','Splunk'],flow:[['Logs'],['Splunk','search + detect','blue'],['Alerts','blue']],repo:'Hayyan_Splunk'},
+ {id:'portfolio1',name:'The first portfolio',kind:5.3,small:true,role:'2025–2026. Live on Vercel.',line:'My earlier portfolio site.',body:['A TypeScript site on Vercel.'],stack:['TypeScript','Vercel'],flow:[['Next.js-style app'],['Vercel','deploy']],site:'https://cyber-portfolio-mu.vercel.app',repo:'cyber-portfolio'},
  {id:'exam',name:'Examination Platform',kind:5.5,small:true,role:'Software Project course, University of Jordan, 2025.',line:'An online exam platform built for the Software Project course.',body:['A Python web platform for creating and taking exams.'],stack:['Python'],flow:[['Teacher','builds exams'],['Platform','serves + grades'],['Student','takes exams']],repo:'ExaminationPlatform'},
  {id:'ldap',name:'LDAP sign-in app',kind:5.7,small:true,role:'2025.',line:'A web app that signs users in against an LDAP directory.',body:['Directory-backed authentication for a web app: users sign in with the same account the directory already holds.'],stack:['LDAP','Web app','Auth'],flow:[['Browser','sign in'],['Web app','checks'],['LDAP','directory','blue']],repo:'authproj'}
 ];
@@ -103,7 +103,7 @@ const cap=name=>new Promise(res=>{let n=0;const go=()=>{if(window.claude&&claude
 /* if the 3D scene never starts (blocked CDN, no WebGL), fall back to a still and a plain page */
 setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl');document.body.classList.add('fontsready');}},9000);
 /* wayfinding rail: one tick per chapter */
-{const rail=document.getElementById('rail');const names=()=>[...document.querySelectorAll('[data-key]')].map(e=>{const h=e.querySelector('h1,h2');return e.classList.contains('hero')?'Field':h?h.textContent.replace(/\.$/,''):'';});
+{const rail=document.getElementById('rail');const names=()=>[...document.querySelectorAll('[data-key]')].map(e=>{const h=e.querySelector('h1,h2');return e.classList.contains('hero')?'Intro':h?h.textContent.replace(/\.$/,''):'';});
  const build=()=>{const n=names();rail.innerHTML=n.map(()=>'<i></i>').join('')+'<b></b>';rail.__n=n;};setTimeout(build,0);
  window.__rail=st=>{if(!rail.__n)return;const k=Math.max(0,Math.min(rail.__n.length-1,Math.round(st)));if(rail.__k===k)return;rail.__k=k;[...rail.children].forEach((e,i)=>e.tagName==='I'&&e.classList.toggle('on',i===k));const b=rail.querySelector('b');b.textContent=`${String(k+1).padStart(2,'0')} / ${String(rail.__n.length).padStart(2,'0')}  ${rail.__n[k]}`;b.style.top=(rail.children[k].offsetTop)+'px';b.style.opacity=1;clearTimeout(rail.__t);rail.__t=setTimeout(()=>b.style.opacity=0,1800);};}
 
@@ -295,5 +295,5 @@ setTimeout(()=>document.body.classList.add('ready'),4500);
 
 /* time of day */
 const h=new Date().getHours();const tod=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
-window.TOD=tod;document.getElementById('tod').textContent='Built from scratch with WebGL shaders and generated sound. No stock images.';
+window.TOD=tod;document.getElementById('tod').textContent='© 2026 Mahmoud Allabadi';
 }
