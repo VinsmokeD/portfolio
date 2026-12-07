@@ -42,7 +42,10 @@
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     // Live presence. Fill in to switch it on (see docs/presence.md). Both are public identifiers.
     "DISCORD_USER_ID": "",
-    "LASTFM_USER": ""
+    "LASTFM_USER": "",
+    // Hack The Box numeric user id and TryHackMe username, both public. See docs/training.md.
+    "HTB_USER_ID": "",
+    "THM_USERNAME": ""
   },
   // Workers AI always runs remotely, also in local dev: it then spends the same free daily allowance.
   "ai": { "binding": "AI", "remote": true },
@@ -56,5 +59,5 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter"] }],
   "triggers": { "crons": ["17 * * * *"] }
   // Secrets (wrangler secret put): SESSION_SECRET, TURNSTILE_SECRET, CTF_FLAG_SHA256,
-  // optional GITHUB_TOKEN (read-only metadata), optional LASTFM_API_KEY, optional ANTHROPIC_API_KEY.
+  // optional GITHUB_TOKEN (read-only metadata), optional LASTFM_API_KEY, optional HTB_APP_TOKEN, optional ANTHROPIC_API_KEY.
 }

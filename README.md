@@ -13,4 +13,5 @@ pnpm import:legacy /mnt/project-files/portfolio/index.html   # re-import the 3D 
 - [Architecture and security](docs/ARCHITECTURE.md)
 - [Going live for free](docs/setup.md)
 - [Live presence: Discord, Spotify, Apple Music](docs/presence.md)
+- [Hack The Box and TryHackMe stats](docs/training.md)
 - [Security policy](SECURITY.md)

@@ -90,5 +90,6 @@ Cloudflare Registrar), Claude for the guide (pay per use), Workers Paid ($5 a mo
 
 - **Live GitHub sky**: `/api/sky`. **Attack map**: `/api/attacks`. **Security badge**: `/api/security/score`.
 - **CTF hall of fame**: `/api/ctf/submit`, `/api/ctf/hall`. **Presence**: `/api/presence`.
+- **HTB and TryHackMe stats**: `/api/training` ([setup](training.md)).
 - **Write-ups library**: `apps/web/src/content/writeups/*.md`. **Arabic**: `/ar/` with right-to-left layout.
 - **Voice entrance**: needs `microphone=(self)` in the permissions policy when built.

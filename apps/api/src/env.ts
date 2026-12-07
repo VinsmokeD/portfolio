@@ -13,6 +13,8 @@ export interface Env {
   TURNSTILE_SITE_KEY: string;
   DISCORD_USER_ID?: string;
   LASTFM_USER?: string;
+  HTB_USER_ID?: string;
+  THM_USERNAME?: string;
 
   SESSION_SECRET: string;
   TURNSTILE_SECRET: string;
@@ -20,6 +22,7 @@ export interface Env {
   GITHUB_TOKEN?: string;
   ANTHROPIC_API_KEY?: string;
   LASTFM_API_KEY?: string;
+  HTB_APP_TOKEN?: string;
 }
 
 export type AppEnv = { Bindings: Env; Variables: { sessionId?: string } };

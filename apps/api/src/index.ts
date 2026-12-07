@@ -9,6 +9,7 @@ import { presence } from "./routes/presence.ts";
 import { score } from "./routes/score.ts";
 import { session } from "./routes/session.ts";
 import { refreshSky, sky } from "./routes/sky.ts";
+import { refreshTraining, training } from "./routes/training.ts";
 
 export { Limiter } from "./do/limiter.ts";
 
@@ -39,6 +40,7 @@ export const api = new Hono<AppEnv>()
   .route("/attacks", attacks)
   .route("/security/score", score)
   .route("/presence", presence)
+  .route("/training", training)
   .notFound((c) => c.json({ error: "not_found" }, 404))
   .onError((err, c) => {
     console.error(err);
@@ -55,6 +57,6 @@ export default {
     return recordProbe(req, env, ctx);
   },
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([refreshSky(env), pruneAttacks(env)]));
+    ctx.waitUntil(Promise.allSettled([refreshSky(env), refreshTraining(env), pruneAttacks(env)]));
   },
 } satisfies ExportedHandler<Env>;
