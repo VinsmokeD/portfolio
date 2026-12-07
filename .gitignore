@@ -16,3 +16,5 @@ infra/tofu/*.tfstate.backup
 infra/tofu/tfplan
 infra/tofu/*.tfvars
 !infra/tofu/example.tfvars
+test-results/
+playwright-report/

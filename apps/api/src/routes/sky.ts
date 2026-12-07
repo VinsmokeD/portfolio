@@ -1,6 +1,7 @@
 import { profile } from "@allabadi/content";
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
+import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 
 export interface Star {
   name: string;
@@ -21,12 +22,10 @@ interface GhRepo {
   size: number;
 }
 
-const CACHE_KEY = "https://cache.internal/sky/v1";
-
 /**
  * Live GitHub "sky". Only repositories on the allow-list in @allabadi/content are returned.
  * Private ones expose dates, size and language only: never a link.
- * Cached in the free Cache API and refreshed hourly by the cron trigger.
+ * Stored in D1 and refreshed hourly by the cron, so visitors never trigger GitHub calls.
  */
 export async function buildSky(env: Env): Promise<Star[]> {
   const headers: Record<string, string> = {
@@ -59,16 +58,29 @@ export async function buildSky(env: Env): Promise<Star[]> {
 
 export async function refreshSky(env: Env): Promise<Star[]> {
   const stars = await buildSky(env);
-  const res = new Response(JSON.stringify({ stars, at: new Date().toISOString() }), {
-    headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" },
-  });
-  await caches.default.put(CACHE_KEY, res);
+  // Keep the last good snapshot if GitHub returned nothing usable.
+  if (stars.some((s) => s.created)) await writeSnapshot(env.DB, "sky", stars);
   return stars;
 }
 
 export const sky = new Hono<AppEnv>().get("/", async (c) => {
-  const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return new Response(hit.body, hit);
-  const stars = await refreshSky(c.env);
-  return c.json({ stars, at: new Date().toISOString() }, 200, { "cache-control": "public, max-age=300" });
+  let snap = await readSnapshot<Star[]>(c.env.DB, "sky");
+  if (!snap) {
+    // First request after a fresh deploy, before the cron has run.
+    await refreshSky(c.env);
+    snap = await readSnapshot<Star[]>(c.env.DB, "sky");
+  }
+  const stars =
+    snap?.value ??
+    profile.sky.map((s) => ({
+      ...s,
+      url: s.public ? `${profile.links.github}/${s.name}` : (s.site ?? null),
+      language: null,
+      created: null,
+      pushed: null,
+      size: null,
+    }));
+  return c.json({ stars, at: snap ? new Date(snap.updatedAt).toISOString() : null }, 200, {
+    "cache-control": "public, max-age=300",
+  });
 });

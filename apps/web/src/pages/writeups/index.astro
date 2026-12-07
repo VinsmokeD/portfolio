@@ -8,6 +8,7 @@ const posts = (await getCollection("writeups", (p) => import.meta.env.DEV || !p.
 );
 ---
 <Base title="Write-ups: Mahmoud Allabadi" description="CTF write-ups, security research and lab notes.">
+  {posts.length === 0 && <meta slot="head" name="robots" content="noindex" />}
   <main class="page">
     <a class="back" href="/">Back to the night sky</a>
     <h1>Write-ups</h1>

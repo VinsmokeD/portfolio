@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { limit } from "../do/limiter.ts";
 import type { AppEnv, Env } from "../env.ts";
 import { ipBucket } from "../lib/crypto.ts";
 
@@ -19,7 +18,7 @@ export function kindOf(path: string): string {
 /**
  * Records a probe of a honeypot path for the attack map, then answers 404.
  * Keeps only coarse location (rounded to whole degrees) and the network, never the IP.
- * At most one event per source per minute, to stay inside the free D1 write allowance.
+ * At most one event per source per minute (rate-limit binding, no storage), to stay inside free D1 writes.
  */
 export async function recordProbe(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const path = new URL(req.url).pathname;
@@ -27,7 +26,7 @@ export async function recordProbe(req: Request, env: Env, ctx: ExecutionContext)
   ctx.waitUntil(
     (async () => {
       const bucket = await ipBucket(env.SESSION_SECRET, req.headers.get("cf-connecting-ip") ?? undefined);
-      if (!(await limit(env.LIMITER, `probe:${bucket}`, 1, 60))) return;
+      if (!(await env.PROBE_RL.limit({ key: bucket })).success) return;
       const round = (v: unknown) => (v == null ? null : Math.round(Number(v)));
       await env.DB.prepare("INSERT INTO attack_events (kind, country, colo, asn, lat, lon) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(
@@ -39,7 +38,9 @@ export async function recordProbe(req: Request, env: Env, ctx: ExecutionContext)
           round(cf?.longitude),
         )
         .run();
-    })(),
+    })().catch(() => {
+      // Recording is best effort: a full free quota must never turn a probe into a 500.
+    }),
   );
   return new Response("Nothing here. The blue team saw that.\n", {
     status: 404,

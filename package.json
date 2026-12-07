@@ -14,7 +14,8 @@
     "test": "turbo run test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "ci": "biome ci . && turbo run typecheck test build",
+    "ci": "biome ci . && turbo run typecheck test build && node scripts/check-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
     "import:legacy": "node scripts/import-legacy.mjs",
     "deploy": "turbo run build --filter=@allabadi/web && pnpm --filter @allabadi/api run deploy"
   },

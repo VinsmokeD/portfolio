@@ -5,6 +5,9 @@ export interface Env {
   AI: Ai;
   DB: D1Database;
   LIMITER: DurableObjectNamespace<Limiter>;
+  PROBE_RL: RateLimit;
+  SESSION_RL: RateLimit;
+  ASK_RL: RateLimit;
 
   SITE_URL: string;
   AI_PROVIDER: "workers-ai" | "anthropic" | "off";

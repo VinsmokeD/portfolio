@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
+import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 
 /**
  * Live presence: Discord status and activity, and what he is listening to.
@@ -152,16 +153,15 @@ export async function loadPresence(env: Env): Promise<Presence> {
   return shapePresence(lanyard?.success ? lanyard.data : null, lastfm?.recenttracks?.track?.[0] ?? null);
 }
 
-const CACHE_KEY = "https://cache.internal/presence/v1";
+const FRESH_MS = 20_000;
 
+/** Upstreams are called at most once per 20 seconds, whatever the traffic. */
 export const presence = new Hono<AppEnv>().get("/", async (c) => {
-  const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return new Response(hit.body, hit);
-  const body = JSON.stringify(await loadPresence(c.env));
-  // 20 seconds: live enough to feel real, and upstreams see at most a few calls a minute.
-  const res = new Response(body, {
-    headers: { "content-type": "application/json", "cache-control": "public, max-age=20" },
-  });
-  c.executionCtx.waitUntil(caches.default.put(CACHE_KEY, res.clone()));
-  return res;
+  const snap = await readSnapshot<Presence>(c.env.DB, "presence");
+  let value = snap?.value;
+  if (!snap || Date.now() - snap.updatedAt > FRESH_MS) {
+    value = await loadPresence(c.env);
+    c.executionCtx.waitUntil(writeSnapshot(c.env.DB, "presence", value));
+  }
+  return c.json(value, 200, { "cache-control": "public, max-age=20" });
 });

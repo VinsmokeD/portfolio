@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
+import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 
 /**
- * Hack The Box and TryHackMe stats, public data only, cached for six hours and refreshed by the cron.
+ * Hack The Box and TryHackMe stats, public data only. Only the hourly cron calls HTB and THM and stores
+ * the result in D1; visitor requests read storage only, so the HTB token is never used per visit.
  *
  * - TryHackMe: the public profile endpoint, no key. tryhackme.com/api/v2/public-profile?username=…
  * - Hack The Box: profiles now live at profile.hackthebox.com/profile/<uuid> and show no public stats.
@@ -112,8 +114,6 @@ async function loadHtbStats(token: string | undefined): Promise<unknown | null> 
   return id ? getJson(`https://labs.hackthebox.com/api/v4/user/profile/basic/${id}`, auth) : null;
 }
 
-const CACHE_KEY = "https://cache.internal/training/v2";
-
 /** Keeps the previous value for any platform whose upstream returned nothing useful this time. */
 function merge(fresh: Training[], previous: Training[]): Training[] {
   return fresh.map((t) => {
@@ -123,21 +123,15 @@ function merge(fresh: Training[], previous: Training[]): Training[] {
 }
 
 export async function refreshTraining(env: Env): Promise<Training[]> {
-  const prev = await caches.default.match(CACHE_KEY);
-  const previous = prev ? ((await prev.json()) as { profiles: Training[] }).profiles : [];
+  const previous = (await readSnapshot<Training[]>(env.DB, "training"))?.value ?? [];
   const profiles = merge(await loadTraining(env), previous);
-  await caches.default.put(
-    CACHE_KEY,
-    new Response(JSON.stringify({ profiles, at: new Date().toISOString() }), {
-      headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" },
-    }),
-  );
+  await writeSnapshot(env.DB, "training", profiles);
   return profiles;
 }
 
 export const training = new Hono<AppEnv>().get("/", async (c) => {
-  const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return new Response(hit.body, hit);
-  const profiles = await refreshTraining(c.env);
-  return c.json({ profiles, at: new Date().toISOString() }, 200, { "cache-control": "public, max-age=600" });
+  const snap = await readSnapshot<Training[]>(c.env.DB, "training");
+  return c.json({ profiles: snap?.value ?? [], at: snap ? new Date(snap.updatedAt).toISOString() : null }, 200, {
+    "cache-control": "public, max-age=600",
+  });
 });

@@ -72,6 +72,16 @@ describe("api", () => {
     expect(hall.hall.filter((h) => h.handle === "neo")).toHaveLength(1);
   });
 
+  it("serves HTB/THM stats from storage only, never calling upstream per visit", async () => {
+    const empty = (await (await call("/api/training")).json()) as { profiles: unknown[] };
+    expect(empty.profiles).toEqual([]);
+    await E.DB.prepare("INSERT INTO snapshots (key, body, updated_at) VALUES ('training', ?, ?)")
+      .bind(JSON.stringify([{ platform: "tryhackme", handle: "MahmoudMJL", points: 10 }]), Date.now())
+      .run();
+    const full = (await (await call("/api/training")).json()) as { profiles: { handle: string }[] };
+    expect(full.profiles[0]?.handle).toBe("MahmoudMJL");
+  });
+
   it("turns honeypot probes into anonymous attack-map events", async () => {
     const res = await call("/.env", { headers: { "cf-connecting-ip": "203.0.113.7" } });
     expect(res.status).toBe(404);

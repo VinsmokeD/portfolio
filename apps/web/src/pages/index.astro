@@ -1,19 +1,41 @@
 ---
 import { profile } from "@allabadi/content";
+import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
 import Base from "../layouts/Base.astro";
 import body from "../legacy/body.html?raw";
 import "../legacy/legacy.css";
 import "../styles/platform.css";
 ---
 <Base
-  title={`${profile.name}: cyber security engineer and builder`}
-  description="Cyber security engineer and full-stack builder from Jordan. A red and blue cyber range, a network scanner, an LLM security lab and more, told as a 3D night scene."
+  title={`${profile.name}: ${profile.headline.toLowerCase()}`}
+  description={`${profile.headline}, from Jordan. ${profile.positioning} A cyber range, an LLM security lab and more, told as a 3D night scene.`}
 >
+  <link slot="head" rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
   <Fragment set:html={body} />
   <script>
-    // Order matters: capabilities first, then the content layer, then the WebGL scene.
+    // Capabilities first, then the content layer. The WebGL scene (three.js, the heavy part)
+    // loads only when the device can draw it and the visitor has not asked to save data.
     import "../scripts/platform.ts";
     import "../legacy/content.js";
-    import "../legacy/scene.js";
+
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const gl = (() => {
+      try {
+        const c = document.createElement("canvas");
+        return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+      } catch {
+        return false;
+      }
+    })();
+
+    if (gl && !saveData) {
+      import("../legacy/scene.js").catch(() => {
+        document.documentElement.classList.add("no-gl");
+        document.body.classList.add("ready");
+      });
+    } else {
+      document.documentElement.classList.add("no-gl");
+      document.body.classList.add("ready");
+    }
   </script>
 </Base>

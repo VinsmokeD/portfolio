@@ -35,11 +35,8 @@ export const ask = new Hono<AppEnv>().post("/", zValidator("json", Body), async 
   if (c.env.AI_PROVIDER === "off") return c.json({ error: "unavailable" }, 503);
 
   const ip = await ipBucket(c.env.SESSION_SECRET, c.req.header("cf-connecting-ip"));
-  const [perSession, perIp] = await Promise.all([
-    limit(c.env.LIMITER, `ask:s:${session}`, 6, 60),
-    limit(c.env.LIMITER, `ask:ip:${ip}`, 30, 3600),
-  ]);
-  if (!perSession || !perIp) return c.json({ error: "rate_limited" }, 429);
+  if (!(await c.env.ASK_RL.limit({ key: ip })).success) return c.json({ error: "rate_limited" }, 429);
+  if (!(await limit(c.env.LIMITER, `ask:s:${session}`, 6, 60))) return c.json({ error: "rate_limited" }, 429);
   // Global daily cap keeps usage inside the free AI allowance.
   if (!(await limit(c.env.LIMITER, `ask:day:${day()}`, Number(c.env.AI_DAILY_QUESTIONS), 86400))) {
     return c.json({ error: "daily_limit" }, 429);
