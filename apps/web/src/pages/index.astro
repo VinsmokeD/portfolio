@@ -17,6 +17,9 @@ import "../styles/platform.css";
     // loads only when the device can draw it and the visitor has not asked to save data.
     import "../scripts/platform.ts";
     import "../legacy/content.js";
+    import { renderProof } from "../scripts/proof.ts";
+
+    void renderProof();
 
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
     const gl = (() => {

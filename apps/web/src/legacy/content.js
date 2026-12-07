@@ -10,7 +10,7 @@ window.WORKS=[
   flow:[['Browser Kali','attacker terminal','red'],['Scenario nets','isolated Docker','red'],['Filebeat','ships every log'],['Elasticsearch','indexes events','blue'],['Detection rules','raise alerts','blue'],['SOC console','React dashboard','blue']],
   repo:'JUTerminal1',pub:true},
  {id:'supernova',name:'SUPERNOVA',kind:2,role:'Offensive security internship, Green Circle for Cybersecurity, 2025–2026. Team build.',line:'An internal network vulnerability scanner for authorised lab networks.',
-  body:['Point it at a host or a CIDR range. It finds live machines, scans ports, fingerprints services from banners and active probes, checks for classic misconfigurations and maps versions to known CVEs.','Every finding is marked verified or probable, so nothing pretends to be more certain than it is.'],
+  body:['Point it at a host or a CIDR range. It finds live machines, scans ports, fingerprints services from banners and active probes, checks for classic misconfigurations and maps versions to known CVEs.','Every finding is marked verified or probable, so findings are labelled verified or probable.'],
   stack:['Python','Sockets','Banner grabbing','CVE mapping','CLI'],
   flow:[['Discovery','IP, host or CIDR','red'],['Port scan','top100, ranges','red'],['Service ID','banners + probes'],['Misconfig checks','FTP, SMB, RDP, headers'],['CVE map','local list','blue'],['report.json','plus terminal summary','blue']],
   repo:'mysupernove',pub:true},
@@ -48,7 +48,7 @@ window.REPOS=[
  ['tfaddal','TypeScript','2026-10-15','2026-10-17',909,'Tfaddal, multi-tenant business platform',0],
  ['cdr-radio','TypeScript','2026-11-23','2026-11-27',54339,'CDR Radio, music and radio for restaurants',0]
 ];
-window.LANG={TypeScript:'#7fa8ff',Python:'#ffd479',JavaScript:'#f2f08a',none:'#cdd3ff'};
+window.LANG={TypeScript:'#a9b6e6',Python:'#eef1f8',JavaScript:'#9aa4c4',none:'#5d6688'};
 window.ME={name:'Mahmoud Allabadi',full:'Mahmoud Mohammad Jaber Allabadi',email:'mahmoudmallabadi@gmail.com',linkedin:'https://www.linkedin.com/in/mahmoud-al-labadi-6a04922ab/',github:'https://github.com/VinsmokeD',htb:'https://profile.hackthebox.com/profile/019c57c2-9262-70f2-8d6c-1a19c9e6a68d',thm:'https://tryhackme.com/p/MahmoudMJL',ar:'محمود اللبدي'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const idx=w=>WORKS.indexOf(w);
@@ -61,7 +61,7 @@ document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k,v])=>`<
 
 /* case study */
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
-window.bgInert=on=>{['top','hint'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
+window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
 window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;bgInert(true);
  sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${n[2]||''}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row" style="margin-top:10px">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
  caseEl.classList.add('open');sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
@@ -83,14 +83,24 @@ const cap=name=>new Promise(res=>{let n=0;const go=()=>{if(window.claude&&claude
 /* the mark: idle blinks, at most three, and a narrowed pupil while something is under the pointer */
 {const mk=document.getElementById('navmark');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0;
  const blink=()=>{if(rm||n>=3)return;n++;mk.classList.remove('blink');void mk.getBoundingClientRect();mk.classList.add('blink');setTimeout(()=>mk.classList.remove('blink'),400);setTimeout(blink,9000+Math.random()*5000);};
+ const ready=()=>{if(document.body.classList.contains('flat')){mk.classList.add('open');return;}if(document.body.classList.contains('ready'))setTimeout(()=>mk.classList.add('open'),1600);else setTimeout(ready,150);};ready();
  setTimeout(blink,11000);
- let f=false;document.addEventListener('pointerover',e=>{const on=!!e.target.closest('a,button,[data-arch],.acard');if(on!==f){f=on;mk.classList.toggle('focus',on);}});}
+ let f=false;const fo=on=>{if(on!==f){f=on;mk.classList.toggle('focus',on);}};document.addEventListener('pointerover',e=>fo(!!e.target.closest('a,button,[data-arch],.acard')));document.addEventListener('focusin',e=>fo(!!e.target.closest('a,button,[data-arch],.acard')));document.addEventListener('focusout',()=>fo(false));window.__navBlink=()=>{if(rm||!mk.classList.contains('open'))return;mk.classList.remove('blink');void mk.getBoundingClientRect();mk.classList.add('blink');setTimeout(()=>mk.classList.remove('blink'),400);};}
+
+/* first paint: show the copy as soon as the fonts are in, without waiting for WebGL */
+{const go=()=>document.body.classList.add('fontsready');(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);setTimeout(go,1200);}
+/* if the 3D scene never starts (blocked CDN, no WebGL), fall back to a still and a plain page */
+setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl');document.body.classList.add('fontsready');}},9000);
+/* wayfinding rail: one tick per chapter */
+{const rail=document.getElementById('rail');const names=()=>[...document.querySelectorAll('[data-key]')].map(e=>{const h=e.querySelector('h1,h2');return e.classList.contains('hero')?'Field':h?h.textContent.replace(/\.$/,''):'';});
+ const build=()=>{const n=names();rail.innerHTML=n.map(()=>'<i></i>').join('')+'<b></b>';rail.__n=n;};setTimeout(build,0);
+ window.__rail=st=>{if(!rail.__n)return;const k=Math.max(0,Math.min(rail.__n.length-1,Math.round(st)));if(rail.__k===k)return;rail.__k=k;[...rail.children].forEach((e,i)=>e.tagName==='I'&&e.classList.toggle('on',i===k));const b=rail.querySelector('b');b.textContent=`${String(k+1).padStart(2,'0')} / ${String(rail.__n.length).padStart(2,'0')}  ${rail.__n[k]}`;b.style.top=(rail.children[k].offsetTop)+'px';b.style.opacity=1;clearTimeout(rail.__t);rail.__t=setTimeout(()=>b.style.opacity=0,1800);};}
 
 /* recruiter mode */
 const cv=document.getElementById('cv'),flatBtn=document.getElementById('flatBtn');
 const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation project: Parallax, a red and blue cyber range.']],
  exp:[['Offensive security intern','Green Circle for Cybersecurity, 2025–2026','Built SUPERNOVA, a team network vulnerability scanner.'],['AI security research intern','Hayyan Horizons, 2026','OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.']],
- skills:'Python, TypeScript, JavaScript. FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Elasticsearch, Filebeat, Splunk. Network scanning, detection engineering, Active Directory, LLM security. Arabic and English.'};
+ skills:'Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Languages: Arabic and English.'};
 const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
 const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div><p>${esc(e[2])}</p></div>`;
 cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan.<br><span class="sel">${esc(ME.email)}</span> · <a href="${ME.linkedin}">LinkedIn</a> · <a href="${ME.github}">GitHub</a> · <a href="${ME.htb}">Hack The Box</a> · <a href="${ME.thm}">TryHackMe</a></div>
@@ -98,7 +108,7 @@ cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
 <section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section><div class="cvsig">${document.querySelector('.contact .sig').outerHTML}</div>`;
-const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'Cinematic mode':'Recruiter mode';window.__paused=on;scrollTo(0,0);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
+const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'3D site':'CV';window.__paused=on;scrollTo(0,0);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
 flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
@@ -183,7 +193,7 @@ addEventListener('keydown',e=>{
 /* ---------- ask the portfolio: Claude, with the 3D world as its tools ---------- */
 const askEl=document.getElementById('ask'),askBtn=document.getElementById('askBtn'),alog=document.getElementById('alog'),aform=document.getElementById('aform'),ain=document.getElementById('ain'),speakT=document.getElementById('speakT');
 const openAsk=()=>{askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
-const closeAsk=()=>{askEl.classList.remove('open');document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');};
+const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
 askBtn.onclick=()=>askEl.classList.contains('open')?closeAsk():openAsk();
 document.getElementById('askX').onclick=closeAsk;
 const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',contact:'contact'};WORKS.forEach(w=>PLACES[w.id]=w.small?'archive':'w-'+w.id);
@@ -274,5 +284,5 @@ setTimeout(()=>document.body.classList.add('ready'),4500);
 
 /* time of day */
 const h=new Date().getHours();const tod=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
-window.TOD=tod;document.getElementById('tod').textContent=`The sky is set to your local time: ${tod}. Built from scratch with WebGL shaders and generated sound, no stock images.`;
+window.TOD=tod;document.getElementById('tod').textContent='Built from scratch with WebGL shaders and generated sound. No stock images.';
 }

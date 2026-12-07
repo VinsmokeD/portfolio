@@ -34,13 +34,13 @@ export const profile = Profile.parse({
       summary: "Built SUPERNOVA, a team network vulnerability scanner.",
     },
     {
-      title: "AI security research",
+      title: "AI security research intern",
       where: "Hayyan Horizons, 2026",
       summary: "OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.",
     },
   ],
   skills:
-    "Python, TypeScript, JavaScript. FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Elasticsearch, Filebeat, Splunk. Network scanning, detection engineering, Active Directory, LLM security.",
+    "Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx.",
   languages: ["Arabic", "English"],
   projects: [
     {
@@ -53,18 +53,6 @@ export const profile = Profile.parse({
       stack: ["FastAPI", "React + Vite", "PostgreSQL", "Redis", "Elasticsearch", "Filebeat", "Nginx", "Docker"],
       repo: "JUTerminal1",
       public: true,
-    },
-    {
-      id: "tfaddal",
-      name: "Tfaddal",
-      role: "Founder project, 2026. In progress.",
-      line: "Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.",
-      details:
-        "A multi-tenant platform: one codebase, every business its own storefront and data, with checkout, an assistant that answers customers, and a link into a local network of nearby businesses.",
-      stack: ["TypeScript", "Multi-tenant", "Payments", "AI assistant"],
-      repo: "tfaddal",
-      public: false,
-      unconfirmed: true,
     },
     {
       id: "supernova",
@@ -80,13 +68,24 @@ export const profile = Profile.parse({
     {
       id: "owasp",
       name: "OWASP LLM Top 10 lab",
-      role: "AI security research, Hayyan Horizons, 2026.",
+      role: "AI security research internship, Hayyan Horizons, 2026.",
       line: "A study, demo and defense package for the OWASP Top 10 for LLM applications.",
       details:
         "Research notes per risk, presentation briefs, incident playbooks, an AI bill of materials template, and an offline browser demo showing the attack, the vulnerable behaviour, the protected behaviour and which control fired.",
       stack: ["JavaScript", "Python", "Threat modelling", "Guardrails", "Playbooks"],
       repo: "OWASP-LLM",
       public: true,
+    },
+    {
+      id: "tfaddal",
+      name: "Tfaddal",
+      role: "Own build, 2026. In progress.",
+      line: "Gives any business its own site, payments it can trust, an AI front desk and a neighbourhood network. Jordan first.",
+      details:
+        "A multi-tenant platform: one codebase, every business its own storefront and data, with checkout, an assistant that answers customers, and a link into a local network of nearby businesses.",
+      stack: ["TypeScript", "Multi-tenant", "Payments", "AI assistant"],
+      repo: "tfaddal",
+      public: false,
     },
     {
       id: "cdr",
@@ -102,14 +101,13 @@ export const profile = Profile.parse({
     {
       id: "splunk",
       name: "Hayyan Splunk",
-      role: "Hayyan Horizons, 2026.",
-      line: "Splunk work from his time with Hayyan Horizons.",
+      role: "Hayyan Horizons internship, 2026.",
+      line: "Python tooling around Splunk searches and detections, from his internship at Hayyan Horizons.",
       details: "A Python project around Splunk searches and detections.",
       stack: ["Python", "Splunk"],
       repo: "Hayyan_Splunk",
       public: false,
       small: true,
-      unconfirmed: true,
     },
     {
       id: "portfolio1",
@@ -133,7 +131,6 @@ export const profile = Profile.parse({
       repo: "ExaminationPlatform",
       public: false,
       small: true,
-      unconfirmed: true,
     },
     {
       id: "ldap",
