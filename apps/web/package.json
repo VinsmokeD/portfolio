@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@allabadi/brand": "workspace:*",
     "@allabadi/content": "workspace:*",
     "@astrojs/sitemap": "3.7.7",
     "@fontsource/instrument-sans": "5.3.0",

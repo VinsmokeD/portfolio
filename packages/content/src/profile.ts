@@ -8,7 +8,8 @@ import { Profile } from "./schema.ts";
 export const profile = Profile.parse({
   name: "Mahmoud Allabadi",
   fullName: "Mahmoud Mohammad Jaber Allabadi",
-  headline: "Cyber security engineer and full-stack builder",
+  headline: "Offensive security and detection engineering",
+  positioning: "I build the range, attack it, and write the detections that catch the attack.",
   based: "Jordan",
   email: "mahmoudmallabadi@gmail.com",
   links: {

@@ -231,6 +231,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@allabadi/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@allabadi/content':
         specifier: workspace:*
         version: link:../../packages/content
@@ -262,6 +265,15 @@ importers:
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+
+  packages/brand:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
@@ -3784,7 +3796,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.11
       form-data: 4.0.6
 
   '@types/node@18.19.130':

@@ -1,0 +1,23 @@
+/* Mahmoud Allabadi brand tokens, generated from tokens.json by src/build.py. Do not edit. */
+:root{
+  --color-night:#03050c;
+  --color-abyss:#0a0e2c;
+  --color-starlight:#eef1f8;
+  --color-mist:#9aa4c4;
+  --color-steel:#a9b6e6;
+  --color-poppy:#e5364d;
+  --color-blush:#ffb3bb;
+  --color-paper:#eef1f8;
+  --font-display:"Instrument Serif";
+  --font-text:"Instrument Sans";
+  --font-code:"JetBrains Mono";
+  --ease-cinema:cubic-bezier(.16,.8,.2,1);
+  --ease-close:cubic-bezier(.4,0,1,1);
+  --ease-focus:cubic-bezier(.2,.7,.2,1);
+  --dur-blink-close:90ms;
+  --dur-blink-hold:40ms;
+  --dur-blink-open:200ms;
+  --dur-focus:220ms;
+  --dur-release:400ms;
+  --dur-open:1500ms;
+}

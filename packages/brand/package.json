@@ -1,0 +1,20 @@
+{
+  "name": "@allabadi/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brand tokens. tokens.json is the source; tokens.css is generated from it by the brand pipeline.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "vitest": "5.1.2"
+  }
+}

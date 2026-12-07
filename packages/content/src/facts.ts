@@ -7,6 +7,7 @@ export function factSheet(): string {
     name: p.fullName,
     goes_by: p.name,
     headline: p.headline,
+    positioning: p.positioning,
     based: p.based,
     languages: p.languages,
     contact: { email: p.email, ...p.links },

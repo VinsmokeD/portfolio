@@ -42,6 +42,7 @@ export const Profile = z.object({
   name: z.string(),
   fullName: z.string(),
   headline: z.string(),
+  positioning: z.string(),
   based: z.string(),
   email: z.email(),
   links: z.object({ linkedin: z.url(), github: z.url() }),

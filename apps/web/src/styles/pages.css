@@ -1,14 +1,8 @@
-:root {
-  color-scheme: dark;
-  --night: #03050c;
-  --ink: #eef1f8;
-  --mist: #9aa4c4;
-  --line: rgba(225, 230, 255, 0.12);
-}
 body {
+  color-scheme: dark;
   margin: 0;
-  background: var(--night);
-  color: var(--ink);
+  background: var(--color-night);
+  color: var(--color-starlight);
   font:
     17px / 1.65 "Instrument Sans",
     system-ui,
@@ -33,22 +27,26 @@ h1 {
 a {
   color: inherit;
 }
+a:focus-visible {
+  outline: 2px solid var(--color-steel);
+  outline-offset: 3px;
+}
 .back {
-  color: var(--mist);
+  color: var(--color-mist);
   font-size: 0.9rem;
 }
 .lede {
   font-size: 1.15rem;
 }
 .muted {
-  color: var(--mist);
+  color: var(--color-mist);
 }
 .list {
   list-style: none;
   padding: 0;
 }
 .list li {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(225, 230, 255, 0.12);
   padding: 1.2rem 0;
 }
 .list a {

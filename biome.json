@@ -12,7 +12,9 @@
       "!**/.astro",
       "!**/.wrangler",
       "!apps/web/src/legacy",
-      "!**/worker-configuration.d.ts"
+      "!**/worker-configuration.d.ts",
+      "!packages/brand/tokens.css",
+      "!packages/brand/tokens.json"
     ]
   },
   "formatter": {

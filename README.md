@@ -7,7 +7,7 @@ automation around them. Runs entirely on free tiers.
 pnpm install          # Node 26 LTS, pnpm 12
 pnpm dev              # site on :4321, API via `pnpm --filter @allabadi/api dev` on :8787
 pnpm ci               # lint, typecheck, test, build: exactly what CI runs
-pnpm import:legacy    # re-import the 3D design artifact into apps/web
+pnpm import:legacy /mnt/project-files/portfolio/index.html   # re-import the 3D design artifact
 ```
 
 - [Architecture and security](docs/ARCHITECTURE.md)

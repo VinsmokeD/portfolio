@@ -8,15 +8,20 @@
  *      needs no 'unsafe-inline' for scripts.
  *   3. three/addons are imported statically; jsPDF is imported from npm instead of a CDN.
  *
- * Re-run any time the artifact changes:  pnpm import:legacy [path/to/index.html]
+ * Re-run any time the artifact changes:  pnpm import:legacy path/to/index.html
  * It fails loudly if a pattern it rewrites has moved, rather than produce a broken page.
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const src = resolve(process.argv[2] ?? "/mnt/project-files/portfolio/index.html");
+if (!process.argv[2]) {
+  console.error("usage: pnpm import:legacy <path/to/artifact/index.html>");
+  process.exit(2);
+}
+const src = resolve(process.argv[2]);
 const out = resolve(root, "apps/web/src/legacy");
 const html = readFileSync(src, "utf8");
 
@@ -73,6 +78,6 @@ writeFileSync(resolve(out, "content.js"), `// @ts-nocheck\n${banner}${content.tr
 writeFileSync(resolve(out, "scene.js"), `// @ts-nocheck\n${banner}${scene.trim()}\n`);
 writeFileSync(
   resolve(out, "meta.json"),
-  `${JSON.stringify({ title, source: src, importedAt: new Date().toISOString() }, null, 2)}\n`,
+  `${JSON.stringify({ title, sha256: createHash("sha256").update(html).digest("hex") }, null, 2)}\n`,
 );
 console.log(`import-legacy: wrote ${out} (${(html.length / 1024).toFixed(1)} KB in)`);
