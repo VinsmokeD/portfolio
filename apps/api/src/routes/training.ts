@@ -39,16 +39,18 @@ const str = (v: unknown, max = 40): string | null =>
 export function shapeThm(username: string, raw: unknown): Training {
   const r = (raw ?? {}) as Record<string, unknown>;
   const d = ((r.data as Record<string, unknown> | undefined) ?? r) as Record<string, unknown>;
-  const top = num(d.topPercentage ?? d.topPercent);
+  const raw0 = num(d.topPercentage ?? d.topPercent);
+  // Never show a zero rank or "Top 0%": treat it as unknown.
+  const top = raw0 && raw0 <= 100 ? raw0 : null;
   return {
     platform: "tryhackme",
     handle: username,
     url: `https://tryhackme.com/p/${encodeURIComponent(username)}`,
-    rank: str(d.rank) ?? (top != null && top <= 100 ? `Top ${top}%` : null),
+    rank: (str(d.rank) !== "0" ? str(d.rank) : null) ?? (top ? `Top ${top}%` : null),
     points: num(d.totalPoints ?? d.points),
     solved: num(d.completedRoomsNumber ?? d.completedRooms ?? d.rooms),
     badges: num(d.badgesNumber ?? d.badges),
-    topPercent: top != null && top <= 100 ? top : null,
+    topPercent: top,
   };
 }
 
@@ -60,8 +62,8 @@ export function shapeHtb(userId: string, raw: unknown): Training {
     platform: "hackthebox",
     handle: str(p.name) ?? userId,
     url: `https://app.hackthebox.com/profile/${encodeURIComponent(userId)}`,
-    rank: str(p.rank),
-    points: num(p.points),
+    rank: str(p.rank) !== "0" ? str(p.rank) : null,
+    points: num(p.points) || null,
     solved: userOwns != null || systemOwns != null ? (userOwns ?? 0) + (systemOwns ?? 0) : null,
     badges: null,
     topPercent: null,

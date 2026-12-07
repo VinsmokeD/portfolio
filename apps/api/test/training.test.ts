@@ -24,6 +24,7 @@ describe("training profiles", () => {
     expect(t.rank).not.toContain("<");
     expect(t.points).toBeNull();
     expect(t.badges).toBeNull();
+    expect(shapeThm("x", { data: { rank: 0, topPercentage: 0 } })).toMatchObject({ rank: null, topPercent: null });
     expect(shapeHtb("1", null)).toMatchObject({ handle: "1", rank: null, solved: null });
   });
 });
