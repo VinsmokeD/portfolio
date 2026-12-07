@@ -101,7 +101,7 @@ cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
 <section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section><div class="cvsig">${document.querySelector('.contact .sig').outerHTML}</div>`;
-const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'3D site':'CV';window.__paused=on;scrollTo(0,0);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
+const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'3D site':'CV';window.__paused=on;scrollTo(0,0);if(!on&&!document.getElementById('gl').classList.contains('on'))setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl','fontsready');}},9000);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
 flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
@@ -179,7 +179,7 @@ document.getElementById('tform').addEventListener('submit',e=>{e.preventDefault(
 tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||''}});
 addEventListener('keydown',e=>{
  const typing=e.target.matches&&e.target.matches('input,textarea')&&e.target!==tin;
- if(e.key==='`'&&!typing){e.preventDefault();term.classList.contains('open')?closeTerm():openTerm();}
+ if(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.code==='Backquote'||e.key==='`')){e.preventDefault();term.classList.contains('open')?closeTerm():openTerm();}
  else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(!rangeEl.hidden)closeRange();else if(caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
 });
 
@@ -193,7 +193,7 @@ const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',c
 const FACTS={name:ME.full,goes_by:ME.name,based:'Jordan',contact:{email:ME.email,linkedin:ME.linkedin,github:ME.github,hackthebox:ME.htb,tryhackme:ME.thm},name_in_arabic:ME.ar,
  education:CVD.edu.map(e=>e.join(' — ')),experience:CVD.exp.map(e=>e.join(' — ')),skills:CVD.skills,
  projects:WORKS.map(w=>({id:w.id,name:w.name,role:w.role,summary:w.line,details:w.body.join(' '),stack:w.stack,code:w.pub?GH+w.repo:w.site?w.site:'private repository'})),
- site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. It has a hidden terminal on the backtick key, a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
+ site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below a blue galaxy (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. It has a hidden terminal on Ctrl and backtick (as in code editors), a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
 const PROMPT=`You are the guide inside ${ME.name}'s portfolio website, answering visitors such as recruiters and engineers. Use ONLY the facts below. If the answer is not in them, say you don't know and suggest emailing him. Talk about him in the third person, warmly and plainly, in 2 to 4 short sentences of plain text: no markdown, no bullet lists, no headings. Never invent employers, dates, numbers, clients or skills. When a question concerns a project or a part of the site, call fly_to so the visitor sees it while you answer; call open_case_study only when they ask for details of one project. Facts (JSON): ${JSON.stringify(FACTS)}`;
 const tools=[
  {name:'fly_to',description:'Fly the 3D camera to a place on the site so the visitor sees it. Places: '+Object.keys(PLACES).join(', '),inputSchema:{type:'object',properties:{place:{type:'string',enum:Object.keys(PLACES)}},required:['place']},

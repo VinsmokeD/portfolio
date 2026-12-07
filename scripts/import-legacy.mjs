@@ -78,7 +78,10 @@ mkdirSync(out, { recursive: true });
 writeFileSync(resolve(out, "legacy.css"), `${banner + css.trim()}\n`);
 writeFileSync(resolve(out, "body.html"), `<!-- ${banner.slice(3, -4)} -->\n${markup}\n`);
 writeFileSync(resolve(out, "content.js"), `// @ts-nocheck\n${banner}${content.trim()}\n`);
-writeFileSync(resolve(out, "scene.js"), `// @ts-nocheck\n${banner}${scene.trim()}\n`);
+writeFileSync(
+  resolve(out, "scene.js"),
+  `// @ts-nocheck\n${banner}${scene.trim()}\n// Always an ES module, even when the scene has no top-level import (three is loaded lazily inside).\nexport {};\n`,
+);
 writeFileSync(
   resolve(out, "meta.json"),
   `${JSON.stringify({ title, sha256: createHash("sha256").update(html).digest("hex") }, null, 2)}\n`,
