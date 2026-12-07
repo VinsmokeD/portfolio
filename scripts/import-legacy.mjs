@@ -38,6 +38,9 @@ function rewrite(text, from, to, what) {
 
 const title = one(/<title>([\s\S]*?)<\/title>/, "<title>")[1].trim();
 const css = one(/<style>([\s\S]*?)<\/style>/, "<style> block")[1];
+if (/\b(document\.|const |let |=>)/.test(css.replace(/\/\*[\s\S]*?\*\//g, ""))) {
+  throw new Error("import-legacy: JavaScript found inside the <style> block; move it into a <script>");
+}
 const body = one(/<body[^>]*>([\s\S]*?)<\/body>/, "<body>")[1];
 
 const classic = [...body.matchAll(/<script>([\s\S]*?)<\/script>/g)];
