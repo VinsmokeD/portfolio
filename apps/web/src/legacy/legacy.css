@@ -14,8 +14,10 @@ LAYOUT: a fixed canvas; HTML chapters scroll over it and steer one continuous ca
 html{scroll-padding-top:80px;background:var(--night)}
 body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-main p a,.sheet a:not(.pill),#cv a,.contact .train a{color:#9fb1cc;text-decoration:underline;text-decoration-color:rgba(159,177,204,.45);text-decoration-thickness:1px;text-underline-offset:3px}
-main p a:hover,.sheet a:not(.pill):hover,#cv a:hover,.contact .train a:hover{text-decoration-color:#9fb1cc}
+main p a,.sheet a:not(.pill),#cv a{color:#9fb1cc;text-decoration:underline;text-decoration-color:rgba(159,177,204,.45);text-decoration-thickness:1px;text-underline-offset:3px}
+main p a:hover,.sheet a:not(.pill):hover,#cv a:hover{text-decoration-color:#9fb1cc}
+.contact .train a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(159,177,204,.65);text-decoration-thickness:1px;text-underline-offset:3px}
+.contact .train a:hover{text-decoration-color:var(--ink)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--nebula);outline-offset:3px;border-radius:8px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .3s ease}
@@ -306,11 +308,13 @@ html{scroll-padding-top:84px}
 .foot,.sky .role{color:var(--mist)}
 .acard{background:var(--glass)}
 
-/* reference look: hero centred at the top over the sky, faint detection and scan text in the upper corners of the opening view */
-@media(min-width:761px){.hero{place-items:start center;text-align:center;padding:clamp(112px,15vh,160px) 24px 0}.hero>div{max-width:940px}.hero h1{font-size:clamp(48px,5vw,78px)}.hero p,.hero .avail{margin-left:auto;margin-right:auto}.hero .cta{justify-content:center}.hero>div::before{inset:-14% -6%;background:radial-gradient(closest-side,rgba(5,7,13,.5),transparent 75%)}}
+/* reference look: hero centred at the top over the sky, faint vertical detection and scan columns in the upper corners */
+@media(min-width:761px){.hero{place-items:start center;text-align:center;padding:clamp(112px,15vh,160px) 24px 0}.hero>div{max-width:940px}.hero h1{font-size:clamp(48px,5vw,78px)}.hero p,.hero .avail{margin-left:auto;margin-right:auto}.hero .cta{justify-content:center}.hero>div::before{inset:-14% -6%;background:radial-gradient(closest-side,rgba(5,7,13,.52),transparent 75%)}}
 .codecol{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity .5s}
-.codecol pre{position:absolute;margin:0;font:10.5px/1.6 var(--mono);color:rgba(159,177,204,.2);white-space:pre;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.codecol .cl{left:30px;top:clamp(150px,24vh,240px)}.codecol .cr{right:56px;top:clamp(120px,17vh,170px)}
+.codecol .cc{position:absolute;top:clamp(54px,7vh,82px);display:flex;gap:18px;height:min(320px,42vh);overflow:hidden}
+.codecol .cc.cl{left:22px;-webkit-mask-image:linear-gradient(#000 30%,transparent),linear-gradient(90deg,#000 40%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 30%,transparent),linear-gradient(90deg,#000 40%,transparent);mask-composite:intersect}
+.codecol .cc.cr{right:26px;-webkit-mask-image:linear-gradient(#000 30%,transparent),linear-gradient(270deg,#000 40%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 30%,transparent),linear-gradient(270deg,#000 40%,transparent);mask-composite:intersect}
+.codecol pre{margin:0;width:86px;overflow:hidden;font:8.5px/1.35 var(--mono);color:rgba(159,177,204,.18);white-space:pre}
 @media(max-width:1100px){.codecol{display:none}}
 body.flat .codecol,body.no-gl .codecol,body.photo .codecol{display:none}
-.vignette{background:linear-gradient(rgba(5,7,13,.4),transparent 18%,transparent 74%,rgba(5,7,13,.5))}
+.vignette{background:linear-gradient(rgba(5,7,13,.42),transparent 18%,transparent 74%,rgba(5,7,13,.54))}
