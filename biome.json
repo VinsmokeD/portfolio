@@ -15,7 +15,9 @@
       "!**/worker-configuration.d.ts",
       "!packages/brand/tokens.css",
       "!packages/brand/assets/pattern",
-      "!packages/brand/tokens.json"
+      "!packages/brand/tokens.json",
+      "!design",
+      "!.agents"
     ]
   },
   "formatter": {

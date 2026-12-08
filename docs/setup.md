@@ -11,7 +11,7 @@ Nothing here asks for a card. Steps marked **(you)** need Mahmoud's own accounts
    pnpm wrangler secret put TURNSTILE_SECRET     # from `tofu output -raw turnstile_secret`, or the dashboard
    pnpm wrangler secret put CTF_FLAG_SHA256      # sha256 of each flag, comma separated
    ```
-4. First deploy: `pnpm deploy` from the repo root. Wrangler creates the D1 database and prints the
+4. First deploy: `pnpm run deploy` from the repo root. Wrangler creates the D1 database and prints the
    `https://allabadi.<your-subdomain>.workers.dev` address. Put it in `SITE_URL` in `apps/api/wrangler.jsonc`
    and in `apps/web/public/robots.txt`.
 5. **(you)** Create a GitHub repository, push, and add to the `production` and `preview` environments:

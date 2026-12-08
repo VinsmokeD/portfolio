@@ -1,0 +1,42 @@
+
+@font-face{font-family:"Instrument Serif";src:url({F}InstrumentSerif-Regular.ttf)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url({F}InstrumentSerif-Italic.ttf)}
+@font-face{font-family:"Instrument Sans";src:url({F}InstrumentSans-Regular.ttf)}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url({F}InstrumentSans-SemiBold.ttf)}
+@font-face{font-family:"JetBrains Mono";src:url({F}JetBrainsMono-Medium.ttf)}
+:root{--night:#05070d;--abyss:#0c1120;--star:#eef1f6;--mist:#98a2b3;--steel:#9fb1cc;--wire:#4a5368;--poppy:#e5364b;--line:rgba(159,177,204,.14)}
+*{box-sizing:border-box}html{background:var(--night);color:var(--star);font:400 17px/1.6 "Instrument Sans",system-ui,sans-serif}body{margin:0}
+h1,h2{font-family:"Instrument Serif",serif;font-weight:400;margin:0;line-height:1}
+.intro{padding:clamp(40px,7vw,96px) max(5vw,20px) 24px;max-width:1600px;margin:auto}
+.intro h1{font-size:clamp(44px,6vw,84px)}.intro p{color:var(--mist);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 max(5vw,20px) 40px;max-width:1600px;margin:auto}
+.ov{display:grid;gap:6px;padding:22px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(120% 90% at 50% 20%,#111832,#05070d);color:inherit;text-decoration:none;transition:border-color .2s}
+.ov:hover{border-color:var(--steel)}.ovm{width:100%;aspect-ratio:1;margin-bottom:8px}.ov b{font-weight:600}.ov i{color:var(--mist);font-family:"Instrument Serif";font-size:20px}
+.board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:min(100vh,1000px);max-width:1600px;margin:auto;border-top:1px solid var(--line)}
+.stage{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 42%,#141b34 0%,#080b17 55%,#05070d 100%)}
+.stage::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:radial-gradient(60% 100% at 50% 100%,rgba(229,54,75,.16),transparent 70%)}
+.horizon{position:absolute;left:0;right:0;top:78%;height:1px;background:linear-gradient(90deg,transparent,rgba(159,177,204,.35),transparent)}
+.hero{width:min(78%,560px);aspect-ratio:1;position:relative;z-index:1;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+.copy{padding:clamp(32px,5vw,80px);display:flex;flex-direction:column;gap:18px;justify-content:center}
+.num{font:500 13px "JetBrains Mono",monospace;color:var(--mist);letter-spacing:.12em;margin:0}
+.copy h2{font-size:clamp(52px,5.4vw,88px)}.tag{font:italic 400 clamp(24px,2.2vw,34px)/1.15 "Instrument Serif",serif;color:var(--steel);margin:0}
+.story{color:#c4cad6;max-width:46ch;margin:0}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:center;min-height:150px;position:relative}
+.tile span{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--mist)}.tile.light span{color:#5a6376}
+.tile.dark{background:var(--abyss)}.tile.light{background:#eef1f6}
+.tile .flat{width:86px;height:86px;margin-bottom:18px}.tile .s32{width:32px;height:32px;margin-bottom:24px}.tile .s16{width:16px;height:16px;margin-bottom:24px}
+.navbar{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:999px;padding:10px 20px;background:rgba(12,17,32,.7);width:fit-content;max-width:100%}
+.navm{width:30px;height:30px;flex:none}.wm svg{height:19px;width:auto;display:block}.sig svg{height:30px;width:auto;display:block;margin-left:10px}
+.foot{padding:40px max(5vw,20px);color:var(--mist);font-size:14px;max-width:1600px;margin:auto;border-top:1px solid var(--line)}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:1fr}.stage{min-height:70vw}}
+
+@font-face{font-family:"Aref Ruqaa";src:url({F}ArefRuqaa-Regular.ttf)}
+.glow{position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 50%,rgba(229,54,75,.07),transparent 70%)}
+.hero{width:min(86%,640px)}
+.story p{margin:0 0 10px;color:#c4cad6;max-width:50ch}
+.layers{list-style:none;padding:0;margin:4px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.layers li{border-top:1px solid var(--line);padding-top:8px;display:grid}
+.layers b{font-weight:600;font-size:14px}.layers span{color:var(--mist);font-size:14px}
+.tile .flat{width:80px;height:80px}
+.copy{gap:14px}

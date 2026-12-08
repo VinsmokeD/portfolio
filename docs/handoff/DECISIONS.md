@@ -1,0 +1,62 @@
+# Decisions and feedback history
+
+What Mahmoud asked for, approved and rejected while the project was built in Claude (7 to 8 Dec 2026). Use it to
+avoid repeating rejected directions. Older detailed briefs are in `history/`.
+
+## Standing instructions
+
+- "Fully scratched and built, very high quality, highly crafted." Decide design and engineering yourself; keep
+  innovating and polishing.
+- Backend and DevOps: "greatly architected, scalable, simple, effective, reliable, secure": delegated to us.
+- **Zero running cost**: "I don't want to have any cost or budget to run this."
+- Copy: "remove any unnecessary text or phrases, keep it clear and clean, no distraction and philosophizing."
+- Open to all roles, remote or on-site (7 Dec).
+- Include CDR Radio and his other GitHub projects; drop PaySecure.
+- Wanted: live Discord / Spotify / Apple Music status, "done perfectly and secure"; HTB and THM profiles integrated.
+
+## Look: what happened
+
+| Version | His feedback                                                                                                | What it taught                                                                             |
+| ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| v1      | Liked the first pass and the innovation                                                                     | Keep the cinematic 3D scroll idea and the extras (terminal, CV mode, AI guide)             |
+| v2      | "Still looks a bit goofy"                                                                                   | No playful or cartoon elements                                                             |
+| v3      | "Textures look like Minecraft"                                                                              | No blocky or low-res terrain                                                               |
+| v3      | "It doesn't need to look like the screenshot I gave you, make something better"                             | Original work, not a copy                                                                  |
+| v4      | "Sky and the spiral thing near the red ground seem off"; "looks Lego'd up"                                  | No vortex bleeding into hills; no boxy shapes                                              |
+| v5      | "I like this but still needs lots of improvements and polish"                                               | Direction right, fidelity not there                                                        |
+| v8      | "Two very distinct themes with no inspiration"; "colours so faded, like playing a game on minimum graphics" | One coherent look; vivid, correct colour; high fidelity                                    |
+| v9      | Sent a reference image: "how about this"                                                                    | **Current target**: `design/reference/target-look.jpg`. v9 implements it; not reviewed yet |
+
+## Brand: what happened
+
+| Mark                                                 | His feedback                                                                                                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| "The Crossing" (an eye with blue and red lids)       | First approved, then rejected: "the eyes seem sussy Illuminati"                                                                          |
+| Seven-point star hidden in the pupil                 | Removed with the eye; no stars of any kind since                                                                                         |
+| "The Breach" (rounded square, steel line, red spike) | "I want something cooler, more deep"                                                                                                     |
+| Round 4: Fault, Static, Meem, Fold                   | "So simple. Make it deeper, more complex and with meaning"                                                                               |
+| Round 5: Labyrinth, Mashrabiya, Ridgeline            | Chose to merge Labyrinth + Mashrabiya                                                                                                    |
+| **"The Screen"** (merge)                             | **Approved 7 Dec, 13:41**: "go with it, and inspire the rest of the website with a slight touch of mashrabiya and Jordanian/Palestinian" |
+
+Also from the brand review: square-Kufic of محمود reads like religious tilework; a red tapering tail reads as a knife.
+
+## Platform decisions (made by us, delegated by him)
+
+Cloudflare Workers (static assets + Hono API, same origin), D1, Workers AI (free Gemma), Durable Object limiter,
+Rate Limiting bindings, Turnstile, OpenTofu with encrypted state in git, pnpm + Turborepo + Biome + TypeScript 6 +
+Vitest + Playwright, GitHub Actions with pinned SHAs. Public GitHub repo so security scanning stays free (he created
+the empty repo). Full reasoning: `docs/ARCHITECTURE.md`.
+
+## Content confirmed by him
+
+Name and Arabic spelling, email, LinkedIn, HTB and THM profiles, both internships (Green Circle 2025-26, Hayyan
+Horizons 2026), open to all roles. Still unknown: his own part and results on team builds; details of Tfaddal,
+Hayyan Splunk, Examination Platform.
+
+## Claude links (private to his claude.ai account; read-only from now on)
+
+- Site preview (v9): https://claude.ai/artifact/YXEjQC11cj9wP1VLVoWpLa
+- Brand book: https://claude.ai/artifact/MAd7JHNZMgdQWqES92FUou
+- The Screen merge page: https://claude.ai/artifact/UCgWurWKnnvX7GVN2YBeNh
+
+The repo holds local copies of everything these show.
