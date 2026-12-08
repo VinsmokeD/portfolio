@@ -9,7 +9,7 @@ description: "Read before any visual change: colours, CSS, layout, logo, pattern
 
 - Deep night sky with a grey-blue nebula and dark dust lanes; crisp small stars, denser along the band.
 - Faint thin network lines (nodes and links) across the sky: grey-white, low opacity, never bright blue.
-- Wireframe mountains on both sides: tall, jagged, dense triangle mesh; red at the foot, blue-white on the crests.
+- Clear, unobstructed luminous horizon over a vast dark plain (no mountains — Mahmoud asked to remove them in v11).
 - A cool white glow on the horizon, centred behind a lone figure. The figure is a small, slim, realistic standing
   silhouette (about 12% of frame height), not a cloak, coffin or keyhole shape.
 - Dark ground with fine red speckles that fade with distance.

@@ -894,31 +894,26 @@ float fbm3(vec3 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n3(p);p=RM*p*2.07+v
 /* aerial perspective: distance fades everything into a lit blue haze, which is what separates land from sky */
 const fogFns=`uniform vec3 uFog;vec3 fogit(vec3 c,float dist){float f=1.-exp(-max(dist-12.,0.)*.0072);return mix(c,uFog*1.15+vec3(.02,.016,.02),f);}`;
 
-/* terrain: a clear valley flanked by tall jagged ridged mountains, with a subtle foreground rise under the figure and a lake at z=-90. Same formula on CPU and GPU. */
+/* terrain: open flat dark plain with subtle foreground rise under the figure and a wide still lake at z=-90 (no mountains). Same formula on CPU and GPU. */
 const sst=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-const rdg=(x,z)=>{const a=1-Math.abs(Math.sin(x*.065+z*.028+.7)),b=1-Math.abs(Math.sin(x*.13-z*.085+1.9)),c=1-Math.abs(Math.sin(x*.24+z*.17-.4));return Math.pow(a,2.)*10.5+Math.pow(b,1.9)*5.2+Math.pow(c,1.8)*2.1;};
-const terr=(x,z)=>{const s=sst(6.5,24,Math.abs(x)),f=sst(78,124,-z),ax=Math.abs(x);
- const flank=s*(1.1+rdg(x,z))*(.72+.48*sst(14,48,ax));
- const shoulder=f*((1-Math.abs(Math.sin(x*.048+.6)))*6.5+(1-Math.abs(Math.sin(x*.12+2.1)))*2.4+1.6)*(.25+.75*sst(5,36,ax));
- const rise=.34*Math.exp(-((x*x)/9+(z+6.2)*(z+6.2)/14));
- const land=flank+shoulder+rise;const lk=1-sst(.68,1,Math.hypot(x/50,(z+90)/32));return land+(-1.1-land)*lk;};
-const TERR=`float rdg(vec2 p){float a=1.-abs(sin(p.x*.065+p.y*.028+.7)),b=1.-abs(sin(p.x*.13-p.y*.085+1.9)),c=1.-abs(sin(p.x*.24+p.y*.17-.4));return pow(a,2.)*10.5+pow(b,1.9)*5.2+pow(c,1.8)*2.1;}
-float terr(vec2 p){float ax=abs(p.x),s=smoothstep(6.5,24.,ax),f=smoothstep(78.,124.,-p.y);
- float flank=s*(1.1+rdg(p))*(.72+.48*smoothstep(14.,48.,ax));
- float shoulder=f*((1.-abs(sin(p.x*.048+.6)))*6.5+(1.-abs(sin(p.x*.12+2.1)))*2.4+1.6)*(.25+.75*smoothstep(5.,36.,ax));
- float rise=.34*exp(-((p.x*p.x)/9.+(p.y+6.2)*(p.y+6.2)/14.));
- float land=flank+shoulder+rise;float lk=1.-smoothstep(.68,1.,length(vec2(p.x/50.,(p.y+90.)/32.)));return mix(land,-1.1,lk);}`;
+const terr=(x,z)=>{const micro=.025*Math.sin(x*.09)*Math.sin(z*.08);
+ const rise=.22*Math.exp(-((x*x)/10+(z+6.2)*(z+6.2)/16));
+ const land=micro+rise;const lk=sst(58,76,-z);return land+(-1.1-land)*lk;};
+const TERR=`float terr(vec2 p){float micro=.025*sin(p.x*.09)*sin(p.y*.08);
+ float rise=.22*exp(-((p.x*p.x)/10.+(p.y+6.2)*(p.y+6.2)/16.));
+ float land=micro+rise;float lk=smoothstep(58.,76.,-p.y);return mix(land,-1.1,lk);}`;
 
 /* shared sky, haze and environment code: the sky dome, the lake and the glass orbs all see the same world */
 const LR0=Math.log(5),LR1=Math.log(112);
 const UDECL=`uniform vec3 uHz,uZn,uVC,uVX,uVY,uVN,uVD;uniform float uVS,uOpen;`;
-const SKYF=`vec3 hazeC(){return uHz*1.35+vec3(.04,.048,.065);}
+const SKYF=`vec3 hazeC(){return uHz*1.3+vec3(.035,.045,.068);}
 vec3 skyCol(vec3 d){float h=d.y;vec3 c=mix(uHz,uZn,pow(smoothstep(-.02,.52,h),.62));
  float ca=atan(d.x,-d.z);
- c+=vec3(.06,.075,.11)*exp(-pow((h-.08)/.11,2.))*exp(-ca*ca*1.8);
- c+=vec3(.62,.70,.82)*exp(-abs(h-.004)*34.)*exp(-ca*ca*5.8)+vec3(.22,.27,.36)*exp(-max(h,0.)*11.)*exp(-ca*ca*3.4);
- float az=pow(max(dot(normalize(d.xz+1e-5),normalize(uVD.xz)),0.),4.);
- c+=hazeC()*exp(-abs(h-.01)*20.)*(.15+.85*az);return c;}`;
+ c+=vec3(.11,.16,.26)*exp(-max(h,0.)*14.)*(.42+.58*exp(-ca*ca*1.1));
+ c+=vec3(.30,.38,.52)*exp(-abs(h-.002)*95.)*(.38+.62*exp(-ca*ca*2.2));
+ c+=vec3(.50,.58,.70)*exp(-abs(h-.004)*38.)*exp(-ca*ca*4.2)+vec3(.15,.20,.29)*exp(-max(h,0.)*9.5)*exp(-ca*ca*2.0);
+ float az=pow(max(dot(normalize(d.xz+1e-5),normalize(uVD.xz)),0.),3.);
+ c+=hazeC()*exp(-abs(h-.01)*18.)*(.25+.75*az);return c;}`;
 /* level bands of haze above the horizon: layered air lit from below, no centre, nothing turning */
 const NEBF=`uniform sampler2D tSky;uniform float uNebK;
 vec3 nebAt(vec3 d){float v=asin(clamp(d.y,-1.,1.))*.63662;if(v<0.)return vec3(0.);vec3 c=texture2D(tSky,vec2(atan(d.x,-d.z)*.1591549+.5,v)).rgb;return c*c*uNebK*smoothstep(0.,.05,d.y);}
@@ -932,9 +927,7 @@ const ENV=`vec3 hazeSeen(vec3 o,vec3 d){return (bandCol(d)*.35+nebAt(d))*smooths
 vec3 groundAt(vec3 o,vec3 d){float t=abs(o.y)/max(-d.y,.002);vec2 xz=o.xz+d.xz*t;float n=snoise(xz*.3)*.5+.5,m=snoise(xz*2.1+n)*.5+.5;
  vec3 c=mix(vec3(.01,.014,.016),vec3(.34,.026,.04),smoothstep(.5,.85,m)*(.35+.65*n));c*=.55+1.5*exp(-length(xz-uVC.xz)/90.);return fogit(c,t);}
 vec3 envAt(vec3 o,vec3 d){vec3 sky=skyCol(d)+hazeSeen(o,d);
- float hl=max(length(d.xz),1e-3);vec2 q=o.xz+d.xz/hl*110.;float rel=(terr(q)-o.y)/110.;float sl=d.y/hl;
- float hill=1.-smoothstep(rel-.006,rel+.006,sl);vec3 c=mix(sky,fogit(vec3(.01,.011,.02),110.),hill);
- return mix(c,groundAt(o,d),1.-smoothstep(-.03,0.,d.y));}`;
+ return mix(sky,groundAt(o,d),1.-smoothstep(-.025,.002,d.y));}`;
 /* the near field lives in a tile that follows the camera; blades wrap around it, so density stays where the eye is */
 const FIELD=`uniform vec3 uCen;uniform float uTile;uniform float uTime;
 vec2 tilePos(vec2 o){vec2 c0=uCen.xz-uTile*.5;return c0+mod(o-c0,uTile);}
@@ -998,38 +991,32 @@ const NB=new THREE.Vector3(.196,-.86,-.47).normalize();
  window.__net=[lm,nm.uniforms.uA];}
 
 
-/* ground: jagged wireframe mountain flanks + dark valley floor with subtle crimson circuit traces */
-{const g=new THREE.PlaneGeometry(700,700,small?180:320,small?180:320);g.rotateX(-Math.PI/2);g.translate(0,0,-60);
+/* ground: vast dark plain meeting a clear horizon, with crimson foreground traces and distant horizon sheen */
+{const g=new THREE.PlaneGeometry(1000,900,small?90:140,small?90:140);g.rotateX(-Math.PI/2);g.translate(0,0,-100);
  const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,terr(P.getX(i),P.getZ(i)));g.computeVertexNormals();
  const ground=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,
  vertexShader:`varying vec3 vW,vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform vec3 uTint,uZn,uVC,uKey,uKeyC;varying vec3 vW,vN;${fogFns}${NOISE}
  float lineAA(float x,float w){float fw=max(fwidth(x),1e-5);float d=abs(fract(x+.5)-.5)/fw;return (1.-smoothstep(w-.55,w+.55,d))*(1.-smoothstep(.16,.44,fw));}
  void main(){vec2 xz=vW.xz;float dist=length(vW-cameraPosition);vec3 N=normalize(vN);
-  float g=exp(-length(xz-uVC.xz)/80.);float n=fbm(xz*.07);
-  float hill=smoothstep(.45,2.2,vW.y);
+  float g=exp(-length(xz-uVC.xz)/90.);float n=fbm(xz*.07);
   vec3 L=normalize(uVC-vW);float lit=max(dot(N,L),0.);float slope=1.-N.y;float key=max(dot(N,uKey),0.);
   vec3 c=vec3(.005,.006,.010)*(.6+n*.7);
-  float pop=smoothstep(.42,.85,fbm(xz*.11+3.))*(1.-hill);
-  c+=vec3(.12,.007,.016)*pop*(.35+.65*smoothstep(4.,42.,dist))*.65;
+  float pop=smoothstep(.42,.85,fbm(xz*.11+3.));
+  c+=vec3(.12,.007,.016)*pop*(.35+.65*smoothstep(4.,42.,dist))*(1.-smoothstep(45.,140.,dist))*.65;
   c*=.6+g*1.3+lit*slope*1.2;c+=c*uKeyC*1.4*key;c+=uZn*.5*N.y;
-  /* distant central valley cool mist glow behind the figure */
-  float vg=exp(-abs(xz.x)/13.)*smoothstep(18.,105.,-xz.y)*(1.-hill);
-  c+=vec3(.14,.18,.25)*vg*.55;
-  /* mountains: dense triangulated wire mesh, red at the foot fading to steel-blue and crisp ice-white on the crests */
-  vec2 q=xz/.72+vec2(snoise(xz*.06),snoise(xz*.06+7.3))*.35;
-  float w=max(max(lineAA(q.x,.42),lineAA(q.y,.42)),lineAA(q.x+q.y,.38));
-  float ht=smoothstep(.5,11.5,vW.y);
-  vec3 wc=mix(vec3(.86,.08,.14),vec3(.36,.50,.80),smoothstep(.16,.55,ht));wc=mix(wc,vec3(.90,.95,1.),smoothstep(.55,.95,ht));
-  c+=wc*w*hill*(.42+.85*key+.85*lit*slope*g)*.85;
-  /* valley floor: subtle crimson perspective circuit traces, absent on the figure's foreground rise */
+  /* grazing horizon light sheen across the distant plain */
+  float Vn=1.-max(dot(N,normalize(cameraPosition-vW)),0.);
+  float farSheen=smoothstep(14.,150.,-xz.y)*(.35+.65*exp(-abs(xz.x)/42.));
+  c+=vec3(.14,.19,.28)*farSheen*(.45+.85*pow(Vn,2.5));
+  /* foreground: subtle crimson perspective circuit traces, absent on the figure's rise */
   vec2 tr=xz/1.4;vec2 tri=floor(tr+.5);
   float trOn=step(.62,hash(tri+.17));
   float t1=lineAA(tr.x,.32)*step(.42,hash(vec2(tri.x,floor(tr.y))+.31));
   float t2=lineAA(tr.y,.32)*step(.42,hash(vec2(floor(tr.x),tri.y)+.73));
   float t3=lineAA(tr.x+tr.y,.28)*trOn;
   float riseMask=smoothstep(2.2,4.8,length(xz-vec2(0.,-6.2)));
-  float fk=(1.-hill)*(1.-smoothstep(10.,44.,dist))*riseMask;
+  float fk=(1.-smoothstep(10.,46.,dist))*riseMask;
   c+=vec3(.34,.032,.055)*max(max(t1,t2),t3*.7)*.55*fk;
   gl_FragColor=vec4(fogit(c*uTint,dist),1.);}`}));
  scene.add(ground);}
@@ -1102,10 +1089,10 @@ let grassG,popG;
    gl_FragColor=vec4(fogit(c*uTint,length(vW-cameraPosition)),1.);}`});
  const mesh=new THREE.Mesh(popG,m);mesh.frustumCulled=false;field.add(mesh);}
 
-/* far field: dense fine crimson speckles in the foreground and around the figure, fading naturally with distance */
+/* far field: dense fine crimson speckles carpeting the open plain, fading cleanly toward the horizon */
 {const n=small?45000:110000,p=new Float32Array(n*3),rd=new Float32Array(n*3);
- for(let i=0;i<n;i++){const z=8.5-Math.pow(Math.random(),.9)*95;const spread=12+(10-z)*.72;const u=(Math.random()+Math.random()-1);const x=u*spread;
-  const y0=terr(x,z);if(y0<WL+.12||y0>1.8){p.set([0,-60,0],i*3);continue;}p.set([x,y0+.02+Math.random()*.1,z],i*3);rd.set([1,Math.random(),Math.random()],i*3);}
+ for(let i=0;i<n;i++){const z=8.5-Math.pow(Math.random(),.9)*95;const spread=18+(12-z)*1.15;const u=(Math.random()+Math.random()-1)*.5+(Math.random()*2-1)*.5;const x=u*spread;
+  const y0=terr(x,z);if(y0<WL+.12){p.set([0,-60,0],i*3);continue;}p.set([x,y0+.02+Math.random()*.1,z],i*3);rd.set([1,Math.random(),Math.random()],i*3);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aRd',new THREE.BufferAttribute(rd,3));
  const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
   vertexShader:`attribute vec3 aRd;uniform float uTime,uPR;uniform vec3 uTint,uVC;varying vec3 vC;varying float vA,vB;${fogFns}
@@ -1130,15 +1117,17 @@ const mistMat=(alpha,sc)=>new THREE.ShaderMaterial({uniforms:{...U,uA:{value:alp
   float a=smoothstep(0.,.3,vUv.y)*(1.-smoothstep(.25,1.,vUv.y))*mix(.5,1.,n*n2*1.6)*uA;
   float near=smoothstep(2.5,12.,abs(cameraPosition.z-vW.z));float glow=exp(-abs(vW.x)/60.);
   vec3 c=uHz*(1.15+glow*.9)+vec3(.04,.05,.1)*glow;gl_FragColor=vec4(c*uTint,a*near);}`});
-/* the horizon: a cool white glow centred behind the figure */
-{const hz=new THREE.Mesh(new THREE.PlaneGeometry(900,40),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+/* the horizon: a wide, clear luminous band across the full span, brightest behind the figure */
+{const hz=new THREE.Mesh(new THREE.PlaneGeometry(1400,28),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
  vertexShader:`varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uTime;uniform vec3 uTint;varying vec3 vW;varying vec2 vUv;${UDECL}${NOISE}
- void main(){vec3 hz=mix(uHz*1.3+vec3(.04,.045,.06),vec3(.78,.85,.94),exp(-pow((vW.x-uVC.x)/46.,2.)));float a=exp(-max(vW.y+2.,0.)*.18)*(.8+.2*fbm(vec2(vW.x*.012+uTime*.004,vW.y*.05)));
-  float glow=exp(-abs(vW.x-uVC.x)/55.);a*=smoothstep(0.,.08,vUv.x)*(1.-smoothstep(.92,1.,vUv.x))*(1.-smoothstep(.68,1.,vUv.y));
-  gl_FragColor=vec4(hz*(.45+glow*1.25)*uTint,a*.92);}`}));hz.position.set(0,12,-170);scene.add(hz);}
-/* the lake: still water under the night. Ray traced against the same sky, haze and ridges, with wind ripples that stretch reflections */
-{const g=new THREE.PlaneGeometry(108,70,1,1);g.rotateX(-Math.PI/2);
+ void main(){float core=exp(-pow((vW.x-uVC.x)/54.,2.));
+  vec3 hz=mix(uHz*1.35+vec3(.055,.08,.13),vec3(.60,.67,.78),core);
+  float a=exp(-max(vW.y+1.2,0.)*.28)*(.86+.14*fbm(vec2(vW.x*.01+uTime*.003,vW.y*.05)));
+  float glow=exp(-abs(vW.x-uVC.x)/95.);a*=smoothstep(0.,.06,vUv.x)*(1.-smoothstep(.94,1.,vUv.x))*(1.-smoothstep(.65,1.,vUv.y));
+  gl_FragColor=vec4(hz*(.42+glow*.78)*uTint,a*.84);}`}));hz.position.set(0,6.5,-220);scene.add(hz);}
+/* the lake: still water extending cleanly to the horizon, with wind ripples */
+{const g=new THREE.PlaneGeometry(1000,450,1,1);g.rotateX(-Math.PI/2);
  const m=new THREE.ShaderMaterial({uniforms:U,
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uTime;uniform vec3 uTint;varying vec3 vW;${UDECL}${fogFns}${NOISE}${TERR}${SKYF}${NEBF}${ENV}
@@ -1148,9 +1137,9 @@ const mistMat=(alpha,sc)=>new THREE.ShaderMaterial({uniforms:{...U,uA:{value:alp
    vec3 R=reflect(V,N);R.y=abs(R.y)+.002;vec3 c=envAt(vW,R);
    float F=.02+.98*pow(1.-max(dot(N,-V),0.),5.);
    gl_FragColor=vec4(fogit((vec3(.002,.003,.007)*(1.-F)+c*F*.92)*uTint,dist),1.);}`});
- const w=new THREE.Mesh(g,m);w.position.set(0,WL,-90);scene.add(w);}
+ const w=new THREE.Mesh(g,m);w.position.set(0,WL,-280);scene.add(w);}
 {
- [[-12,.2],[-30,.18],[-48,.12]].forEach(([z,a],i)=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(180,4.2),mistMat(a,1+i*.3));w.position.set(i%2?6:-6,1.4,z);scene.add(w);});}
+ [[-12,.12],[-30,.10],[-48,.07]].forEach(([z,a],i)=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(180,4.2),mistMat(a,1+i*.3));w.position.set(i%2?6:-6,1.4,z);scene.add(w);});}
 
 /* dust in the light */
 {const n=small?500:1300,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(Math.random()*2-1)*40,Math.random()*14,12-Math.random()*95],i*3);
