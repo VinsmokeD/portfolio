@@ -119,8 +119,9 @@ body.fontsready .hero .rv{opacity:1;transform:none}
 .foot{margin-top:16px;color:var(--mist);font-size:13px}
 
 /* case study */
-.case{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.55);backdrop-filter:blur(6px)}
-.case.open{display:flex}
+.case{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.55);backdrop-filter:blur(6px);border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}
+.case[open],.case.open{display:flex}
+.case::backdrop,.range::backdrop{background:transparent}
 .case .sheet{width:min(860px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:rgba(12,17,32,.92);border:1px solid var(--line);padding:clamp(22px,4vw,42px);animation:rise .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.98)}}
 .sheet h2{font:400 clamp(36px,4.6vw,58px)/1.02 var(--serif);margin:0 0 8px}
@@ -247,7 +248,8 @@ body.photo.dragging #gl{cursor:grabbing}
 .pprev figcaption{color:var(--ink);font-size:14px;margin:12px 0}
 
 /* red vs blue drill */
-.range{position:fixed;inset:0;z-index:42;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.range{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}
+.range[open]{display:flex}
 .rsheet{width:min(1060px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:rgba(12,17,32,.95);border:1px solid var(--line);padding:clamp(20px,3.2vw,34px);animation:rise .45s cubic-bezier(.2,.7,.2,1)}
 .rsheet h2{font:400 clamp(32px,4vw,50px)/1.02 var(--serif);margin:0 0 8px}
 .rlede{color:var(--ink);margin:0 0 10px;max-width:46em}
@@ -282,7 +284,8 @@ body.photo.dragging #gl{cursor:grabbing}
   .hint .line{animation:none}
   .hero h1 .ln>span,.hero .rv{transition:none!important;transform:none!important;opacity:1!important}.veil{display:none}
   .step .card{transition:none;transform:none;opacity:1}
-  .case .sheet{animation:none}
+  .case .sheet,.rsheet,.ask,.alert{animation:none}
+  .contact .sig.on,.term{transition:none}
 }
 .hero .avail{margin:0 auto 26px;color:var(--mist);font-size:14.5px}
 .hero>div{position:relative;isolation:isolate}.hero>div::before{content:"";position:absolute;inset:-12% -10%;z-index:-1;background:radial-gradient(closest-side,rgba(5,7,13,.55),transparent 70%);pointer-events:none}
@@ -306,8 +309,12 @@ body.ready:not(.no-gl) .contact .sig:not(.on){clip-path:inset(0 0 0 100%)}.conta
 body.flat .rail,body.photo .rail,body.no-gl .rail{display:none}@media(max-width:760px){.rail{display:none}}
 body.no-gl{background:linear-gradient(#05070d 0,#0c1120 34%,rgba(159,177,204,.26) 55%,#0c1120 61%,rgba(229,54,75,.14) 74%,#05070d 92%),#05070d;background-attachment:fixed}
 body.no-gl .veil,body.no-gl .hint,body.no-gl #gl{display:none}body.no-gl .chap.step,body.no-gl .chap.work-head{min-height:auto}
-@media(max-width:760px){.hero{place-items:end center;padding:0 18px 30px}.hero h1{font-size:clamp(32px,9vw,40px)}.hero p{font-size:15px;margin-top:14px}.hero>div::before{inset:-30% -20% -10%;background:radial-gradient(closest-side,rgba(5,7,13,.82),rgba(5,7,13,.5) 60%,transparent)}.hero .avail{color:var(--ink);font-size:13.5px;margin-bottom:18px}.contact [data-term]{display:none}.nav{background:rgba(12,17,32,.82)}.nav a.l.keep{display:inline-block;padding:8px 9px}}
+@media(max-width:760px){.hero{place-items:end center;padding:0 18px 30px}.hero h1{font-size:clamp(32px,9vw,40px)}.hero p{font-size:15px;margin-top:14px}.hero>div::before{inset:-30% -20% -10%;background:radial-gradient(closest-side,rgba(5,7,13,.82),rgba(5,7,13,.5) 60%,transparent)}.hero .avail{color:var(--ink);font-size:13.5px;margin-bottom:18px}.contact [data-term]{display:none}.nav{background:rgba(12,17,32,.82)}.nav a.l.keep{display:inline-flex;align-items:center;min-height:40px;padding:8px 10px}}
 html{scroll-padding-top:84px}
+.dot-red{background:var(--poppy)}.dot-blue{background:var(--nebula)}
+.mt10{margin-top:10px}.mt14{margin-top:14px}.mt20{margin-top:20px}
+.lg-typescript{background:#9fb1cc}.lg-python{background:#eef1f6}.lg-javascript{background:#98a2b3}.lg-none{background:#4a5368}
+.tip-link{display:inline-block;margin-top:8px;color:var(--nebula)}
 
 /* unify: one night, one material. Panels are the same dark glass everywhere, with the mashrabiya lattice as their top edge.
    No clay panel, no hero edge lattice, no film-grain overlay; secondary text a step brighter for contrast. */
@@ -331,7 +338,7 @@ html{scroll-padding-top:84px}
 body.flat .codecol,body.no-gl .codecol,body.photo .codecol{display:none}
 .vignette{background:linear-gradient(rgba(5,7,13,.42),transparent 18%,transparent 74%,rgba(5,7,13,.54))}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -431,10 +438,10 @@ state=done</pre></div></div>
       <h2>Red team and blue team.</h2>
       <p>I build attack scenarios and the detections that catch them.</p>
       <div class="sides">
-        <div class="side"><h3><i style="background:var(--poppy)"></i>Red team</h3><ul><li>Cyber range scenarios</li><li>Network scanning tools</li><li>LLM prompt attacks</li><li>Active Directory abuse</li></ul></div>
-        <div class="side"><h3><i style="background:var(--nebula)"></i>Blue team</h3><ul><li>SIEM log pipelines</li><li>Detection rules</li><li>Splunk investigations</li><li>LLM guardrails</li></ul></div>
+        <div class="side"><h3><i class="dot-red"></i>Red team</h3><ul><li>Cyber range scenarios</li><li>Network scanning tools</li><li>LLM prompt attacks</li><li>Active Directory abuse</li></ul></div>
+        <div class="side"><h3><i class="dot-blue"></i>Blue team</h3><ul><li>SIEM log pipelines</li><li>Detection rules</li><li>Splunk investigations</li><li>LLM guardrails</li></ul></div>
       </div>
-      <div class="row" style="margin-top:20px"><button class="pill ghost" data-range>Red vs blue demo</button></div>
+      <div class="row mt20"><button class="pill ghost" data-range>Red vs blue demo</button></div>
     </div>
   </section>
 
@@ -455,7 +462,7 @@ state=done</pre></div></div>
       <h2>Repositories.</h2>
       <p>One light per repository, oldest to newest. Bigger means more code; brighter means updated more recently.</p>
       <div class="legend" id="legend"></div>
-      <p class="role" style="margin-top:14px">Snapshot of github.com/VinsmokeD, 7 December 2026.</p>
+      <p class="role mt14">Snapshot of github.com/VinsmokeD, 7 December 2026.</p>
     </div>
   </section>
 
@@ -478,18 +485,18 @@ state=done</pre></div></div>
 <div class="rail" id="rail" aria-hidden="true"></div>
 <div class="hint" id="hint"><span>Scroll</span></div>
 
-<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="caseTitle"><div class="sheet" id="sheet"></div></div>
+<dialog class="case" id="case" aria-labelledby="caseTitle"><div class="sheet" id="sheet"></div></dialog>
 
 <button class="askbtn" id="askBtn" hidden aria-expanded="false" aria-controls="ask"><span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 6h14v9.5h-7.5L7.5 19v-3.5H5z"/></svg></span>Ask about Mahmoud</button>
-<div class="ask" id="ask" role="dialog" aria-label="Ask about Mahmoud">
-  <header><div><h2>Ask about Mahmoud</h2><p>Answers come from what's on this site.</p></div><button class="icon" id="askX" aria-label="Close">×</button></header>
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle" inert>
+  <header><div><h2 id="askTitle">Ask about Mahmoud</h2><p>Answers come from what's on this site.</p></div><button class="icon" id="askX" aria-label="Close">×</button></header>
   <div id="alog" aria-live="polite"></div>
   <div id="chips"><button>What is his strongest security project?</button><button>Can he build a full product end to end?</button><button>Show me his blue team work</button><button>How do I contact him?</button></div>
   <label id="speakRow" hidden><input type="checkbox" id="speakT"> Read answers aloud</label>
   <form id="aform"><input id="ain" autocomplete="off" placeholder="Ask anything about his work" aria-label="Your question"><button class="pill" type="submit">Ask</button></form>
 </div>
 
-<div class="range" id="range" role="dialog" aria-modal="true" aria-labelledby="rangeTitle" hidden>
+<dialog class="range" id="range" aria-labelledby="rangeTitle">
  <div class="rsheet">
   <button class="x" id="rangeX" aria-label="Close the drill">×</button>
   <h2 id="rangeTitle">Red vs blue demo</h2>
@@ -502,7 +509,7 @@ state=done</pre></div></div>
   </div>
   <div class="rfoot"><div class="clock"><span id="rClock">0.0 s</span><div class="track"><i id="rBar"></i><b id="rMark"></b></div><span id="rVerdict"></span></div><button class="pill ghost" id="rAgain">Run it again</button></div>
  </div>
-</div>
+</dialog>
 
 <div class="phud" id="phud" hidden role="toolbar" aria-label="Photo mode">
  <p class="phint">Drag to aim. Scroll or slide to change the lens. Esc to leave.</p>
@@ -595,17 +602,19 @@ const idx=w=>WORKS.indexOf(w);
 const codeBtn=(w,cls)=>w.pub?`<a class="pill ${cls}" href="${GH+esc(w.repo)}">Code</a>`:w.site?`<a class="pill ${cls}" href="${esc(w.site)}">Live site</a>`:`<span class="chip lock" title="This repository is private">Private code, walkthrough on request</span>`;
 
 /* steps + archive */
-document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${p.id}"><div class="card"><div class="role">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
+document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${esc(p.id)}"><div class="card"><div class="role">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
 document.getElementById('archGrid').innerHTML=ARCH.map((p,i)=>`<button class="acard" data-case="${idx(p)}" data-arch="${i}"><span class="role">${esc(p.role)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></button>`).join('');
-document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k,v])=>`<span><i style="background:${v}"></i>${k==='none'?'Other':k}</span>`).join('');
+document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k])=>`<span><i class="lg-${esc(k.toLowerCase())}"></i>${esc(k==='none'?'Other':k)}</span>`).join('');
 
 /* case study */
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
 window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
-window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;bgInert(true);
- sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${n[2]||''}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row" style="margin-top:10px">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
- caseEl.classList.add('open');sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
-window.closeCase=()=>{caseEl.classList.remove('open');bgInert(false);lastFocus&&lastFocus.focus&&lastFocus.focus();};
+window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;
+ sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
+ if(caseEl.showModal){if(!caseEl.open)caseEl.showModal();}else{bgInert(true);caseEl.classList.add('open');}
+ sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
+window.closeCase=()=>{if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
+caseEl.addEventListener('cancel',e=>{e.preventDefault();closeCase();});
 caseEl.addEventListener('click',e=>{if(e.target===caseEl||e.target.closest('.x'))closeCase();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openCase(+b.dataset.case);const t=e.target.closest('[data-term]');if(t)openTerm();const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,c);});
 window.copyText=async(t,el)=>{const old=el.textContent;try{await navigator.clipboard.writeText(t);el.textContent='Copied'}catch(_){el.textContent='Copy blocked here'}setTimeout(()=>el.textContent=old,1600);};
@@ -636,7 +645,7 @@ const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation
  skills:'Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Languages: Arabic and English.'};
 const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
 const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div><p>${esc(e[2])}</p></div>`;
-cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${ME.linkedin}">LinkedIn</a> · <a href="${ME.github}">GitHub</a> · <a href="${ME.htb}">Hack The Box</a> · <a href="${ME.thm}">TryHackMe</a></div>
+cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${esc(ME.linkedin)}">LinkedIn</a> · <a href="${esc(ME.github)}">GitHub</a> · <a href="${esc(ME.htb)}">Hack The Box</a> · <a href="${esc(ME.thm)}">TryHackMe</a></div>
 <section><h2>Education</h2><div>${CVD.edu.map(it).join('')}</div></section>
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
@@ -646,18 +655,19 @@ flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
 try{if(localStorage.getItem('flat')||/(^|[?&])cv\b/.test(location.search.slice(1))||location.hash==='#cv')setFlat(true)}catch(e){}
+addEventListener('hashchange',()=>{if(location.hash==='#cv')setFlat(true);});
 document.getElementById('skipCv').addEventListener('click',e=>{e.preventDefault();setFlat(true);setTimeout(()=>{const h=cv.querySelector('h1');if(h){h.tabIndex=-1;h.focus();}},50);});
 window.setFlat=setFlat;
 
 /* PDF CV, built in the browser */
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-window.JSPDF_SRC=window.JSPDF_SRC||'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const JSPDF_SRC='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
 const buildPdf=async()=>{if(!window.jspdf)await loadJs(JSPDF_SRC);const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'a4'});const W=595,M=56;let y=70;
  const ink=[14,18,52],mist=[110,118,170],red=[220,50,70];
  d.setFillColor(...ink);d.rect(0,0,W,6,'F');d.setFillColor(...red);d.rect(0,6,W*.18,2,'F');
  d.setFont('times','normal');d.setFontSize(28);d.setTextColor(...ink);d.text(ME.full,M,y);y+=20;
- d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...mist);d.text('Cyber security engineer and full-stack builder, Jordan',M,y);y+=15;
- d.text(`${ME.email}   ·   linkedin.com/in/mahmoud-al-labadi   ·   github.com/VinsmokeD`,M,y);y+=26;
+ d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...mist);d.text('Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.',M,y);y+=15;
+ d.text(`${ME.email}   ·   linkedin.com/in/mahmoud-al-labadi-6a04922ab   ·   github.com/VinsmokeD`,M,y);y+=26;
  const sec=t=>{if(y>760){d.addPage();y=60}d.setDrawColor(220,224,240);d.line(M,y,W-M,y);y+=18;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...red);d.text(t.toUpperCase(),M,y);y+=16;};
  const item=(a,b,c)=>{if(y>770){d.addPage();y=60}d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...ink);d.text(a,M,y);d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(...mist);d.text(b,W-M,y,{align:'right'});y+=14;d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(c,W-2*M);d.text(ls,M,y);y+=ls.length*13+8;};
  sec('Education');CVD.edu.forEach(e=>item(...e));
@@ -685,13 +695,13 @@ sndBtn.onclick=()=>{const on=SND.toggle();sndBtn.setAttribute('aria-pressed',on)
 
 /* terminal */
 const term=document.getElementById('term'),out=document.getElementById('out'),tin=document.getElementById('tin');
-const hist=[];let hi=0;
+const hist=[];let hi=0,termFocus=null;
 const print=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;return d;};
-window.openTerm=()=>{term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
-const closeTerm=()=>{term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;};
+window.openTerm=()=>{termFocus=document.activeElement;term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
+const closeTerm=()=>{const had=term.contains(document.activeElement);term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;if(had&&termFocus&&termFocus.focus)termFocus.focus();};
 document.getElementById('termX').onclick=closeTerm;
 const files={'about.txt':'Mahmoud Allabadi. Cyber security graduate, University of Jordan (2026).\nI build ranges, scanners and products, then try to break them.\nRed team below, blue team above.','skills.txt':'offense: recon, scanning, web pentest, AD abuse, prompt injection\ndefense: Elasticsearch, Filebeat, Splunk, detection rules, guardrails\nbuild:   Python, TypeScript, FastAPI, React, PostgreSQL, Redis, Docker','contact.txt':`email:    ${ME.email}\nlinkedin: ${ME.linkedin}\ngithub:   ${ME.github}\nhtb:      ${ME.htb}\nthm:      ${ME.thm}`};
-const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:'smooth',block:'center'});};
+const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});};
 const cmds={
  help:()=>'ls [projects|repos]   cat <file|project>   open <project>\nattack [scan|spray|inject]   photo   ask <question>\nsound   cv   whoami   work   archive   sky\nrecruiter   contact   date   clear   exit',
  whoami:()=>'guest. but you are reading mahmoud\'s portfolio, so welcome.',
@@ -707,7 +717,7 @@ const cmds={
  ask:a=>{const q=a.join(' ');if(!q)return ['ask: ask me something, e.g. ask what is parallax','e'];if(!window.ASK)return ['ask: the AI guide is not available in this view.','e'];const line=print('…','k');ASK.query(q,t=>line.textContent=t).catch(()=>line.textContent='ask: no answer right now.');return null;},
  recruiter:()=>{closeTerm();setFlat(true);return 'flattened.';},
  date:()=>new Date().toString(),
- clear:()=>{out.innerHTML='';return null},
+ clear:()=>{out.textContent='';return null},
  exit:()=>{closeTerm();return null},
  sudo:()=>['nice try. this incident has been logged to the SIEM.','e'],
  nmap:()=>['scope check failed: this host is not on your authorisation letter.','e'],
@@ -720,13 +730,13 @@ tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hi
 addEventListener('keydown',e=>{
  const typing=e.target.matches&&e.target.matches('input,textarea')&&e.target!==tin;
  if(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.code==='Backquote'||e.key==='`')){e.preventDefault();term.classList.contains('open')?closeTerm():openTerm();}
- else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(!rangeEl.hidden)closeRange();else if(caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
+ else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(rangeEl.open)closeRange();else if(caseEl.open||caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
 });
 
 /* ---------- ask the portfolio: Claude, with the 3D world as its tools ---------- */
 const askEl=document.getElementById('ask'),askBtn=document.getElementById('askBtn'),alog=document.getElementById('alog'),aform=document.getElementById('aform'),ain=document.getElementById('ain'),speakT=document.getElementById('speakT');
-const openAsk=()=>{askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
-const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
+const openAsk=()=>{askEl.inert=false;askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
+const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');askEl.inert=true;document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
 askBtn.onclick=()=>askEl.classList.contains('open')?closeAsk():openAsk();
 document.getElementById('askX').onclick=closeAsk;
 const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',contact:'contact'};WORKS.forEach(w=>PLACES[w.id]=w.small?'archive':'w-'+w.id);
@@ -773,7 +783,7 @@ let drillT=[],drillRaf=0,drillKey='scan',rangeFocus=null;
 const stopDrill=()=>{drillT.forEach(clearTimeout);drillT=[];cancelAnimationFrame(drillRaf);};
 const runDrill=k=>{stopDrill();drillKey=k;const D=DRILLS[k];const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll('[data-drill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.drill===k));
- rRed.textContent='';rBlue.innerHTML='';rVerdict.textContent='';rMark.style.display='none';rBar.style.width='0';
+ rRed.textContent='';rBlue.textContent='';rVerdict.textContent='';rMark.style.display='none';rBar.style.width='0';
  const caret=document.createElement('span');caret.className='caret';rRed.appendChild(caret);
  const at=(ms,f)=>drillT.push(setTimeout(f,fast?0:ms));
  D.red.forEach(([ms,txt,cls])=>at(ms,()=>{const line=document.createElement('span');if(cls)line.className=cls;rRed.insertBefore(line,caret);
@@ -782,8 +792,9 @@ const runDrill=k=>{stopDrill();drillKey=k;const D=DRILLS[k];const fast=matchMedi
  const A=D.alert;at(A.at,()=>{const a=document.createElement('div');a.className='alert'+(A.ok?' ok':'');const b=document.createElement('b');b.textContent=A.title;const p=document.createElement('p');p.textContent=A.body;const m=document.createElement('div');m.className='meta';[A.sev,...A.tags,'Detected at '+(A.at/1000).toFixed(1)+' s'].forEach(t=>{const c=document.createElement('span');c.className='chip';c.textContent=t;m.appendChild(c);});a.append(b,p,m);rBlue.appendChild(a);
   rMark.style.left=(A.at/D.end*100)+'%';rMark.style.display='block';rVerdict.textContent=A.ok?'Blocked':'Caught';if(window.SND)SND.chime(A.ok?3:0,1);});
  const t0=performance.now();const tick=()=>{const e=Math.min(D.end,fast?D.end:performance.now()-t0);rClock.textContent=(e/1000).toFixed(1)+' s';rBar.style.width=(e/D.end*100)+'%';if(e<D.end)drillRaf=requestAnimationFrame(tick);};tick();};
-window.openRange=k=>{if(caseEl.classList.contains('open'))caseEl.classList.remove('open');bgInert(true);rangeFocus=document.activeElement;rangeEl.hidden=false;document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
-window.closeRange=()=>{stopDrill();rangeEl.hidden=true;bgInert(false);document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
+window.openRange=k=>{if(caseEl.open||caseEl.classList.contains('open'))closeCase();rangeFocus=document.activeElement;if(rangeEl.showModal){if(!rangeEl.open)rangeEl.showModal();}else{bgInert(true);rangeEl.hidden=false;}document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
+window.closeRange=()=>{stopDrill();if(rangeEl.close&&rangeEl.open)rangeEl.close();else{rangeEl.hidden=true;bgInert(false);}document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
+rangeEl.addEventListener('cancel',e=>{e.preventDefault();closeRange();});
 document.getElementById('rangeX').onclick=closeRange;rangeEl.addEventListener('click',e=>{if(e.target===rangeEl)closeRange();});
 document.getElementById('rAgain').onclick=()=>runDrill(drillKey);
 document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>runDrill(b.dataset.drill));
@@ -1274,7 +1285,7 @@ const labels=document.getElementById('labels'),tip=document.getElementById('tip'
 const LNAME=n=>({mysupernove:'SUPERNOVA'}[n]||n);const escH=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 labels.innerHTML=REPOS.map((r,i)=>`<button class="star" data-r="${i}" aria-label="${escH(LNAME(r[0]))}"><span>${escH(LNAME(r[0]))}</span></button>`).join('');
 const labelEls=[...labels.children],skyCard=document.querySelector('.sky .card');
-const showTip=(i,el)=>{const r=REPOS[i];tip.innerHTML='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]} · last push ${r[3]}`;const a=document.createElement(r[6]||r[7]?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(r[7]){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.style.cssText='display:inline-block;margin-top:8px;color:var(--nebula)';tip.append(b,d,s,a);
+const showTip=(i,el)=>{const r=REPOS[i];tip.textContent='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]} · last push ${r[3]}`;const a=document.createElement(r[6]||r[7]?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(r[7]){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.className='tip-link';tip.append(b,d,s,a);
  const bb=el.getBoundingClientRect();tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.max(10,Math.min(innerWidth-tw-10,bb.left+bb.width/2-tw/2))+'px';tip.style.top=(bb.top>innerHeight*.5?bb.top-tip.offsetHeight-6:bb.bottom+6)+'px';__repoU.uHot.value=i;};
 labels.addEventListener('pointerover',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
 labels.addEventListener('focusin',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
@@ -1300,7 +1311,7 @@ const stageNow=()=>{const c=scrollY+innerHeight/2;if(c<=centers[0])return 0;for(
 let S=stageNow(),Ssm=S,askS=0;
 const ease=x=>x*x*x*(x*(x*6-15)+10);
 const camP=new THREE.Vector3(),camT=new THREE.Vector3(),tmp=new THREE.Vector3(),fwd=new THREE.Vector3();
-const SKYI=keys.length-2,MON0=2,ARCI=keys.length-3;let archHot=-1;const caseOpen=()=>document.getElementById('case').classList.contains('open')||document.body.classList.contains('ranging');
+const SKYI=keys.length-2,MON0=2,ARCI=keys.length-3;let archHot=-1;const caseOpen=()=>Boolean(document.getElementById('case')?.open)||Boolean(document.getElementById('range')?.open)||document.body.classList.contains('ranging');
 const grid=document.getElementById('archGrid');grid.addEventListener('pointerover',e=>{const c=e.target.closest('[data-arch]');archHot=c?+c.dataset.arch:-1;});grid.addEventListener('pointerleave',()=>archHot=-1);
 
 /* the finale: the Screen, carved over the horizon from the brand geometry (mark.py). Bars, then the starlight M; then a red light
@@ -1433,7 +1444,7 @@ window.PHOTO={
 const hint=document.getElementById('hint');
 let scrT0=-1,sigOn=false,lastCur='',lastHover=-2,ACARDS=[],LP=[],lensY=0,last=performance.now(),t=0,frames=0,fpsT=0,intro=reduce?1:0,started=false,t0=0,curFov=camera.fov;
 const lightK=new THREE.Vector3();
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__paused=true;});canvas.addEventListener('webglcontextrestored',()=>location.reload());
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__paused=true;document.documentElement.classList.add('no-gl');document.body.classList.add('no-gl','fontsready','ready');});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const loop=now=>{requestAnimationFrame(loop);
  const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now;if(window.__paused||document.hidden)return;
  if(!started){started=true;t0=now;canvas.classList.add('on');document.body.classList.remove('no-gl');document.body.classList.add('ready');}

@@ -450,7 +450,7 @@ const labels=document.getElementById('labels'),tip=document.getElementById('tip'
 const LNAME=n=>({mysupernove:'SUPERNOVA'}[n]||n);const escH=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 labels.innerHTML=REPOS.map((r,i)=>`<button class="star" data-r="${i}" aria-label="${escH(LNAME(r[0]))}"><span>${escH(LNAME(r[0]))}</span></button>`).join('');
 const labelEls=[...labels.children],skyCard=document.querySelector('.sky .card');
-const showTip=(i,el)=>{const r=REPOS[i];tip.innerHTML='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]} · last push ${r[3]}`;const a=document.createElement(r[6]||r[7]?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(r[7]){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.style.cssText='display:inline-block;margin-top:8px;color:var(--nebula)';tip.append(b,d,s,a);
+const showTip=(i,el)=>{const r=REPOS[i];tip.textContent='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]} · last push ${r[3]}`;const a=document.createElement(r[6]||r[7]?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(r[7]){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.className='tip-link';tip.append(b,d,s,a);
  const bb=el.getBoundingClientRect();tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.max(10,Math.min(innerWidth-tw-10,bb.left+bb.width/2-tw/2))+'px';tip.style.top=(bb.top>innerHeight*.5?bb.top-tip.offsetHeight-6:bb.bottom+6)+'px';__repoU.uHot.value=i;};
 labels.addEventListener('pointerover',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
 labels.addEventListener('focusin',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
@@ -476,7 +476,7 @@ const stageNow=()=>{const c=scrollY+innerHeight/2;if(c<=centers[0])return 0;for(
 let S=stageNow(),Ssm=S,askS=0;
 const ease=x=>x*x*x*(x*(x*6-15)+10);
 const camP=new THREE.Vector3(),camT=new THREE.Vector3(),tmp=new THREE.Vector3(),fwd=new THREE.Vector3();
-const SKYI=keys.length-2,MON0=2,ARCI=keys.length-3;let archHot=-1;const caseOpen=()=>document.getElementById('case').classList.contains('open')||document.body.classList.contains('ranging');
+const SKYI=keys.length-2,MON0=2,ARCI=keys.length-3;let archHot=-1;const caseOpen=()=>Boolean(document.getElementById('case')?.open)||Boolean(document.getElementById('range')?.open)||document.body.classList.contains('ranging');
 const grid=document.getElementById('archGrid');grid.addEventListener('pointerover',e=>{const c=e.target.closest('[data-arch]');archHot=c?+c.dataset.arch:-1;});grid.addEventListener('pointerleave',()=>archHot=-1);
 
 /* the finale: the Screen, carved over the horizon from the brand geometry (mark.py). Bars, then the starlight M; then a red light
@@ -609,7 +609,7 @@ window.PHOTO={
 const hint=document.getElementById('hint');
 let scrT0=-1,sigOn=false,lastCur='',lastHover=-2,ACARDS=[],LP=[],lensY=0,last=performance.now(),t=0,frames=0,fpsT=0,intro=reduce?1:0,started=false,t0=0,curFov=camera.fov;
 const lightK=new THREE.Vector3();
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__paused=true;});canvas.addEventListener('webglcontextrestored',()=>location.reload());
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__paused=true;document.documentElement.classList.add('no-gl');document.body.classList.add('no-gl','fontsready','ready');});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const loop=now=>{requestAnimationFrame(loop);
  const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now;if(window.__paused||document.hidden)return;
  if(!started){started=true;t0=now;canvas.classList.add('on');document.body.classList.remove('no-gl');document.body.classList.add('ready');}

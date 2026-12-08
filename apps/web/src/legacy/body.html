@@ -96,10 +96,10 @@ state=done</pre></div></div>
       <h2>Red team and blue team.</h2>
       <p>I build attack scenarios and the detections that catch them.</p>
       <div class="sides">
-        <div class="side"><h3><i style="background:var(--poppy)"></i>Red team</h3><ul><li>Cyber range scenarios</li><li>Network scanning tools</li><li>LLM prompt attacks</li><li>Active Directory abuse</li></ul></div>
-        <div class="side"><h3><i style="background:var(--nebula)"></i>Blue team</h3><ul><li>SIEM log pipelines</li><li>Detection rules</li><li>Splunk investigations</li><li>LLM guardrails</li></ul></div>
+        <div class="side"><h3><i class="dot-red"></i>Red team</h3><ul><li>Cyber range scenarios</li><li>Network scanning tools</li><li>LLM prompt attacks</li><li>Active Directory abuse</li></ul></div>
+        <div class="side"><h3><i class="dot-blue"></i>Blue team</h3><ul><li>SIEM log pipelines</li><li>Detection rules</li><li>Splunk investigations</li><li>LLM guardrails</li></ul></div>
       </div>
-      <div class="row" style="margin-top:20px"><button class="pill ghost" data-range>Red vs blue demo</button></div>
+      <div class="row mt20"><button class="pill ghost" data-range>Red vs blue demo</button></div>
     </div>
   </section>
 
@@ -120,7 +120,7 @@ state=done</pre></div></div>
       <h2>Repositories.</h2>
       <p>One light per repository, oldest to newest. Bigger means more code; brighter means updated more recently.</p>
       <div class="legend" id="legend"></div>
-      <p class="role" style="margin-top:14px">Snapshot of github.com/VinsmokeD, 7 December 2026.</p>
+      <p class="role mt14">Snapshot of github.com/VinsmokeD, 7 December 2026.</p>
     </div>
   </section>
 
@@ -143,18 +143,18 @@ state=done</pre></div></div>
 <div class="rail" id="rail" aria-hidden="true"></div>
 <div class="hint" id="hint"><span>Scroll</span></div>
 
-<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="caseTitle"><div class="sheet" id="sheet"></div></div>
+<dialog class="case" id="case" aria-labelledby="caseTitle"><div class="sheet" id="sheet"></div></dialog>
 
 <button class="askbtn" id="askBtn" hidden aria-expanded="false" aria-controls="ask"><span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 6h14v9.5h-7.5L7.5 19v-3.5H5z"/></svg></span>Ask about Mahmoud</button>
-<div class="ask" id="ask" role="dialog" aria-label="Ask about Mahmoud">
-  <header><div><h2>Ask about Mahmoud</h2><p>Answers come from what's on this site.</p></div><button class="icon" id="askX" aria-label="Close">×</button></header>
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle" inert>
+  <header><div><h2 id="askTitle">Ask about Mahmoud</h2><p>Answers come from what's on this site.</p></div><button class="icon" id="askX" aria-label="Close">×</button></header>
   <div id="alog" aria-live="polite"></div>
   <div id="chips"><button>What is his strongest security project?</button><button>Can he build a full product end to end?</button><button>Show me his blue team work</button><button>How do I contact him?</button></div>
   <label id="speakRow" hidden><input type="checkbox" id="speakT"> Read answers aloud</label>
   <form id="aform"><input id="ain" autocomplete="off" placeholder="Ask anything about his work" aria-label="Your question"><button class="pill" type="submit">Ask</button></form>
 </div>
 
-<div class="range" id="range" role="dialog" aria-modal="true" aria-labelledby="rangeTitle" hidden>
+<dialog class="range" id="range" aria-labelledby="rangeTitle">
  <div class="rsheet">
   <button class="x" id="rangeX" aria-label="Close the drill">×</button>
   <h2 id="rangeTitle">Red vs blue demo</h2>
@@ -167,7 +167,7 @@ state=done</pre></div></div>
   </div>
   <div class="rfoot"><div class="clock"><span id="rClock">0.0 s</span><div class="track"><i id="rBar"></i><b id="rMark"></b></div><span id="rVerdict"></span></div><button class="pill ghost" id="rAgain">Run it again</button></div>
  </div>
-</div>
+</dialog>
 
 <div class="phud" id="phud" hidden role="toolbar" aria-label="Photo mode">
  <p class="phint">Drag to aim. Scroll or slide to change the lens. Esc to leave.</p>

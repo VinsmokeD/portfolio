@@ -23,9 +23,20 @@ for (const [name, re] of Object.entries(required)) if (!re.test(html)) fail.push
 const walk = (d) =>
   readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 for (const f of walk(dist).filter((f) => f.endsWith(".html"))) {
+  const page = readFileSync(f, "utf8");
   // JSON-LD is data, not script, and the CSP does not run it.
-  const inline = readFileSync(f, "utf8").match(/<script(?![^>]*\b(src=|type="application\/ld\+json"))[^>]*>/g);
+  const inline = page.match(/<script(?![^>]*\b(src=|type="application\/ld\+json"))[^>]*>/g);
   if (inline) fail.push(`${f} has an inline script: the CSP would block it`);
+  // Strict style-src 'self' forbids inline <style> blocks and style= attributes.
+  if (/<style\b/i.test(page)) fail.push(`${f} has an inline <style> tag: the CSP would block it`);
+  if (/\sstyle\s*=/i.test(page)) fail.push(`${f} has an inline style= attribute: the CSP would block it`);
+}
+
+try {
+  const pdf = readFileSync(join(dist, "cv.pdf"));
+  if (!pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))) fail.push("cv.pdf is not a valid PDF");
+} catch {
+  fail.push("cv.pdf is missing from dist");
 }
 
 const sitemaps = readdirSync(dist).filter((f) => /^sitemap-\d+\.xml$/.test(f));

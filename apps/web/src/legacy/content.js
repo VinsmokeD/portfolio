@@ -73,17 +73,19 @@ const idx=w=>WORKS.indexOf(w);
 const codeBtn=(w,cls)=>w.pub?`<a class="pill ${cls}" href="${GH+esc(w.repo)}">Code</a>`:w.site?`<a class="pill ${cls}" href="${esc(w.site)}">Live site</a>`:`<span class="chip lock" title="This repository is private">Private code, walkthrough on request</span>`;
 
 /* steps + archive */
-document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${p.id}"><div class="card"><div class="role">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
+document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${esc(p.id)}"><div class="card"><div class="role">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
 document.getElementById('archGrid').innerHTML=ARCH.map((p,i)=>`<button class="acard" data-case="${idx(p)}" data-arch="${i}"><span class="role">${esc(p.role)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></button>`).join('');
-document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k,v])=>`<span><i style="background:${v}"></i>${k==='none'?'Other':k}</span>`).join('');
+document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k])=>`<span><i class="lg-${esc(k.toLowerCase())}"></i>${esc(k==='none'?'Other':k)}</span>`).join('');
 
 /* case study */
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
 window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
-window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;bgInert(true);
- sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${n[2]||''}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row" style="margin-top:10px">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
- caseEl.classList.add('open');sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
-window.closeCase=()=>{caseEl.classList.remove('open');bgInert(false);lastFocus&&lastFocus.focus&&lastFocus.focus();};
+window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;
+ sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
+ if(caseEl.showModal){if(!caseEl.open)caseEl.showModal();}else{bgInert(true);caseEl.classList.add('open');}
+ sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
+window.closeCase=()=>{if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
+caseEl.addEventListener('cancel',e=>{e.preventDefault();closeCase();});
 caseEl.addEventListener('click',e=>{if(e.target===caseEl||e.target.closest('.x'))closeCase();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openCase(+b.dataset.case);const t=e.target.closest('[data-term]');if(t)openTerm();const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,c);});
 window.copyText=async(t,el)=>{const old=el.textContent;try{await navigator.clipboard.writeText(t);el.textContent='Copied'}catch(_){el.textContent='Copy blocked here'}setTimeout(()=>el.textContent=old,1600);};
@@ -114,7 +116,7 @@ const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation
  skills:'Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Languages: Arabic and English.'};
 const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
 const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div><p>${esc(e[2])}</p></div>`;
-cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${ME.linkedin}">LinkedIn</a> · <a href="${ME.github}">GitHub</a> · <a href="${ME.htb}">Hack The Box</a> · <a href="${ME.thm}">TryHackMe</a></div>
+cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${esc(ME.linkedin)}">LinkedIn</a> · <a href="${esc(ME.github)}">GitHub</a> · <a href="${esc(ME.htb)}">Hack The Box</a> · <a href="${esc(ME.thm)}">TryHackMe</a></div>
 <section><h2>Education</h2><div>${CVD.edu.map(it).join('')}</div></section>
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
@@ -124,18 +126,19 @@ flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
 try{if(localStorage.getItem('flat')||/(^|[?&])cv\b/.test(location.search.slice(1))||location.hash==='#cv')setFlat(true)}catch(e){}
+addEventListener('hashchange',()=>{if(location.hash==='#cv')setFlat(true);});
 document.getElementById('skipCv').addEventListener('click',e=>{e.preventDefault();setFlat(true);setTimeout(()=>{const h=cv.querySelector('h1');if(h){h.tabIndex=-1;h.focus();}},50);});
 window.setFlat=setFlat;
 
 /* PDF CV, built in the browser */
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-window.JSPDF_SRC=window.JSPDF_SRC||'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const JSPDF_SRC='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
 const buildPdf=async()=>{if(!window.jspdf)window.jspdf=await import('jspdf');const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'a4'});const W=595,M=56;let y=70;
  const ink=[14,18,52],mist=[110,118,170],red=[220,50,70];
  d.setFillColor(...ink);d.rect(0,0,W,6,'F');d.setFillColor(...red);d.rect(0,6,W*.18,2,'F');
  d.setFont('times','normal');d.setFontSize(28);d.setTextColor(...ink);d.text(ME.full,M,y);y+=20;
- d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...mist);d.text('Cyber security engineer and full-stack builder, Jordan',M,y);y+=15;
- d.text(`${ME.email}   ·   linkedin.com/in/mahmoud-al-labadi   ·   github.com/VinsmokeD`,M,y);y+=26;
+ d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...mist);d.text('Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.',M,y);y+=15;
+ d.text(`${ME.email}   ·   linkedin.com/in/mahmoud-al-labadi-6a04922ab   ·   github.com/VinsmokeD`,M,y);y+=26;
  const sec=t=>{if(y>760){d.addPage();y=60}d.setDrawColor(220,224,240);d.line(M,y,W-M,y);y+=18;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...red);d.text(t.toUpperCase(),M,y);y+=16;};
  const item=(a,b,c)=>{if(y>770){d.addPage();y=60}d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...ink);d.text(a,M,y);d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(...mist);d.text(b,W-M,y,{align:'right'});y+=14;d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(c,W-2*M);d.text(ls,M,y);y+=ls.length*13+8;};
  sec('Education');CVD.edu.forEach(e=>item(...e));
@@ -163,13 +166,13 @@ sndBtn.onclick=()=>{const on=SND.toggle();sndBtn.setAttribute('aria-pressed',on)
 
 /* terminal */
 const term=document.getElementById('term'),out=document.getElementById('out'),tin=document.getElementById('tin');
-const hist=[];let hi=0;
+const hist=[];let hi=0,termFocus=null;
 const print=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;return d;};
-window.openTerm=()=>{term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
-const closeTerm=()=>{term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;};
+window.openTerm=()=>{termFocus=document.activeElement;term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
+const closeTerm=()=>{const had=term.contains(document.activeElement);term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;if(had&&termFocus&&termFocus.focus)termFocus.focus();};
 document.getElementById('termX').onclick=closeTerm;
 const files={'about.txt':'Mahmoud Allabadi. Cyber security graduate, University of Jordan (2026).\nI build ranges, scanners and products, then try to break them.\nRed team below, blue team above.','skills.txt':'offense: recon, scanning, web pentest, AD abuse, prompt injection\ndefense: Elasticsearch, Filebeat, Splunk, detection rules, guardrails\nbuild:   Python, TypeScript, FastAPI, React, PostgreSQL, Redis, Docker','contact.txt':`email:    ${ME.email}\nlinkedin: ${ME.linkedin}\ngithub:   ${ME.github}\nhtb:      ${ME.htb}\nthm:      ${ME.thm}`};
-const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:'smooth',block:'center'});};
+const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});};
 const cmds={
  help:()=>'ls [projects|repos]   cat <file|project>   open <project>\nattack [scan|spray|inject]   photo   ask <question>\nsound   cv   whoami   work   archive   sky\nrecruiter   contact   date   clear   exit',
  whoami:()=>'guest. but you are reading mahmoud\'s portfolio, so welcome.',
@@ -185,7 +188,7 @@ const cmds={
  ask:a=>{const q=a.join(' ');if(!q)return ['ask: ask me something, e.g. ask what is parallax','e'];if(!window.ASK)return ['ask: the AI guide is not available in this view.','e'];const line=print('…','k');ASK.query(q,t=>line.textContent=t).catch(()=>line.textContent='ask: no answer right now.');return null;},
  recruiter:()=>{closeTerm();setFlat(true);return 'flattened.';},
  date:()=>new Date().toString(),
- clear:()=>{out.innerHTML='';return null},
+ clear:()=>{out.textContent='';return null},
  exit:()=>{closeTerm();return null},
  sudo:()=>['nice try. this incident has been logged to the SIEM.','e'],
  nmap:()=>['scope check failed: this host is not on your authorisation letter.','e'],
@@ -198,13 +201,13 @@ tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hi
 addEventListener('keydown',e=>{
  const typing=e.target.matches&&e.target.matches('input,textarea')&&e.target!==tin;
  if(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.code==='Backquote'||e.key==='`')){e.preventDefault();term.classList.contains('open')?closeTerm():openTerm();}
- else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(!rangeEl.hidden)closeRange();else if(caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
+ else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(rangeEl.open)closeRange();else if(caseEl.open||caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
 });
 
 /* ---------- ask the portfolio: Claude, with the 3D world as its tools ---------- */
 const askEl=document.getElementById('ask'),askBtn=document.getElementById('askBtn'),alog=document.getElementById('alog'),aform=document.getElementById('aform'),ain=document.getElementById('ain'),speakT=document.getElementById('speakT');
-const openAsk=()=>{askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
-const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
+const openAsk=()=>{askEl.inert=false;askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
+const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');askEl.inert=true;document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
 askBtn.onclick=()=>askEl.classList.contains('open')?closeAsk():openAsk();
 document.getElementById('askX').onclick=closeAsk;
 const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',contact:'contact'};WORKS.forEach(w=>PLACES[w.id]=w.small?'archive':'w-'+w.id);
@@ -251,7 +254,7 @@ let drillT=[],drillRaf=0,drillKey='scan',rangeFocus=null;
 const stopDrill=()=>{drillT.forEach(clearTimeout);drillT=[];cancelAnimationFrame(drillRaf);};
 const runDrill=k=>{stopDrill();drillKey=k;const D=DRILLS[k];const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll('[data-drill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.drill===k));
- rRed.textContent='';rBlue.innerHTML='';rVerdict.textContent='';rMark.style.display='none';rBar.style.width='0';
+ rRed.textContent='';rBlue.textContent='';rVerdict.textContent='';rMark.style.display='none';rBar.style.width='0';
  const caret=document.createElement('span');caret.className='caret';rRed.appendChild(caret);
  const at=(ms,f)=>drillT.push(setTimeout(f,fast?0:ms));
  D.red.forEach(([ms,txt,cls])=>at(ms,()=>{const line=document.createElement('span');if(cls)line.className=cls;rRed.insertBefore(line,caret);
@@ -260,8 +263,9 @@ const runDrill=k=>{stopDrill();drillKey=k;const D=DRILLS[k];const fast=matchMedi
  const A=D.alert;at(A.at,()=>{const a=document.createElement('div');a.className='alert'+(A.ok?' ok':'');const b=document.createElement('b');b.textContent=A.title;const p=document.createElement('p');p.textContent=A.body;const m=document.createElement('div');m.className='meta';[A.sev,...A.tags,'Detected at '+(A.at/1000).toFixed(1)+' s'].forEach(t=>{const c=document.createElement('span');c.className='chip';c.textContent=t;m.appendChild(c);});a.append(b,p,m);rBlue.appendChild(a);
   rMark.style.left=(A.at/D.end*100)+'%';rMark.style.display='block';rVerdict.textContent=A.ok?'Blocked':'Caught';if(window.SND)SND.chime(A.ok?3:0,1);});
  const t0=performance.now();const tick=()=>{const e=Math.min(D.end,fast?D.end:performance.now()-t0);rClock.textContent=(e/1000).toFixed(1)+' s';rBar.style.width=(e/D.end*100)+'%';if(e<D.end)drillRaf=requestAnimationFrame(tick);};tick();};
-window.openRange=k=>{if(caseEl.classList.contains('open'))caseEl.classList.remove('open');bgInert(true);rangeFocus=document.activeElement;rangeEl.hidden=false;document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
-window.closeRange=()=>{stopDrill();rangeEl.hidden=true;bgInert(false);document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
+window.openRange=k=>{if(caseEl.open||caseEl.classList.contains('open'))closeCase();rangeFocus=document.activeElement;if(rangeEl.showModal){if(!rangeEl.open)rangeEl.showModal();}else{bgInert(true);rangeEl.hidden=false;}document.body.classList.add('ranging');runDrill(DRILLS[k]?k:drillKey);setTimeout(()=>document.getElementById('rangeX').focus(),40);};
+window.closeRange=()=>{stopDrill();if(rangeEl.close&&rangeEl.open)rangeEl.close();else{rangeEl.hidden=true;bgInert(false);}document.body.classList.remove('ranging');rangeFocus&&rangeFocus.focus&&rangeFocus.focus();};
+rangeEl.addEventListener('cancel',e=>{e.preventDefault();closeRange();});
 document.getElementById('rangeX').onclick=closeRange;rangeEl.addEventListener('click',e=>{if(e.target===rangeEl)closeRange();});
 document.getElementById('rAgain').onclick=()=>runDrill(drillKey);
 document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>runDrill(b.dataset.drill));

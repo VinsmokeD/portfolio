@@ -107,8 +107,9 @@ body.fontsready .hero .rv{opacity:1;transform:none}
 .foot{margin-top:16px;color:var(--mist);font-size:13px}
 
 /* case study */
-.case{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.55);backdrop-filter:blur(6px)}
-.case.open{display:flex}
+.case{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.55);backdrop-filter:blur(6px);border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}
+.case[open],.case.open{display:flex}
+.case::backdrop,.range::backdrop{background:transparent}
 .case .sheet{width:min(860px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:rgba(12,17,32,.92);border:1px solid var(--line);padding:clamp(22px,4vw,42px);animation:rise .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.98)}}
 .sheet h2{font:400 clamp(36px,4.6vw,58px)/1.02 var(--serif);margin:0 0 8px}
@@ -235,7 +236,8 @@ body.photo.dragging #gl{cursor:grabbing}
 .pprev figcaption{color:var(--ink);font-size:14px;margin:12px 0}
 
 /* red vs blue drill */
-.range{position:fixed;inset:0;z-index:42;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.range{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,8,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}
+.range[open]{display:flex}
 .rsheet{width:min(1060px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:rgba(12,17,32,.95);border:1px solid var(--line);padding:clamp(20px,3.2vw,34px);animation:rise .45s cubic-bezier(.2,.7,.2,1)}
 .rsheet h2{font:400 clamp(32px,4vw,50px)/1.02 var(--serif);margin:0 0 8px}
 .rlede{color:var(--ink);margin:0 0 10px;max-width:46em}
@@ -270,7 +272,8 @@ body.photo.dragging #gl{cursor:grabbing}
   .hint .line{animation:none}
   .hero h1 .ln>span,.hero .rv{transition:none!important;transform:none!important;opacity:1!important}.veil{display:none}
   .step .card{transition:none;transform:none;opacity:1}
-  .case .sheet{animation:none}
+  .case .sheet,.rsheet,.ask,.alert{animation:none}
+  .contact .sig.on,.term{transition:none}
 }
 .hero .avail{margin:0 auto 26px;color:var(--mist);font-size:14.5px}
 .hero>div{position:relative;isolation:isolate}.hero>div::before{content:"";position:absolute;inset:-12% -10%;z-index:-1;background:radial-gradient(closest-side,rgba(5,7,13,.55),transparent 70%);pointer-events:none}
@@ -294,8 +297,12 @@ body.ready:not(.no-gl) .contact .sig:not(.on){clip-path:inset(0 0 0 100%)}.conta
 body.flat .rail,body.photo .rail,body.no-gl .rail{display:none}@media(max-width:760px){.rail{display:none}}
 body.no-gl{background:linear-gradient(#05070d 0,#0c1120 34%,rgba(159,177,204,.26) 55%,#0c1120 61%,rgba(229,54,75,.14) 74%,#05070d 92%),#05070d;background-attachment:fixed}
 body.no-gl .veil,body.no-gl .hint,body.no-gl #gl{display:none}body.no-gl .chap.step,body.no-gl .chap.work-head{min-height:auto}
-@media(max-width:760px){.hero{place-items:end center;padding:0 18px 30px}.hero h1{font-size:clamp(32px,9vw,40px)}.hero p{font-size:15px;margin-top:14px}.hero>div::before{inset:-30% -20% -10%;background:radial-gradient(closest-side,rgba(5,7,13,.82),rgba(5,7,13,.5) 60%,transparent)}.hero .avail{color:var(--ink);font-size:13.5px;margin-bottom:18px}.contact [data-term]{display:none}.nav{background:rgba(12,17,32,.82)}.nav a.l.keep{display:inline-block;padding:8px 9px}}
+@media(max-width:760px){.hero{place-items:end center;padding:0 18px 30px}.hero h1{font-size:clamp(32px,9vw,40px)}.hero p{font-size:15px;margin-top:14px}.hero>div::before{inset:-30% -20% -10%;background:radial-gradient(closest-side,rgba(5,7,13,.82),rgba(5,7,13,.5) 60%,transparent)}.hero .avail{color:var(--ink);font-size:13.5px;margin-bottom:18px}.contact [data-term]{display:none}.nav{background:rgba(12,17,32,.82)}.nav a.l.keep{display:inline-flex;align-items:center;min-height:40px;padding:8px 10px}}
 html{scroll-padding-top:84px}
+.dot-red{background:var(--poppy)}.dot-blue{background:var(--nebula)}
+.mt10{margin-top:10px}.mt14{margin-top:14px}.mt20{margin-top:20px}
+.lg-typescript{background:#9fb1cc}.lg-python{background:#eef1f6}.lg-javascript{background:#98a2b3}.lg-none{background:#4a5368}
+.tip-link{display:inline-block;margin-top:8px;color:var(--nebula)}
 
 /* unify: one night, one material. Panels are the same dark glass everywhere, with the mashrabiya lattice as their top edge.
    No clay panel, no hero edge lattice, no film-grain overlay; secondary text a step brighter for contrast. */

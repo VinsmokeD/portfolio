@@ -15,12 +15,80 @@ async function watch(page: Page) {
   return problems;
 }
 
-test("home renders under the production CSP with no violations", async ({ page }) => {
+test("home renders under strict style-src 'self' CSP with no violations", async ({ page }) => {
   const problems = await watch(page);
   const res = await page.goto("/?lockq");
-  expect(res?.headers()["content-security-policy"]).toContain("default-src");
+  const csp = res?.headers()["content-security-policy"] ?? "";
+  expect(csp).toContain("default-src");
+  expect(csp).toContain("style-src 'self'");
+  expect(csp).not.toContain("'unsafe-inline'");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
   await expect(page).toHaveTitle(/offensive security and detection engineering/i);
+  expect(problems).toEqual([]);
+});
+
+test("dialogs use showModal(), restore focus on Escape, and raise zero CSP errors", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+
+  await expect(page.locator("#ask")).toHaveAttribute("aria-modal", "true");
+
+  const rangeTrigger = page.locator(".hero [data-range]");
+  await rangeTrigger.focus();
+  await rangeTrigger.click();
+  await expect(page.locator("dialog#range:modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#range")).not.toHaveAttribute("open", "");
+  await expect(rangeTrigger).toBeFocused();
+
+  const caseTrigger = page.locator("#steps [data-case]").first();
+  await caseTrigger.scrollIntoViewIfNeeded();
+  await caseTrigger.focus();
+  await caseTrigger.click();
+  await expect(page.locator("dialog#case:modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#case")).not.toHaveAttribute("open", "");
+  await expect(caseTrigger).toBeFocused();
+
+  const termTrigger = page.locator("[data-term]");
+  await termTrigger.scrollIntoViewIfNeeded();
+  await termTrigger.click();
+  await expect(page.locator("#term.open")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#term")).not.toHaveClass(/\bopen\b/);
+
+  expect(problems).toEqual([]);
+});
+
+test("recruiter ?cv path skips three.js and /cv.pdf serves a valid static PDF", async ({ page, request }) => {
+  const problems = await watch(page);
+  const scene: string[] = [];
+  page.on("request", (r) => {
+    if (/three|scene/i.test(r.url())) scene.push(r.url());
+  });
+  await page.goto("/?cv");
+  await expect(page.locator("body.flat")).toBeAttached();
+  await expect(page.locator("#cv h1")).toBeVisible();
+  expect(scene, "recruiter CV mode must not download three.js").toEqual([]);
+  expect(problems).toEqual([]);
+
+  const pdfRes = await request.get("/cv.pdf");
+  expect(pdfRes.status()).toBe(200);
+  expect(pdfRes.headers()["content-type"]).toContain("application/pdf");
+  const bytes = await pdfRes.body();
+  expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+});
+
+test("webglcontextlost falls back cleanly to no-gl", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/?lockq");
+  await expect(page.locator("#gl.on")).toBeAttached({ timeout: 20_000 });
+  await page.evaluate(() => {
+    document.getElementById("gl")?.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(page.locator("body.no-gl")).toBeAttached();
+  await expect(page.locator("html.no-gl")).toBeAttached();
   expect(problems).toEqual([]);
 });
 

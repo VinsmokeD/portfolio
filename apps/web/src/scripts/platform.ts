@@ -161,4 +161,23 @@ window.claude = {
   },
 };
 
+// On the deployed platform site, serve the prebuilt static /cv.pdf directly on #cvPdf click.
+document.addEventListener(
+  "click",
+  (e) => {
+    const target = e.target instanceof Element ? e.target.closest("#cvPdf") : null;
+    if (!target) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const a = Object.assign(document.createElement("a"), {
+      href: "/cv.pdf",
+      download: "Mahmoud-Allabadi-CV.pdf",
+    });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  },
+  true,
+);
+
 export {};

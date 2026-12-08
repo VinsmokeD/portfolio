@@ -31,11 +31,26 @@ import "../styles/platform.css";
       }
     })();
 
-    if (gl && !saveData) {
+    const loadScene = () => {
       import("../legacy/scene.js").catch(() => {
         document.documentElement.classList.add("no-gl");
         document.body.classList.add("ready");
       });
+    };
+
+    if (gl && !saveData) {
+      if (document.body.classList.contains("flat")) {
+        document.body.classList.add("ready");
+        const mo = new MutationObserver(() => {
+          if (!document.body.classList.contains("flat")) {
+            mo.disconnect();
+            loadScene();
+          }
+        });
+        mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      } else {
+        loadScene();
+      }
     } else {
       document.documentElement.classList.add("no-gl");
       document.body.classList.add("ready");
