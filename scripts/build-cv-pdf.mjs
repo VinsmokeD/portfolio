@@ -76,12 +76,16 @@ const row = (left, right, summary) => {
     doc.text(right, pageW - margin, y, { align: "right" });
   }
   y += 13;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(48, 54, 82);
-  const lines = doc.splitTextToSize(summary, pageW - margin * 2);
-  doc.text(lines, margin, y);
-  y += lines.length * 12.5 + 7;
+  if (summary) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(48, 54, 82);
+    const lines = doc.splitTextToSize(summary, pageW - margin * 2);
+    doc.text(lines, margin, y);
+    y += lines.length * 12.5 + 7;
+  } else {
+    y += 6;
+  }
 };
 
 section("Education");
@@ -90,9 +94,19 @@ for (const ed of profile.education) row(ed.title, ed.where, ed.summary);
 section("Experience");
 for (const ex of profile.experience) row(ex.title, ex.where, ex.summary);
 
+if (profile.credentials.length > 0) {
+  section("Certifications & Milestones");
+  for (const c of profile.credentials) {
+    row(c.name, `${c.issuer}, ${c.year}`, c.code ? `Credential ID: ${c.code}` : "");
+  }
+}
+
 section("Projects");
 for (const p of profile.projects) {
-  row(p.name, p.small ? "" : p.stack.slice(0, 3).join(", "), p.line);
+  const detail = [p.line, p.myPart ? `My part: ${p.myPart}` : "", p.result ? `Result: ${p.result}` : ""]
+    .filter(Boolean)
+    .join(" ");
+  row(p.name, p.small ? "" : p.stack.slice(0, 3).join(", "), detail);
 }
 
 section("Skills & Languages");

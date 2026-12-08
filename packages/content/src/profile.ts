@@ -43,12 +43,16 @@ export const profile = Profile.parse({
   skills:
     "Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx.",
   languages: ["Arabic", "English"],
+  // Add confirmed certs, CTF placings, or milestones when ready (see docs/CONTENT_GUIDE.md):
+  // { name: "CompTIA Security+", issuer: "CompTIA", year: "2026", kind: "cert", code: "..." }
+  credentials: [],
   projects: [
     {
       id: "parallax",
       name: "Parallax",
       role: "Graduation project, University of Jordan, 2026. Team build.",
       line: "A red and blue cyber range for university security labs.",
+      // Add when ready: myPart: "...", result: "...",
       details:
         "Students attack Docker-isolated scenarios from a Kali terminal in the browser. Every command flows through Filebeat into Elasticsearch, where detection rules raise alerts for the blue team. Three scenarios: a healthcare web app pentest, an Active Directory compromise at a bank, and a phishing campaign with a full SOC response. Built over three iterations: JU-Terminal, JU-TerminalF and JUTerminal1.",
       stack: ["FastAPI", "React + Vite", "PostgreSQL", "Redis", "Elasticsearch", "Filebeat", "Nginx", "Docker"],
@@ -60,6 +64,7 @@ export const profile = Profile.parse({
       name: "SUPERNOVA",
       role: "Offensive security internship, Green Circle for Cybersecurity, 2025-2026. Team build.",
       line: "An internal network vulnerability scanner for authorised lab networks.",
+      // Add when ready: myPart: "...", result: "...",
       details:
         "Finds live machines, scans ports, fingerprints services from banners and probes, checks classic misconfigurations and maps versions to known CVEs. Each finding is marked verified or probable.",
       stack: ["Python", "Sockets", "Banner grabbing", "CVE mapping", "CLI"],

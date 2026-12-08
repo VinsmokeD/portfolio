@@ -26,4 +26,10 @@ describe("imported site matches packages/content", () => {
   it("states the same availability", () => {
     expect(js).toContain(`availability:'${profile.availability}'`);
   });
+
+  it("keeps CV certifications in sync with profile.credentials", () => {
+    const certsRaw = js.match(/certs:\[(.*?)\]\};/s)?.[1]?.trim() ?? "";
+    const certCount = certsRaw ? [...certsRaw.matchAll(/\['[^']+'/g)].length : 0;
+    expect(certCount).toBe(profile.credentials.length);
+  });
 });

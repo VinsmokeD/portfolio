@@ -59,7 +59,9 @@ Mahmoud asks.
 
 Name and Arabic spelling, email, LinkedIn, HTB and THM profiles, both internships (Green Circle 2025-26, Hayyan
 Horizons 2026), open to all roles. Still unknown: his own part and results on team builds; details of Tfaddal,
-Hayyan Splunk, Examination Platform.
+Hayyan Splunk, Examination Platform. Phase 3 base scaffolding (`myPart`/`result` case-study callouts, `credentials`
+schema + CV/PDF slots, draft write-up templates, >=2 write-up auto-link gate, and `docs/CONTENT_GUIDE.md`) is built
+with zero fabricated facts so he can drop in details later.
 
 ## Claude links (private to his claude.ai account; read-only from now on)
 

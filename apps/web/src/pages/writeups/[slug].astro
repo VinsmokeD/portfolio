@@ -12,9 +12,16 @@ const { Content } = await render(post);
 ---
 <Base title={`${post.data.title}: Mahmoud Allabadi`} description={post.data.summary}>
   <main class="page prose">
-    <a class="back" href="/writeups/">All write-ups</a>
+    <a class="back" href="/writeups/">← All write-ups</a>
     <h1>{post.data.title}</h1>
-    <p class="muted">{post.data.date.toISOString().slice(0, 10)} · {post.data.tags.join(", ")}</p>
+    <p class="muted">{post.data.date.toISOString().slice(0, 10)} · {post.data.kind}</p>
+    {post.data.tags.length > 0 && (
+      <div class="tags">
+        {post.data.tags.map((t) => (
+          <span class="tag">{t}</span>
+        ))}
+      </div>
+    )}
     <Content />
   </main>
 </Base>

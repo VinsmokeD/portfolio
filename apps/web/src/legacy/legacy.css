@@ -115,6 +115,12 @@ body.fontsready .hero .rv{opacity:1;transform:none}
 .sheet h2{font:400 clamp(36px,4.6vw,58px)/1.02 var(--serif);margin:0 0 8px}
 .sheet h3{font:600 16px var(--sans);margin:26px 0 8px}
 .sheet p{color:var(--ink);margin:0 0 10px}
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 4px}
+.imp{padding:14px 16px;border-radius:14px;border:1px solid rgba(159,177,204,.35);background:rgba(159,177,204,.07)}
+.imp-res{border-color:rgba(229,54,75,.45);background:rgba(229,54,75,.07)}
+.imp h3{margin:0 0 6px;font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--nebula)}
+.imp-res h3{color:var(--blush)}
+.imp p{margin:0;font-size:15px}
 .x{float:right;background:var(--glass);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:20px;line-height:1}
 .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:8px}
 .node{flex:1 1 130px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(159,177,204,.07);font-size:14px;position:relative}

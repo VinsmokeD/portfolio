@@ -15,12 +15,19 @@ export function factSheet(): string {
     education: p.education.map((e) => `${e.title}, ${e.where}. ${e.summary}`),
     // Roles he has not confirmed stay out of the guide's facts, matching the CV on the site.
     experience: p.experience.filter((e) => !e.unconfirmed).map((e) => `${e.title}, ${e.where}. ${e.summary}`),
+    ...(p.credentials.length
+      ? {
+          credentials: p.credentials.map((c) => `${c.name} (${c.issuer}, ${c.year})`),
+        }
+      : {}),
     skills: p.skills,
     projects: p.projects.map((x) => ({
       id: x.id,
       name: x.name,
       role: x.role,
       summary: x.line,
+      ...(x.myPart ? { my_part: x.myPart } : {}),
+      ...(x.result ? { result: x.result } : {}),
       details: x.details,
       stack: x.stack,
       code: x.public ? `${p.links.github}/${x.repo}` : (x.site ?? "private repository, walkthrough on request"),

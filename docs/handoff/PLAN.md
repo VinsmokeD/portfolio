@@ -57,19 +57,18 @@ Done when Mahmoud says the hero matches his reference at higher fidelity. Show h
    check the no-WebGL fallback and `webglcontextlost` path.
 7. **Accessibility pass** (WCAG 2.2 AA): focus order, visible focus, reduced motion snaps between chapters, phone nav.
 
-## Phase 3: content **(Mahmoud)**
+## Phase 3: content **(Mahmoud — base scaffolding ready)**
 
-Send him these in one short message, then update both `design/site/index.html` and `profile.ts`:
+Base slots, UI rendering, PDF generation, sync tests, draft write-up templates, and auto-linking gate are built (see
+`docs/CONTENT_GUIDE.md`). All empty/draft slots stay hidden until Mahmoud fills in his real facts:
 
 1. Parallax (team graduation project): what was your part, and one result? Best: a detection rule you wrote and
    what it caught.
 2. SUPERNOVA (team build at Green Circle): your part and one result.
 3. Tfaddal, Hayyan Splunk, Examination Platform: are the one-line descriptions right? (`unconfirmed: true` until yes.)
-4. Any certificates, CTF placings or HTB/THM milestones to show?
-5. Two write-ups to publish (suggestions: a retired HTB machine; how Parallax detects password spraying, ATT&CK
-   T1110.003). He writes or approves them. Until then the Write-ups section stays unlinked.
-
-Then render "My part" and "Result" first in each case study.
+4. Any certificates, CTF placings or HTB/THM milestones to show? (`credentials` / `CVD.certs` slots ready.)
+5. Two write-ups to publish (draft templates ready in `apps/web/src/content/writeups/`; nav link + sitemap auto-enable
+   once 2 write-ups have `draft: false`).
 
 ## Phase 4: wire the backend features into the page (done)
 

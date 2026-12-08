@@ -13,10 +13,24 @@ export const Project = z.object({
   public: z.boolean(),
   site: z.url().optional(),
   small: z.boolean().default(false),
+  /** Confirmed personal contribution on a team build. Rendered first in case studies when present. */
+  myPart: z.string().min(1).optional(),
+  /** Confirmed concrete outcome (e.g. a detection rule and what it caught). Rendered first when present. */
+  result: z.string().min(1).optional(),
   /** Facts he has not confirmed yet. The guide must say so when it uses them. */
   unconfirmed: z.boolean().default(false),
 });
 export type Project = z.infer<typeof Project>;
+
+export const Credential = z.object({
+  name: z.string().min(1),
+  issuer: z.string().min(1),
+  year: z.string().min(1),
+  kind: z.enum(["cert", "ctf", "milestone"]).default("cert"),
+  code: z.string().min(1).optional(),
+  url: z.url().optional(),
+});
+export type Credential = z.infer<typeof Credential>;
 
 export const Role = z.object({
   title: z.string(),
@@ -54,6 +68,8 @@ export const Profile = z.object({
   experience: z.array(Role),
   skills: z.string(),
   languages: z.array(z.string()),
+  /** Confirmed certifications, CTF placings, or lab milestones. Hidden while empty. */
+  credentials: z.array(Credential).default([]),
   projects: z.array(Project),
   sky: z.array(SkyRepo),
 });

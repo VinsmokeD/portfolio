@@ -1,16 +1,21 @@
 ---
+import { getCollection } from "astro:content";
 import { profile } from "@allabadi/content";
 import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
 import Base from "../layouts/Base.astro";
 import body from "../legacy/body.html?raw";
 import "../legacy/legacy.css";
 import "../styles/platform.css";
+
+// Only link Write-ups in the main nav once at least two real write-ups are published (draft: false).
+const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).length >= 2;
 ---
 <Base
   title={`${profile.name}: ${profile.headline.toLowerCase()}`}
   description={`${profile.headline}, from Jordan. ${profile.positioning} A cyber range, an LLM security lab and more, told as a 3D night scene.`}
 >
   <link slot="head" rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
+  {writeupsReady && <meta slot="head" name="x-writeups" content="ready" />}
   <Fragment set:html={body} />
   <script>
     // Capabilities first, then the content layer. The WebGL scene (three.js, the heavy part)
@@ -23,6 +28,17 @@ import "../styles/platform.css";
     import { renderTelemetry } from "../scripts/telemetry.ts";
 
     void renderProof();
+
+    if (document.querySelector('meta[name="x-writeups"][content="ready"]')) {
+      const reposLink = document.querySelector('.nav a[href="#sky"]');
+      if (reposLink && !document.querySelector('.nav a[href="/writeups/"]')) {
+        const a = document.createElement("a");
+        a.className = "l";
+        a.href = "/writeups/";
+        a.textContent = "Write-ups";
+        reposLink.after(a);
+      }
+    }
 
     let liveStarted = false;
     const startLive = () => {

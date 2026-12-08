@@ -127,6 +127,12 @@ body.fontsready .hero .rv{opacity:1;transform:none}
 .sheet h2{font:400 clamp(36px,4.6vw,58px)/1.02 var(--serif);margin:0 0 8px}
 .sheet h3{font:600 16px var(--sans);margin:26px 0 8px}
 .sheet p{color:var(--ink);margin:0 0 10px}
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 4px}
+.imp{padding:14px 16px;border-radius:14px;border:1px solid rgba(159,177,204,.35);background:rgba(159,177,204,.07)}
+.imp-res{border-color:rgba(229,54,75,.45);background:rgba(229,54,75,.07)}
+.imp h3{margin:0 0 6px;font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--nebula)}
+.imp-res h3{color:var(--blush)}
+.imp p{margin:0;font-size:15px}
 .x{float:right;background:var(--glass);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:20px;line-height:1}
 .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:8px}
 .node{flex:1 1 130px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(159,177,204,.07);font-size:14px;position:relative}
@@ -610,7 +616,7 @@ document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k])=>`<sp
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
 window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
 window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;
- sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
+ sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}${p.myPart||p.result?`<div class="impact">${p.myPart?`<div class="imp"><h3>My part</h3><p>${esc(p.myPart)}</p></div>`:''}${p.result?`<div class="imp imp-res"><h3>Result</h3><p>${esc(p.result)}</p></div>`:''}</div>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
  if(caseEl.showModal){if(!caseEl.open)caseEl.showModal();}else{bgInert(true);caseEl.classList.add('open');}
  sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
 window.closeCase=()=>{if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
@@ -642,13 +648,16 @@ setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!doc
 const cv=document.getElementById('cv'),flatBtn=document.getElementById('flatBtn');
 const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation project: Parallax, a red and blue cyber range.']],
  exp:[['Offensive security intern','Green Circle for Cybersecurity, 2025–2026','Built SUPERNOVA, a team network vulnerability scanner.'],['AI security research intern','Hayyan Horizons, 2026','OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.']],
- skills:'Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Languages: Arabic and English.'};
-const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${p.line}`),``,`SKILLS`,CVD.skills].join('\n');
-const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div><p>${esc(e[2])}</p></div>`;
+ skills:'Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx. Languages: Arabic and English.',
+ certs:[]};
+const projLine=p=>[p.line,p.result].filter(Boolean).join(' ');
+const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),...(CVD.certs.length?[``,`CERTIFICATIONS`,...CVD.certs.map(e=>`${e[0]}, ${e[1]}${e[2]?'. '+e[2]:''}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${projLine(p)}`),``,`SKILLS`,CVD.skills].join('\n');
+const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div>${e[2]?`<p>${esc(e[2])}</p>`:''}</div>`;
 cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${esc(ME.linkedin)}">LinkedIn</a> · <a href="${esc(ME.github)}">GitHub</a> · <a href="${esc(ME.htb)}">Hack The Box</a> · <a href="${esc(ME.thm)}">TryHackMe</a></div>
 <section><h2>Education</h2><div>${CVD.edu.map(it).join('')}</div></section>
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
-<section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),p.line])).join('')}</div></section>
+${CVD.certs.length?`<section><h2>Certifications</h2><div>${CVD.certs.map(it).join('')}</div></section>`:''}
+<section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),projLine(p)])).join('')}</div></section>
 <section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section><div class="cvsig">${document.querySelector('.contact .sig').outerHTML}</div>`;
 const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'3D site':'CV';window.__paused=on;scrollTo(0,0);if(!on&&!document.getElementById('gl').classList.contains('on'))setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl','fontsready');}},9000);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
 flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
@@ -672,7 +681,8 @@ const buildPdf=async()=>{if(!window.jspdf)await loadJs(JSPDF_SRC);const {jsPDF}=
  const item=(a,b,c)=>{if(y>770){d.addPage();y=60}d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...ink);d.text(a,M,y);d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(...mist);d.text(b,W-M,y,{align:'right'});y+=14;d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(c,W-2*M);d.text(ls,M,y);y+=ls.length*13+8;};
  sec('Education');CVD.edu.forEach(e=>item(...e));
  sec('Experience');CVD.exp.forEach(e=>item(...e));
- sec('Projects');WORKS.forEach(p=>item(p.name,p.small?'':p.stack.slice(0,3).join(', '),p.line));
+ if(CVD.certs.length){sec('Certifications');CVD.certs.forEach(e=>item(e[0],e[1],e[2]||''));}
+ sec('Projects');WORKS.forEach(p=>item(p.name,p.small?'':p.stack.slice(0,3).join(', '),projLine(p)));
  sec('Skills');d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(CVD.skills,W-2*M);d.text(ls,M,y);
  return d.output('blob');};
 window.savePdf=async btn=>{const dl=await cap('downloads');if(!dl){btn&&(btn.textContent='Downloads unavailable here');return false}const old=btn&&btn.textContent;try{btn&&(btn.textContent='Building PDF…');const blob=await buildPdf();await dl.save({filename:'Mahmoud-Allabadi-CV.pdf',data:blob});btn&&(btn.textContent='Saved');}catch(e){btn&&(btn.textContent=e&&e.code==='declined'?'Download cancelled':'Could not save the PDF')}setTimeout(()=>btn&&(btn.textContent=old),2200);return true;};
@@ -706,7 +716,7 @@ const cmds={
  help:()=>'ls [projects|repos]   cat <file|project>   open <project>\nattack [scan|spray|inject]   photo   ask <question>\nsound   cv   whoami   work   archive   sky\nrecruiter   contact   date   clear   exit',
  whoami:()=>'guest. but you are reading mahmoud\'s portfolio, so welcome.',
  ls:a=>a[0]==='projects'?WORKS.map(p=>p.id.padEnd(12)+p.line).join('\n'):a[0]==='repos'?REPOS.map(r=>r[0].padEnd(22)+(r[1]||'—').padEnd(12)+(r[6]?'public':'private')).join('\n'):a[0]==='-a'||a[0]==='-la'?Object.keys(files).join('  ')+'  projects/  repos/':Object.keys(files).filter(k=>!k.startsWith('.')).join('  ')+'  projects/  repos/',
- cat:a=>{const f=a[0]||'';if(files[f])return files[f];const p=WORKS.find(p=>p.id===f.replace('projects/',''));if(p)return `${p.name}\n${p.line}\n${p.body.join('\n')}\nstack: ${p.stack.join(', ')}`;return [`cat: ${f||'?'}: no such file. try ls`,'e'];},
+ cat:a=>{const f=a[0]||'';if(files[f])return files[f];const p=WORKS.find(p=>p.id===f.replace('projects/',''));if(p)return [p.name,p.line,p.myPart?'my part: '+p.myPart:'',p.result?'result: '+p.result:'',...p.body,'stack: '+p.stack.join(', ')].filter(Boolean).join('\n');return [`cat: ${f||'?'}: no such file. try ls`,'e'];},
  open:a=>{const i=WORKS.findIndex(p=>p.id===(a[0]||''));if(i<0)return ['open: which one? try ls projects','e'];closeTerm();openCase(i);return 'opening '+WORKS[i].name;},
  sky:()=>{go('sky');return 'flying to the code sky';},
  work:()=>{go('work');return 'drifting to the orbs';},
