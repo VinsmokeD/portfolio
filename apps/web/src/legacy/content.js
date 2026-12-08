@@ -176,7 +176,7 @@ const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollInto
 const cmds={
  help:()=>'ls [projects|repos]   cat <file|project>   open <project>\nattack [scan|spray|inject]   photo   ask <question>\nsound   cv   whoami   work   archive   sky\nrecruiter   contact   date   clear   exit',
  whoami:()=>'guest. but you are reading mahmoud\'s portfolio, so welcome.',
- ls:a=>a[0]==='projects'?WORKS.map(p=>p.id.padEnd(12)+p.line).join('\n'):a[0]==='repos'?REPOS.map(r=>r[0].padEnd(22)+(r[1]||'—').padEnd(12)+(r[6]?'public':'private')).join('\n'):'about.txt  skills.txt  contact.txt  projects/  repos/',
+ ls:a=>a[0]==='projects'?WORKS.map(p=>p.id.padEnd(12)+p.line).join('\n'):a[0]==='repos'?REPOS.map(r=>r[0].padEnd(22)+(r[1]||'—').padEnd(12)+(r[6]?'public':'private')).join('\n'):a[0]==='-a'||a[0]==='-la'?Object.keys(files).join('  ')+'  projects/  repos/':Object.keys(files).filter(k=>!k.startsWith('.')).join('  ')+'  projects/  repos/',
  cat:a=>{const f=a[0]||'';if(files[f])return files[f];const p=WORKS.find(p=>p.id===f.replace('projects/',''));if(p)return `${p.name}\n${p.line}\n${p.body.join('\n')}\nstack: ${p.stack.join(', ')}`;return [`cat: ${f||'?'}: no such file. try ls`,'e'];},
  open:a=>{const i=WORKS.findIndex(p=>p.id===(a[0]||''));if(i<0)return ['open: which one? try ls projects','e'];closeTerm();openCase(i);return 'opening '+WORKS[i].name;},
  sky:()=>{go('sky');return 'flying to the code sky';},
@@ -196,6 +196,7 @@ const cmds={
  attack:a=>{const k=a[0]||'scan';if(!DRILLS[k])return ['attack: pick scan, spray or inject','e'];closeTerm();openRange(k);return 'drill started. simulated, nothing is scanned.';},
  photo:()=>{closeTerm();return window.openPhoto&&openPhoto()?'photo mode. drag to aim, esc to leave.':['photo: needs the 3D view.','e'];}
 };
+window.__term={cmds,files,print,open:openTerm,close:closeTerm,addHelp(line){const base=cmds.help;cmds.help=()=>base()+'\n'+line;}};
 document.getElementById('tform').addEventListener('submit',e=>{e.preventDefault();const v=tin.value.trim();tin.value='';if(!v)return;hist.push(v);hi=hist.length;print('$ '+v,'p');const [c,...a]=v.split(/\s+/);const f=cmds[c];if(!f){print(`${c}: command not found. try help`,'e');return;}const r=f(a);if(r==null)return;Array.isArray(r)?print(r[0],r[1]):print(r);});
 tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||''}});
 addEventListener('keydown',e=>{

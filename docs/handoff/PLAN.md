@@ -71,21 +71,21 @@ Send him these in one short message, then update both `design/site/index.html` a
 
 Then render "My part" and "Result" first in each case study.
 
-## Phase 4: wire the backend features into the page
+## Phase 4: wire the backend features into the page (done)
 
-The API routes exist and are tested; the page does not use them yet (it only calls `/api/session`, `/api/ask` and
-`/api/training`):
+Wired into `apps/web` (`sky.ts`, `presence.ts`, `telemetry.ts`) with native `<dialog>` panels, shell commands, unit
+tests, and Playwright E2E coverage (Arabic `/ar/` intentionally left minimal until Mahmoud asks):
 
-| Feature                                       | Endpoint                           | Front end to build                                                |
-| --------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------- |
-| Live presence (Discord, Spotify, Apple Music) | `/api/presence`                    | small status line in the nav or contact                           |
-| Attack map                                    | `/api/attacks`                     | red arcs of real probes against the site, in the scene or a panel |
-| CTF + hall of fame                            | `/api/ctf/submit`, `/api/ctf/hall` | a hidden puzzle (terminal) and a hall of fame list                |
-| Security grade                                | `/api/security/score`              | a small "A+" badge that links to the live check                   |
-| Live code sky                                 | `/api/sky`                         | replace the static repo list in the design file                   |
-| Arabic                                        | `/ar/` (minimal page exists)       | full right-to-left version, only after Mahmoud asks               |
+| Feature                                       | Endpoint                           | State                                                                               |
+| --------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| Live presence (Discord, Spotify, Apple Music) | `/api/presence`                    | Done — subtle status line in `#contact`, hidden when `hidden` or offline-empty      |
+| Attack map                                    | `/api/attacks`                     | Done — `#attacksDlg` abstract horizon probe arc canvas (no map outline) + `probes`  |
+| CTF + hall of fame                            | `/api/ctf/submit`, `/api/ctf/hall` | Done — `#ctfDlg` + hidden `.ctf` / `ctf` / `submit` / `hall` shell commands         |
+| Security grade                                | `/api/security/score`              | Done — `Headers A+` badge in `#contact` opening `#scoreDlg` + `/api/security/score` |
+| Live code sky                                 | `/api/sky`                         | Done — merges live GitHub snapshot into `window.REPOS` and 3D starfield             |
+| Arabic                                        | `/ar/` (minimal page exists)       | Deferred — full right-to-left version only after Mahmoud asks                       |
 
-Keep all of it subtle and inside the one look. Each needs the go-live setup to show real data.
+Each feature degrades cleanly offline and will show live data once Phase 5 go-live secrets/IDs are configured.
 
 ## Phase 5: go live **(Mahmoud)**
 

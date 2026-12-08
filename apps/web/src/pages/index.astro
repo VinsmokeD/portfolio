@@ -17,9 +17,21 @@ import "../styles/platform.css";
     // loads only when the device can draw it and the visitor has not asked to save data.
     import "../scripts/platform.ts";
     import "../legacy/content.js";
+    import { renderPresence } from "../scripts/presence.ts";
     import { renderProof } from "../scripts/proof.ts";
+    import { syncLiveSky } from "../scripts/sky.ts";
+    import { renderTelemetry } from "../scripts/telemetry.ts";
 
     void renderProof();
+
+    let liveStarted = false;
+    const startLive = () => {
+      if (liveStarted) return;
+      liveStarted = true;
+      void syncLiveSky();
+      void renderPresence();
+      void renderTelemetry();
+    };
 
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
     const gl = (() => {
@@ -38,22 +50,25 @@ import "../styles/platform.css";
       });
     };
 
-    if (gl && !saveData) {
-      if (document.body.classList.contains("flat")) {
-        document.body.classList.add("ready");
-        const mo = new MutationObserver(() => {
-          if (!document.body.classList.contains("flat")) {
-            mo.disconnect();
-            loadScene();
-          }
-        });
-        mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-      } else {
-        loadScene();
-      }
-    } else {
-      document.documentElement.classList.add("no-gl");
+    if (document.body.classList.contains("flat")) {
       document.body.classList.add("ready");
+      const mo = new MutationObserver(() => {
+        if (!document.body.classList.contains("flat")) {
+          mo.disconnect();
+          startLive();
+          if (gl && !saveData) loadScene();
+          else document.documentElement.classList.add("no-gl");
+        }
+      });
+      mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } else {
+      startLive();
+      if (gl && !saveData) {
+        loadScene();
+      } else {
+        document.documentElement.classList.add("no-gl");
+        document.body.classList.add("ready");
+      }
     }
   </script>
 </Base>

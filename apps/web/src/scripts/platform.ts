@@ -45,7 +45,7 @@ function loadTurnstile(): Promise<Turnstile> {
 }
 
 /** Proves the visitor is human once (Cloudflare Turnstile, usually invisible) and gets a 30-minute session. */
-function ensureSession(): Promise<void> {
+export function ensureSession(): Promise<void> {
   session ??= (async () => {
     const { turnstileSiteKey } = await getConfig();
     const ts = await loadTurnstile();
@@ -74,6 +74,10 @@ function ensureSession(): Promise<void> {
     throw e;
   });
   return session;
+}
+
+export function resetSession(): void {
+  session = null;
 }
 
 async function sample(msgs: Msg[], opts: SampleOpts = {}): Promise<{ text: string }> {
@@ -152,32 +156,34 @@ const downloads = {
   },
 };
 
-window.claude = {
-  async use(name: string) {
-    if (name === "sample") return (await getConfig()).ai ? sample : Promise.reject(new Error("off"));
-    if (name === "tts") return "speechSynthesis" in window ? tts : Promise.reject(new Error("tts"));
-    if (name === "downloads") return downloads;
-    throw new Error(`unknown capability ${name}`);
-  },
-};
+if (typeof window !== "undefined") {
+  window.claude = {
+    async use(name: string) {
+      if (name === "sample") return (await getConfig()).ai ? sample : Promise.reject(new Error("off"));
+      if (name === "tts") return "speechSynthesis" in window ? tts : Promise.reject(new Error("tts"));
+      if (name === "downloads") return downloads;
+      throw new Error(`unknown capability ${name}`);
+    },
+  };
+}
 
 // On the deployed platform site, serve the prebuilt static /cv.pdf directly on #cvPdf click.
-document.addEventListener(
-  "click",
-  (e) => {
-    const target = e.target instanceof Element ? e.target.closest("#cvPdf") : null;
-    if (!target) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    const a = Object.assign(document.createElement("a"), {
-      href: "/cv.pdf",
-      download: "Mahmoud-Allabadi-CV.pdf",
-    });
-    document.body.append(a);
-    a.click();
-    a.remove();
-  },
-  true,
-);
-
-export {};
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target instanceof Element ? e.target.closest("#cvPdf") : null;
+      if (!target) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const a = Object.assign(document.createElement("a"), {
+        href: "/cv.pdf",
+        download: "Mahmoud-Allabadi-CV.pdf",
+      });
+      document.body.append(a);
+      a.click();
+      a.remove();
+    },
+    true,
+  );
+}

@@ -49,6 +49,12 @@ Rate Limiting bindings, Turnstile, OpenTofu with encrypted state in git, pnpm + 
 Vitest + Playwright, GitHub Actions with pinned SHAs. Public GitHub repo so security scanning stays free (he created
 the empty repo). Full reasoning: `docs/ARCHITECTURE.md`.
 
+Phase 4 wired `/api/sky`, `/api/presence`, `/api/security/score`, `/api/attacks` (rendered as an abstract horizon probe
+arc canvas with no geographic map outline), and `/api/ctf/{hall,submit}` into `apps/web` (`sky.ts`, `presence.ts`,
+`telemetry.ts`) plus terminal commands (`ls -a`, `cat .ctf`, `ctf`, `submit`, `hall`, `headers`, `probes`, `presence`),
+all under strict `style-src 'self'` CSP and WCAG 2.2 AA native `<dialog>` panels. Arabic `/ar/` stays minimal until
+Mahmoud asks.
+
 ## Content confirmed by him
 
 Name and Arabic spelling, email, LinkedIn, HTB and THM profiles, both internships (Green Circle 2025-26, Hayyan

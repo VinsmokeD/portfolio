@@ -38,8 +38,13 @@ export async function buildSky(env: Env): Promise<Star[]> {
   const url = env.GITHUB_TOKEN
     ? "https://api.github.com/user/repos?per_page=100&affiliation=owner"
     : `https://api.github.com/users/${profile.githubUser}/repos?per_page=100`;
-  const res = await fetch(url, { headers });
-  const repos = res.ok ? ((await res.json()) as GhRepo[]) : [];
+  let repos: GhRepo[] = [];
+  try {
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(3000) });
+    if (res.ok) repos = (await res.json()) as GhRepo[];
+  } catch {
+    repos = [];
+  }
   const byName = new Map(repos.map((r) => [r.name, r]));
   return profile.sky.map((s) => {
     const r = byName.get(s.name);

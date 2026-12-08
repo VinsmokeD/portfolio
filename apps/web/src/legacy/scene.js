@@ -554,23 +554,32 @@ ARCH.forEach((p,i)=>{const a=-.95+i*(1.9/(ARCH.length-1));const m=new THREE.Mesh
 const HITS=[...MONO,...STONES];
 
 const SKY=new THREE.Vector3(0,3.5,-45),SKYT=new THREE.Vector3(0,62,-66);
-const repoPos=[];{const n=REPOS.length;REPOS.forEach((r,i)=>{const t=i/(n-1);const a=-1.25+t*2.5;/* on a portrait screen the lights sit in three staggered rows above the card */if(innerWidth<innerHeight){repoPos.push(new THREE.Vector3((t*2-1)*11,40+[0,2,1][i%3]*11,-72));return;}const x=Math.sin(a)*(innerWidth>900?21:30)+(innerWidth>900?10:0),y=47+Math.cos(a*1.7)*6+(i%2?4.5:-3.5),z=-78+Math.cos(a)*10+Math.sin(i*1.3)*5;repoPos.push(new THREE.Vector3(x,y,z));});}
-{const n=REPOS.length,p=new Float32Array(n*3),c=new Float32Array(n*3),s=new Float32Array(n),b=new Float32Array(n);const now=new Date('2026-12-07').getTime();
- REPOS.forEach((r,i)=>{p.set(repoPos[i].toArray(),i*3);const col=new THREE.Color(LANG[r[1]||'none']);c.set([col.r,col.g,col.b],i*3);s[i]=2.2+Math.log10(r[4]+10)*1.25;const days=(now-new Date(r[3]).getTime())/864e5;b[i]=.45+.55*Math.exp(-days/120);});
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aC',new THREE.BufferAttribute(c,3));g.setAttribute('aS',new THREE.BufferAttribute(s,1));g.setAttribute('aB',new THREE.BufferAttribute(b,1));
- const U2={...U,uSky:{value:0},uHot:{value:-1}};
- const m=new THREE.ShaderMaterial({uniforms:U2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:`attribute vec3 aC;attribute float aS,aB;uniform float uTime,uPR,uSky,uHot;varying vec3 vC;varying float vA,vS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float hot=float(abs(float(gl_VertexID)-uHot)<.5);vC=aC;vA=aB*(.15+.85*uSky)*(1.+hot*.7);float ps=aS*uPR*(120./-mv.z)*(1.+hot*.5);vS=ps;gl_PointSize=ps;}`,
-  fragmentShader:`varying vec3 vC;varying float vA,vS;void main(){float d=length(gl_PointCoord-.5);float a=1.-smoothstep(.5-1.6/max(vS,2.),.5,d);gl_FragColor=vec4(mix(vC,vec3(1.),.3),a*vA);}`});
- const rs=new THREE.Points(g,m);rs.frustumCulled=false;scene.add(rs);window.__repoU=U2;
- const lg=new THREE.BufferGeometry().setFromPoints(repoPos);
- const lm=new THREE.LineBasicMaterial({color:0x9fb1cc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
- const line=new THREE.Line(lg,lm);scene.add(line);window.__line=lm;}
+const repoPos=[];
+const U2={...U,uSky:{value:0},uHot:{value:-1}};
+const repoMat=new THREE.ShaderMaterial({uniforms:U2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute vec3 aC;attribute float aS,aB;uniform float uTime,uPR,uSky,uHot;varying vec3 vC;varying float vA,vS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float hot=float(abs(float(gl_VertexID)-uHot)<.5);vC=aC;vA=aB*(.15+.85*uSky)*(1.+hot*.7);float ps=aS*uPR*(120./-mv.z)*(1.+hot*.5);vS=ps;gl_PointSize=ps;}`,
+ fragmentShader:`varying vec3 vC;varying float vA,vS;void main(){float d=length(gl_PointCoord-.5);float a=1.-smoothstep(.5-1.6/max(vS,2.),.5,d);gl_FragColor=vec4(mix(vC,vec3(1.),.3),a*vA);}`});
+const repoLineMat=new THREE.LineBasicMaterial({color:0x9fb1cc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+window.__repoU=U2;window.__line=repoLineMat;
 const labels=document.getElementById('labels'),tip=document.getElementById('tip');
 const LNAME=n=>({mysupernove:'SUPERNOVA'}[n]||n);const escH=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-labels.innerHTML=REPOS.map((r,i)=>`<button class="star" data-r="${i}" aria-label="${escH(LNAME(r[0]))}"><span>${escH(LNAME(r[0]))}</span></button>`).join('');
-const labelEls=[...labels.children],skyCard=document.querySelector('.sky .card');
-const showTip=(i,el)=>{const r=REPOS[i];tip.textContent='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]} · last push ${r[3]}`;const a=document.createElement(r[6]||r[7]?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(r[7]){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.className='tip-link';tip.append(b,d,s,a);
+let repoPts=null,repoLine=null,labelEls=[],LP=[];const skyCard=document.querySelector('.sky .card');
+const buildRepoSky=()=>{
+ repoPos.length=0;const n=REPOS.length;
+ REPOS.forEach((r,i)=>{const t=n>1?i/(n-1):.5;const a=-1.25+t*2.5;/* on a portrait screen the lights sit in three staggered rows above the card */if(innerWidth<innerHeight){repoPos.push(new THREE.Vector3((t*2-1)*11,40+[0,2,1][i%3]*11,-72));return;}const x=Math.sin(a)*(innerWidth>900?21:30)+(innerWidth>900?10:0),y=47+Math.cos(a*1.7)*6+(i%2?4.5:-3.5),z=-78+Math.cos(a)*10+Math.sin(i*1.3)*5;repoPos.push(new THREE.Vector3(x,y,z));});
+ const p=new Float32Array(n*3),c=new Float32Array(n*3),s=new Float32Array(n),b=new Float32Array(n);
+ const now=Math.max(Date.now(),new Date('2026-12-07').getTime());
+ REPOS.forEach((r,i)=>{p.set(repoPos[i].toArray(),i*3);const col=new THREE.Color(LANG[r[1]||'none']||LANG.none);c.set([col.r,col.g,col.b],i*3);s[i]=2.2+Math.log10(Math.max(0,Number(r[4])||0)+10)*1.25;const ts=r[3]?new Date(r[3]).getTime():NaN;const days=Number.isFinite(ts)?Math.max(0,(now-ts)/864e5):180;b[i]=.45+.55*Math.exp(-days/120);});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aC',new THREE.BufferAttribute(c,3));g.setAttribute('aS',new THREE.BufferAttribute(s,1));g.setAttribute('aB',new THREE.BufferAttribute(b,1));
+ if(repoPts){repoPts.geometry.dispose();repoPts.geometry=g;}else{repoPts=new THREE.Points(g,repoMat);repoPts.frustumCulled=false;scene.add(repoPts);}
+ const lg=new THREE.BufferGeometry().setFromPoints(repoPos);
+ if(repoLine){repoLine.geometry.dispose();repoLine.geometry=lg;}else{repoLine=new THREE.Line(lg,repoLineMat);scene.add(repoLine);}
+ labels.innerHTML=REPOS.map((r,i)=>`<button class="star" data-r="${i}" aria-label="${escH(LNAME(r[0]))}"><span>${escH(LNAME(r[0]))}</span></button>`).join('');
+ labelEls=[...labels.children];LP.length=0;
+};
+buildRepoSky();
+window.__updateSky=(repos,atLabel)=>{if(Array.isArray(repos)&&repos.length){window.REPOS=repos;buildRepoSky();}if(atLabel){const roleEl=document.querySelector('#sky .card .role');if(roleEl)roleEl.textContent=atLabel;}};
+const showTip=(i,el)=>{const r=REPOS[i];if(!r)return;tip.textContent='';const b=document.createElement('b');b.textContent=r[0];const d=document.createElement('div');d.textContent=r[5];const s=document.createElement('small');s.textContent=`${r[1]||'Mixed'} · born ${r[2]||'—'} · last push ${r[3]||'—'}`;const hasSite=!r[6]&&typeof r[7]==='string'&&/^https:\/\//.test(r[7]);const a=document.createElement(r[6]||hasSite?'a':'small');if(r[6]){a.href='https://github.com/VinsmokeD/'+r[0];a.textContent='Open on GitHub';}else if(hasSite){a.href=r[7];a.textContent='Open the live site';}else a.textContent='Private repository';a.className='tip-link';tip.append(b,d,s,a);
  const bb=el.getBoundingClientRect();tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.max(10,Math.min(innerWidth-tw-10,bb.left+bb.width/2-tw/2))+'px';tip.style.top=(bb.top>innerHeight*.5?bb.top-tip.offsetHeight-6:bb.bottom+6)+'px';__repoU.uHot.value=i;};
 labels.addEventListener('pointerover',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
 labels.addEventListener('focusin',e=>{const b=e.target.closest('.star');if(b)showTip(+b.dataset.r,b);});
@@ -727,7 +736,7 @@ window.PHOTO={
  still(){return new Promise(res=>{const old=dpr;const big=Math.min(2,Math.max(dpr,DPRMAX));if(big!==dpr)setDpr(big);renderNow();canvas.toBlob(b=>res(b),'image/png');if(big!==old)setDpr(old);});}};
 
 const hint=document.getElementById('hint');
-let scrT0=-1,sigOn=false,lastCur='',lastHover=-2,ACARDS=[],LP=[],lensY=0,last=performance.now(),t=0,frames=0,fpsT=0,intro=reduce?1:0,started=false,t0=0,curFov=camera.fov;
+let scrT0=-1,sigOn=false,lastCur='',lastHover=-2,ACARDS=[],lensY=0,last=performance.now(),t=0,frames=0,fpsT=0,intro=reduce?1:0,started=false,t0=0,curFov=camera.fov;
 const lightK=new THREE.Vector3();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__paused=true;document.documentElement.classList.add('no-gl');document.body.classList.add('no-gl','fontsready','ready');});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const loop=now=>{requestAnimationFrame(loop);

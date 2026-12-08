@@ -126,3 +126,165 @@ test("the security headers grade A+", async ({ request }) => {
   expect(res.status()).toBe(200);
   expect((await res.json()).grade).toBe("A+");
 });
+
+test("security headers badge opens live dialog and restores focus on Escape", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+
+  const scoreBtn = page.locator('#liveBar [data-live="score"]');
+  await expect(scoreBtn).toContainText("A+", { timeout: 10_000 });
+  await scoreBtn.scrollIntoViewIfNeeded();
+  await scoreBtn.focus();
+  await scoreBtn.click();
+
+  const dlg = page.locator("dialog#scoreDlg:modal");
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText("Content-Security-Policy");
+  await expect(dlg.locator('a[href="/api/security/score"]')).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#scoreDlg")).not.toHaveAttribute("open", "");
+  await expect(scoreBtn).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test("live probes dialog renders horizon arc canvas and events cleanly", async ({ page }) => {
+  const problems = await watch(page);
+  await page.route("**/api/attacks", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        events: [
+          { at: "2026-12-08T14:10:00Z", kind: "secrets", country: "DE", colo: "FRA", lat: 50, lon: 9 },
+          { at: "2026-12-08T14:05:00Z", kind: "wordpress", country: "US", colo: "IAD", lat: 39, lon: -77 },
+          { at: "2026-12-08T14:00:00Z", kind: "admin", country: null, colo: null, lat: null, lon: null },
+        ],
+      }),
+    }),
+  );
+
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+
+  const btn = page.locator('#liveBar [data-live="attacks"]');
+  await expect(btn).toContainText("3", { timeout: 10_000 });
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+
+  const dlg = page.locator("dialog#attacksDlg:modal");
+  await expect(dlg).toBeVisible();
+  const box = await dlg.locator("canvas.arc-cv").boundingBox();
+  expect(box && box.width > 200 && box.height >= 120).toBe(true);
+  await expect(dlg).toContainText("secrets · 1");
+  await expect(dlg).toContainText("DE · FRA");
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#attacksDlg")).not.toHaveAttribute("open", "");
+  expect(problems).toEqual([]);
+});
+
+test("live presence renders active status and hides when status is hidden", async ({ page }) => {
+  const problems = await watch(page);
+  await page.route("**/api/presence", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "online",
+        doing: "Writing code",
+        listening: {
+          title: "Nightfall",
+          artist: "Signal",
+          album: null,
+          art: null,
+          url: "https://open.spotify.com/track/1234567890ab",
+          source: "spotify",
+        },
+        at: "2026-12-08T15:00:00Z",
+      }),
+    }),
+  );
+
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+  const line = page.locator(".presence-line");
+  await expect(line).toContainText("Writing code", { timeout: 10_000 });
+  await expect(line).toContainText("Nightfall — Signal");
+  expect(problems).toEqual([]);
+
+  await page.unroute("**/api/presence");
+  await page.route("**/api/presence", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ status: "hidden", doing: null, listening: null, at: "2026-12-08T15:01:00Z" }),
+    }),
+  );
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator(".presence-line")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("CTF dialog validates input and shell commands inspect live endpoints", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/?lockq");
+  await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+
+  const ctfBtn = page.locator('#liveBar [data-live="ctf"]');
+  await expect(ctfBtn).toBeVisible({ timeout: 10_000 });
+  await ctfBtn.scrollIntoViewIfNeeded();
+  await ctfBtn.click();
+
+  const dlg = page.locator("dialog#ctfDlg:modal");
+  await expect(dlg).toBeVisible();
+  await dlg.locator('input[name="handle"]').fill("a");
+  await dlg.locator('input[name="flag"]').fill("flag{test}");
+  await dlg.locator('button[type="submit"]').click();
+  await expect(dlg.locator(".ctf-msg")).toContainText("2-24 characters");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#ctfDlg")).not.toHaveAttribute("open", "");
+
+  const termBtn = page.locator("[data-term]");
+  await termBtn.scrollIntoViewIfNeeded();
+  await termBtn.click();
+  await expect(page.locator("#term.open")).toBeVisible();
+
+  const runCmd = async (cmd: string) => {
+    await page.locator("#tin").fill(cmd);
+    await page.locator("#tin").press("Enter");
+  };
+  await runCmd("ls -a");
+  await expect(page.locator("#out")).toContainText(".ctf");
+  await runCmd("cat .ctf");
+  await expect(page.locator("#out")).toContainText("SHA-256");
+  await runCmd("headers");
+  await expect(page.locator("#out")).toContainText("Security headers: A+", { timeout: 10_000 });
+  await runCmd("probes");
+  await expect(page.locator("#out")).toContainText(/honeypot probes|probes \(24h\)/i, { timeout: 10_000 });
+  await runCmd("hall");
+  await expect(page.locator("#out")).toContainText(/hall of fame|flag #/i, { timeout: 10_000 });
+
+  await page.keyboard.press("Escape");
+  expect(problems).toEqual([]);
+});
+
+test("Phase 4 API endpoints return valid JSON shapes", async ({ request }) => {
+  const sky = await request.get("/api/sky");
+  expect(sky.status()).toBe(200);
+  expect(Array.isArray((await sky.json()).stars)).toBe(true);
+
+  const attacks = await request.get("/api/attacks");
+  expect(attacks.status()).toBe(200);
+  expect(Array.isArray((await attacks.json()).events)).toBe(true);
+
+  const hall = await request.get("/api/ctf/hall");
+  expect(hall.status()).toBe(200);
+  expect(Array.isArray((await hall.json()).hall)).toBe(true);
+
+  const presence = await request.get("/api/presence");
+  expect(presence.status()).toBe(200);
+  expect(await presence.json()).toHaveProperty("status");
+});
