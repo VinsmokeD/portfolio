@@ -9,10 +9,9 @@ description: "Read before any visual change: colours, CSS, layout, logo, pattern
 
 - Deep night sky with a grey-blue nebula and dark dust lanes; crisp small stars, denser along the band.
 - Faint thin network lines (nodes and links) across the sky: grey-white, low opacity, never bright blue.
-- Clear, unobstructed luminous horizon over a vast dark plain (no mountains — Mahmoud asked to remove them in v11).
-- A cool white glow on the horizon, centred behind a lone figure. The figure is a small, slim, realistic standing
-  silhouette (about 12% of frame height), not a cloak, coffin or keyhole shape.
-- Dark ground with fine red speckles that fade with distance.
+- Clear, unobstructed luminous horizon over a lush 3D grassy and flowery poppy meadow with procedural PBR ground textures (no mountains — Mahmoud asked to remove them in v11 and add lush grass, flowers, and realistic human figure in v12).
+- A cool white glow on the horizon, centred behind a lone realistic standing human silhouette (natural hair, raised jacket collar, broad shoulders, fitted jacket, realistic trousers & boots grounded in the grass and poppies; ~12% of frame height).
+- Lush swaying 3D emerald grass blades, velvety crimson poppies, delicate starlight wildflowers, and high-detail mossy meadow earth fading cleanly into the calm horizon water.
 - Faint vertical code columns in the upper corners (security text: SPL, Snort, nmap), barely visible.
 - Centred serif hero, glass pill nav, white primary button, dark secondary button, "Ask about Mahmoud" pill.
 - v9 (`design/site/screens/v9/`) is close; see `docs/handoff/PLAN.md` for the remaining gaps.
