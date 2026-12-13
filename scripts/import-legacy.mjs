@@ -43,8 +43,9 @@ if (/\b(document\.|const |let |=>)/.test(css.replace(/\/\*[\s\S]*?\*\//g, ""))) 
 }
 const body = one(/<body[^>]*>([\s\S]*?)<\/body>/, "<body>")[1];
 
-const classic = [...body.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-const modules = [...body.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
+// Case-insensitive and tolerant of attributes or spaces in the end tag (CodeQL js/bad-tag-filter).
+const classic = [...body.matchAll(/<script\s*>([\s\S]*?)<\/script[^>]*>/gi)];
+const modules = [...body.matchAll(/<script\s+type="module"\s*>([\s\S]*?)<\/script[^>]*>/gi)];
 if (classic.length !== 1 || modules.length !== 1) {
   throw new Error(
     `import-legacy: expected 1 classic and 1 module script, found ${classic.length} and ${modules.length}`,
