@@ -14,9 +14,9 @@
     "@allabadi/brand": "workspace:*",
     "@allabadi/content": "workspace:*",
     "@astrojs/sitemap": "3.7.7",
-    "@fontsource/instrument-sans": "5.3.0",
-    "@fontsource/instrument-serif": "5.3.0",
-    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/instrument-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "astro": "7.4.14",
     "jspdf": "4.2.1",
     "three": "0.187.0"
