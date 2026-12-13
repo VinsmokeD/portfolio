@@ -5,13 +5,13 @@ Items marked **(Mahmoud)** need his answer or his accounts: ask him, never guess
 
 ## Where things stand
 
-| Part     | State                                                                                                                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3D site  | **v9**, made right after his reference image (7 Dec, 19:09). Source `design/site/index.html`, captures `design/site/screens/v9/`. Imported into `apps/web` (commit 5f4329e). Not reviewed by Mahmoud yet. |
-| Brand    | Final: "the Screen". Tokens v4, logos, icons, patterns, social card, brand book (`design/brand/guide/index.html`).                                                                                        |
-| Platform | Built and tested locally (Astro + Hono Worker + D1 + Workers AI + Turnstile + OpenTofu + CI). **Never deployed.**                                                                                         |
-| GitHub   | Empty public repo https://github.com/VinsmokeD/portfolio exists. Nothing pushed yet.                                                                                                                      |
-| Content  | Facts confirmed except his own part/results on team builds and three unconfirmed projects (see Phase 3).                                                                                                  |
+| Part     | State                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3D site  | **v13** (13 Dec): night poppy meadow to a clear horizon, no mountains or lake. Source `design/site/index.html`, captures `design/site/screens/v13/`. Live preview: his Claude artifact. |
+| Brand    | Final: "the Screen". Tokens v4, logos, icons, patterns, social card, brand book (`design/brand/guide/index.html`).                                                                      |
+| Platform | Built and tested locally (Astro + Hono Worker + D1 + Workers AI + Turnstile + OpenTofu + CI). **Never deployed.**                                                                       |
+| GitHub   | Public repo https://github.com/VinsmokeD/portfolio; main pushed 13 Dec (ChatGPT's v12 work). Changes arrive as pull requests.                                                           |
+| Content  | Facts confirmed except his own part/results on team builds and three unconfirmed projects (see Phase 3).                                                                                |
 
 ## Phase 0: get it running (first session)
 

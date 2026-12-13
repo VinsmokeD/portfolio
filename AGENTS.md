@@ -10,19 +10,19 @@ scrolls through, plus a small security-minded edge API. Built in Claude between 
 
 ## Repository map
 
-| Path                               | What it is                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `design/site/index.html`           | **The design source.** One self-contained HTML file (three.js 0.170 + jsPDF via CDN import map). All visual and copy work happens here first. |
-| `design/site/screens/v9/`          | Captures of the current version (v9).                                                                                                         |
-| `design/reference/target-look.jpg` | **The look Mahmoud asked for** (7 Dec). Match it.                                                                                             |
-| `design/brand/`                    | Brand source: `tokens.json` (single source), generators in `src/`, built `assets/`, `fonts/`, brand book `guide/index.html`.                  |
-| `apps/web`                         | Astro 7 static site. `src/legacy/` is generated from `design/site/index.html` by the importer: never hand-edit it.                            |
-| `apps/api`                         | Cloudflare Worker (Hono): AI guide, sessions, GitHub sky, presence, HTB/THM stats, CTF, attack map, security score.                           |
-| `packages/content/src/profile.ts`  | **Single source of truth for facts about Mahmoud.** The AI guide answers only from it.                                                        |
-| `packages/brand`                   | Brand tokens and assets as the web app consumes them (copied from `design/brand/assets`).                                                     |
-| `infra/tofu`                       | OpenTofu: Turnstile now; DNS, TLS and WAF once a domain exists.                                                                               |
-| `apps/e2e`                         | Playwright smoke tests against `wrangler dev --local` (no account needed).                                                                    |
-| `docs/`                            | Architecture, go-live, presence, training. `docs/handoff/` = plan, decisions, history.                                                        |
+| Path                               | What it is                                                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design/site/index.html`           | **The design source.** One self-contained HTML file (three.js 0.187 + jsPDF 4.2.1 via CDN import map). All visual and copy work happens here first. |
+| `design/site/screens/v13/`         | Captures of the current version (v13).                                                                                                              |
+| `design/reference/target-look.jpg` | **The look Mahmoud asked for** (7 Dec). Match it.                                                                                                   |
+| `design/brand/`                    | Brand source: `tokens.json` (single source), generators in `src/`, built `assets/`, `fonts/`, brand book `guide/index.html`.                        |
+| `apps/web`                         | Astro 7 static site. `src/legacy/` is generated from `design/site/index.html` by the importer: never hand-edit it.                                  |
+| `apps/api`                         | Cloudflare Worker (Hono): AI guide, sessions, GitHub sky, presence, HTB/THM stats, CTF, attack map, security score.                                 |
+| `packages/content/src/profile.ts`  | **Single source of truth for facts about Mahmoud.** The AI guide answers only from it.                                                              |
+| `packages/brand`                   | Brand tokens and assets as the web app consumes them (copied from `design/brand/assets`).                                                           |
+| `infra/tofu`                       | OpenTofu: Turnstile now; DNS, TLS and WAF once a domain exists.                                                                                     |
+| `apps/e2e`                         | Playwright smoke tests against `wrangler dev --local` (no account needed).                                                                          |
+| `docs/`                            | Architecture, go-live, presence, training. `docs/handoff/` = plan, decisions, history.                                                              |
 
 ## Hard rules (Mahmoud's standing instructions)
 
