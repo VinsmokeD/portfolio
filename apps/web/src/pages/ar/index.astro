@@ -3,11 +3,21 @@ import { profile } from "@allabadi/content";
 import Base from "../../layouts/Base.astro";
 import "../../styles/pages.css";
 ---
-<Base lang="ar" title={`${profile.nameAr}: مهندس أمن سيبراني`} description="مهندس أمن سيبراني ومطوّر من الأردن.">
+<Base
+  lang="ar"
+  alternates
+  title={`${profile.nameAr}: الأمن الهجومي وهندسة الكشف`}
+  description="محمود اللبدي: الأمن الهجومي وهندسة الكشف. بكالوريوس في الأمن السيبراني، الجامعة الأردنية، 2026."
+>
   <main class="page">
-    <a class="back" href="/">English</a>
+    <a class="back" href="/" lang="en">English</a>
     <h1>{profile.nameAr}</h1>
-    <p class="lede">مهندس أمن سيبراني ومطوّر برمجيات من الأردن، خريج الجامعة الأردنية.</p>
-    <p class="muted">النسخة العربية الكاملة قيد الإعداد. تواصل معي على <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+    <p class="lede">الأمن الهجومي وهندسة الكشف.</p>
+    <p>بكالوريوس في الأمن السيبراني، الجامعة الأردنية، 2026.</p>
+    <p>متاح لجميع الأدوار، عن بُعد أو في الموقع.</p>
+    <p class="muted">
+      الموقع الكامل بالإنجليزية. للتواصل: <a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a> ·
+      <a href={profile.links.linkedin} lang="en">LinkedIn</a> · <a href={profile.links.github} lang="en">GitHub</a>
+    </p>
   </main>
 </Base>

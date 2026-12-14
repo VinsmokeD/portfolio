@@ -65,7 +65,16 @@ because no payment method is on file.
 - **Writes**: every non-GET API call must carry our own `Origin` and a JSON body under 16 KB.
 - **CTF**: flags are stored only as SHA-256 hashes in a Worker secret, compared in constant time.
 - **Privacy**: no IP address is stored anywhere. Limiter keys are HMACs of the IP; attack events keep country,
-  network and whole-degree coordinates only. Analytics are Cloudflare Web Analytics (cookieless).
+  network and whole-degree coordinates only. No analytics today. `/privacy/` says what is stored and for how long:
+  update it when anything here changes (Web Analytics beacon, `AI_PROVIDER=anthropic`, a new stored field).
+- **Turnstile**: siteverify must succeed and report this site's own hostname (test keys excepted), with a 5 s timeout.
+- **Logging**: Workers Logs keeps the API's `console.error` output (errors only, up to 7 days). Per-request
+  invocation logs are off because they would keep visitors' IP addresses. Nothing logs message text, flags or
+  secrets. Turn invocation logs on for a while (`observability.logs.invocation_logs`) when debugging.
+- **Backups**: D1 Time Travel restores the database to any minute of the last 7 days (free plan):
+  `wrangler d1 time-travel restore DB --timestamp=<ISO time>`. For a copy you keep, run
+  `pnpm --filter @allabadi/api run db:backup` (writes `apps/api/d1-backup.sql`, git-ignored). Everything else
+  (code, content, brand, infra state) is in git.
 - **GitHub sky** shows only allow-listed repos; private ones expose dates, size and language, never a link.
 - **Presence** passes through an allow-listed shape only: no user ids, no custom status text, no raw activities,
   art only from Spotify and Last.fm CDNs. A `hide` switch in Lanyard KV turns it off from Discord instantly.
@@ -87,7 +96,7 @@ because no payment method is on file.
 | ------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Workers requests                      | 100,000 a day                                  | API calls and honeypots only; static pages are free and unlimited                             |
 | Workers AI                            | 10,000 neurons a day                           | capped at 250 questions                                                                       |
-| D1                                    | 5 GB, 5M reads and 100k writes a day           | under 5,000 writes a day (presence snapshot at most every 20 s, probes 1 a minute per source) |
+| D1                                    | 5 GB, 5M reads and 100k writes a day           | under 10,000 writes a day (presence refresh at most every 20 s, probes 1 a minute per source) |
 | Durable Objects                       | 100,000 requests a day                         | 3 to 4 per AI question                                                                        |
 | Turnstile, Web Analytics, workers.dev | free                                           |                                                                                               |
 | GitHub Actions                        | free on public repos (2,000 min/month private) | about 3 minutes per push                                                                      |

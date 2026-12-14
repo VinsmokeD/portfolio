@@ -1,5 +1,5 @@
-// Checks the built site before it ships: brand head tags present, no inline scripts,
-// and /writeups kept out of the sitemap while every write-up is a draft.
+// Checks the built site before it ships: brand head tags present, no inline scripts, robots.txt and 404
+// right, and /writeups kept out of the sitemap while every write-up is a draft.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -17,6 +17,7 @@ const required = {
   "twitter:card": /<meta name="twitter:card" content="summary_large_image"/,
   "json-ld": /<script type="application\/ld\+json">/,
   "font preload": /<link rel="preload" href="[^"]+\.woff2" as="font" type="font\/woff2" crossorigin/,
+  "hreflang x-default": /<link rel="alternate" hreflang="x-default" href="https:\/\//,
 };
 for (const [name, re] of Object.entries(required)) if (!re.test(html)) fail.push(`index.html is missing ${name}`);
 
@@ -30,6 +31,31 @@ for (const f of walk(dist).filter((f) => f.endsWith(".html"))) {
   // Strict style-src 'self' forbids inline <style> blocks and style= attributes.
   if (/<style\b/i.test(page)) fail.push(`${f} has an inline <style> tag: the CSP would block it`);
   if (/\sstyle\s*=/i.test(page)) fail.push(`${f} has an inline style= attribute: the CSP would block it`);
+}
+
+// robots.txt names the sitemap on the same host as the canonical links (both come from SITE_URL).
+const host = (re, text) => {
+  const url = re.exec(text)?.[1];
+  return url && URL.canParse(url) ? new URL(url).host : null;
+};
+let robots = null;
+try {
+  robots = readFileSync(join(dist, "robots.txt"), "utf8");
+} catch {
+  fail.push("robots.txt is missing from dist");
+}
+if (robots !== null) {
+  const sitemapHost = host(/^Sitemap: (\S+)$/m, robots);
+  const canonicalHost = host(/<link rel="canonical" href="([^"]+)"/, html);
+  if (!sitemapHost) fail.push("robots.txt has no valid Sitemap line");
+  else if (sitemapHost !== canonicalHost)
+    fail.push("robots.txt names a sitemap on another host than the canonical links");
+}
+try {
+  if (!/<meta name="robots" content="noindex"/.test(readFileSync(join(dist, "404.html"), "utf8")))
+    fail.push("404.html is indexable");
+} catch {
+  fail.push("404.html is missing from dist");
 }
 
 try {

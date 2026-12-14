@@ -20,3 +20,23 @@ export async function writeSnapshot(db: D1Database, key: string, value: unknown,
     .bind(key, JSON.stringify(value), now)
     .run();
 }
+
+/** Stores a value only if the key has none yet. Never replaces data another request or the cron wrote. */
+export async function writeSnapshotIfAbsent(db: D1Database, key: string, value: unknown, now = Date.now()) {
+  await db
+    .prepare("INSERT INTO snapshots (key, body, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO NOTHING")
+    .bind(key, JSON.stringify(value), now)
+    .run();
+}
+
+/**
+ * Claims the next refresh of a snapshot: moves its timestamp forward only if nobody changed it since it was
+ * read. True means this request should refresh; false means another one already is (or did).
+ */
+export async function claimSnapshot(db: D1Database, key: string, seenUpdatedAt: number, now = Date.now()) {
+  const res = await db
+    .prepare("UPDATE snapshots SET updated_at = ? WHERE key = ? AND updated_at = ?")
+    .bind(now, key, seenUpdatedAt)
+    .run();
+  return (res.meta.changes ?? 0) > 0;
+}

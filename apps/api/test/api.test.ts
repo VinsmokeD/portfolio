@@ -1,7 +1,8 @@
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import worker from "../src/index.ts";
 import { hmacHex } from "../src/lib/crypto.ts";
+import { claimSnapshot, readSnapshot, writeSnapshot, writeSnapshotIfAbsent } from "../src/lib/snapshot.ts";
 
 const ORIGIN = "https://example.com";
 const E = env;
@@ -26,7 +27,38 @@ const json = (body: unknown, cookie?: string): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+describe("snapshots", () => {
+  it("lets only one request claim a stale refresh", async () => {
+    await writeSnapshot(E.DB, "t", { v: 1 }, 1000);
+    expect(await claimSnapshot(E.DB, "t", 1000, 2000)).toBe(true);
+    expect(await claimSnapshot(E.DB, "t", 1000, 2001)).toBe(false);
+    expect((await readSnapshot<{ v: number }>(E.DB, "t"))?.value.v).toBe(1);
+  });
+
+  it("never replaces data with a first-run fallback", async () => {
+    await writeSnapshot(E.DB, "u", { good: true });
+    await writeSnapshotIfAbsent(E.DB, "u", { good: false });
+    expect((await readSnapshot<{ good: boolean }>(E.DB, "u"))?.value.good).toBe(true);
+  });
+});
+
 describe("api", () => {
+  it("stores the sky once even when GitHub is down, then serves it from D1", async () => {
+    const gh = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("GitHub down"));
+    try {
+      expect((await call("/api/sky")).status).toBe(200);
+      const calls = gh.mock.calls.length;
+      expect(calls).toBeGreaterThan(0);
+      const again = await call("/api/sky");
+      expect(again.status).toBe(200);
+      expect(gh.mock.calls.length).toBe(calls);
+      const body = (await again.json()) as { stars: unknown[] };
+      expect(body.stars.length).toBeGreaterThan(0);
+    } finally {
+      gh.mockRestore();
+    }
+  });
+
   it("answers health with strict security headers", async () => {
     const res = await call("/api/health");
     expect(res.status).toBe(200);

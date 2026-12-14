@@ -7,13 +7,16 @@ const posts = (await getCollection("writeups", (p) => import.meta.env.DEV || !p.
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 ---
-<Base title="Write-ups: Mahmoud Allabadi" description="CTF write-ups, security research and lab notes.">
-  {posts.length === 0 && <meta slot="head" name="robots" content="noindex" />}
+<Base
+  title="Write-ups: Mahmoud Allabadi"
+  description="CTF write-ups, security research and lab notes."
+  noindex={posts.length === 0}
+>
   <main class="page">
-    <a class="back" href="/">Back to the night sky</a>
+    <a class="back" href="/">Back to the site</a>
     <h1>Write-ups</h1>
     <p class="lede">CTF solutions, research notes and lab reports.</p>
-    {posts.length === 0 && <p class="muted">The first write-ups are on their way.</p>}
+    {posts.length === 0 && <p class="muted">No write-ups published yet.</p>}
     <ul class="list">
       {posts.map((p) => (
         <li>

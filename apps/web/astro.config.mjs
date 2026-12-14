@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
-// The public URL. Free *.workers.dev today; set SITE_URL when a custom domain is added.
-const site = process.env.SITE_URL ?? "https://allabadi.workers.dev";
+// The public URL: the GitHub variable SITE_URL (allabadi.<subdomain>.workers.dev today, a custom domain later).
+// Canonical links, Open Graph, the sitemap and robots.txt are built from it. The fallback is only for local builds.
+const site = process.env.SITE_URL || "https://allabadi.workers.dev";
 
 // Keep /writeups out of the sitemap until at least one write-up is published (not a draft).
 const writeupsDir = new URL("./src/content/writeups/", import.meta.url);

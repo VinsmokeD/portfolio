@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
-import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
+import { claimSnapshot, readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 
 /**
  * Live presence: Discord status and activity, and what he is listening to.
@@ -154,14 +154,30 @@ export async function loadPresence(env: Env): Promise<Presence> {
 }
 
 const FRESH_MS = 20_000;
+// Older than this, a snapshot may show music that stopped long ago: fetch before answering.
+const MAX_STALE_MS = 120_000;
 
-/** Upstreams are called at most once per 20 seconds, whatever the traffic. */
+/**
+ * Upstreams are called about once per 20 seconds, whatever the traffic. A snapshot up to two minutes old is
+ * served at once and refreshed in the background by the one request that claims it, so requests in the
+ * meantime don't all call Lanyard and Last.fm too. Anything older is fetched before answering.
+ */
 export const presence = new Hono<AppEnv>().get("/", async (c) => {
   const snap = await readSnapshot<Presence>(c.env.DB, "presence");
-  let value = snap?.value;
-  if (!snap || Date.now() - snap.updatedAt > FRESH_MS) {
-    value = await loadPresence(c.env);
+  if (!snap || Date.now() - snap.updatedAt > MAX_STALE_MS) {
+    const value = await loadPresence(c.env);
     c.executionCtx.waitUntil(writeSnapshot(c.env.DB, "presence", value));
+    return c.json(value, 200, { "cache-control": "public, max-age=20" });
   }
-  return c.json(value, 200, { "cache-control": "public, max-age=20" });
+  if (Date.now() - snap.updatedAt > FRESH_MS) {
+    c.executionCtx.waitUntil(
+      (async () => {
+        // Only the request that wins the claim calls upstream; it never writes back an old value.
+        if (await claimSnapshot(c.env.DB, "presence", snap.updatedAt)) {
+          await writeSnapshot(c.env.DB, "presence", await loadPresence(c.env));
+        }
+      })(),
+    );
+  }
+  return c.json(snap.value, 200, { "cache-control": "public, max-age=20" });
 });

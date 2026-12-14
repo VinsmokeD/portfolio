@@ -28,6 +28,8 @@ test("home renders under strict style-src 'self' CSP with no violations", async 
 });
 
 test("dialogs use showModal(), restore focus on Escape, and raise zero CSP errors", async ({ page }) => {
+  // Many steps on a live WebGL page; CI renders it in software (SwiftShader), so give it the slow-test budget.
+  test.slow();
   const problems = await watch(page);
   await page.goto("/?lockq");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
@@ -229,6 +231,8 @@ test("live presence renders active status and hides when status is hidden", asyn
 });
 
 test("CTF dialog validates input and shell commands inspect live endpoints", async ({ page }) => {
+  // Many steps on a live WebGL page; CI renders it in software (SwiftShader), so give it the slow-test budget.
+  test.slow();
   const problems = await watch(page);
   await page.goto("/?lockq");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });

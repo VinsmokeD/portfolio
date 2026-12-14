@@ -24,6 +24,8 @@ declare global {
 }
 
 const MARK = "Visitor question: ";
+// Matches the /api/ask schema (apps/api/src/routes/ask.ts).
+const MAX_TURNS = 10;
 let config: Promise<{ turnstileSiteKey: string; ai: boolean }> | null = null;
 let session: Promise<void> | null = null;
 
@@ -80,10 +82,17 @@ export function resetSession(): void {
   session = null;
 }
 
+/** The API takes at most 10 turns, starting with the visitor's: keep the latest ones, so a long chat keeps working. */
+export function recentTurns<T extends { role: string }>(msgs: T[]): T[] {
+  const recent = msgs.slice(-MAX_TURNS);
+  while (recent.length > 1 && recent[0]?.role !== "user") recent.shift();
+  return recent;
+}
+
 async function sample(msgs: Msg[], opts: SampleOpts = {}): Promise<{ text: string }> {
   await ensureSession();
   // The artifact prepends its own prompt to the first question. Send only the visitor's words.
-  const messages = msgs.map((m) => {
+  const messages = recentTurns(msgs).map((m) => {
     const i = m.content.lastIndexOf(MARK);
     return { role: m.role, content: (i >= 0 ? m.content.slice(i + MARK.length) : m.content).slice(0, 1200) };
   });
@@ -113,7 +122,12 @@ async function sample(msgs: Msg[], opts: SampleOpts = {}): Promise<{ text: strin
       buf = buf.slice(end + 2);
       end = buf.indexOf("\n\n");
       const event = /^event: (.+)$/m.exec(frame)?.[1];
-      const data = JSON.parse(/^data: (.*)$/m.exec(frame)?.[1] ?? "{}") as Record<string, string>;
+      let data: Record<string, string>;
+      try {
+        data = JSON.parse(/^data: (.*)$/m.exec(frame)?.[1] ?? "{}") as Record<string, string>;
+      } catch {
+        continue; // A malformed frame must not end the answer.
+      }
       if (event === "text" && data.t) {
         text += data.t;
         opts.onText?.({ text });

@@ -18,3 +18,5 @@ infra/tofu/*.tfvars
 !infra/tofu/example.tfvars
 test-results/
 playwright-report/
+# D1 exports from `pnpm --filter @allabadi/api run db:backup`: keep them off git (handles, probe data).
+apps/api/d1-backup*.sql

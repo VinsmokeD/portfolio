@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseSse } from "../src/lib/ai.ts";
 import { safeEqual } from "../src/lib/crypto.ts";
 import { gradeHeaders } from "../src/lib/headers.ts";
+import { verifyTurnstile } from "../src/lib/turnstile.ts";
 import { kindOf } from "../src/routes/attacks.ts";
 
 describe("gradeHeaders", () => {
@@ -49,5 +50,33 @@ describe("helpers", () => {
     let out = "";
     for await (const t of parseSse(body)) out += t;
     expect(out).toBe("Hello");
+  });
+});
+
+describe("verifyTurnstile", () => {
+  const REAL = "0x4AAAAAAAreal-secret-for-tests";
+  const TEST = "1x0000000000000000000000000000000AA";
+  const answer = (body: object) =>
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("accepts a token solved on this site", async () => {
+    answer({ success: true, hostname: "allabadi.example.workers.dev" });
+    expect(await verifyTurnstile(REAL, "t", { hostname: "allabadi.example.workers.dev" })).toBe(true);
+  });
+
+  it("refuses a token solved on another hostname", async () => {
+    answer({ success: true, hostname: "evil.example" });
+    expect(await verifyTurnstile(REAL, "t", { hostname: "allabadi.example.workers.dev" })).toBe(false);
+  });
+
+  it("skips the hostname check for Cloudflare's test secrets", async () => {
+    answer({ success: true, hostname: "example.com" });
+    expect(await verifyTurnstile(TEST, "t", { hostname: "localhost" })).toBe(true);
+  });
+
+  it("fails closed when siteverify is unreachable", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network"));
+    expect(await verifyTurnstile(REAL, "t", { hostname: "allabadi.example.workers.dev" })).toBe(false);
   });
 });

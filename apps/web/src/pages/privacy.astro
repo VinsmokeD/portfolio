@@ -1,0 +1,58 @@
+---
+import { profile } from "@allabadi/content";
+import Base from "../layouts/Base.astro";
+import "../styles/pages.css";
+
+// Must match AI_PROVIDER in apps/api/wrangler.jsonc. Change both together.
+const provider = "Cloudflare Workers AI, run by Cloudflare";
+---
+<Base title="Privacy: Mahmoud Allabadi" description="What this site stores about visitors, and for how long.">
+  <main class="page prose">
+    <a class="back" href="/">Back to the site</a>
+    <h1>Privacy</h1>
+    <p class="lede">This site has no analytics, no ads and no tracking cookies.</p>
+
+    <h2>What is stored</h2>
+    <ul>
+      <li>
+        <strong>Hosting.</strong> The site runs on Cloudflare, which processes your IP address to serve each page. This
+        site keeps no request logs; only its own error messages are logged, for up to 7 days.
+      </li>
+      <li>
+        <strong>Ask about Mahmoud.</strong> Your questions go to the AI model that writes the answer: {provider}. This
+        site does not store them. Before your first question or flag, Cloudflare Turnstile checks that you are not a
+        bot.
+      </li>
+      <li>
+        <strong>Session cookie.</strong> After that check, one cookie (<code>__Host-s</code>) keeps you signed in for
+        30 minutes. It holds a random id and nothing else.
+      </li>
+      <li>
+        <strong>CTF.</strong> If you submit a correct flag, your handle, your country and the time are stored and
+        shown publicly in the hall of fame.
+      </li>
+      <li>
+        <strong>Probe log.</strong> Requests to paths that do not exist (scanners) are stored for 30 days with the
+        kind of probe, country, Cloudflare data centre, network number and a rough location. Never the IP address.
+      </li>
+      <li>
+        <strong>Rate limits.</strong> A keyed hash of your IP address, not the address itself, counts requests for a
+        minute.
+      </li>
+      <li>
+        <strong>Your browser.</strong> The site remembers whether you chose the flat CV view (local storage). Nothing is
+        sent anywhere.
+      </li>
+      <li>
+        <strong>Other servers.</strong> The Turnstile check loads from Cloudflare (challenges.cloudflare.com), and album
+        art in the "now playing" card from Spotify or Last.fm. Everything else, fonts included, comes from this site.
+      </li>
+    </ul>
+
+    <h2>Questions or removal</h2>
+    <p>
+      To have a hall of fame entry removed, or for any question, email
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+    </p>
+  </main>
+</Base>

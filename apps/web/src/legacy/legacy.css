@@ -33,7 +33,7 @@ body.ready .veil{opacity:0}
 .nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);width:max-content;max-width:calc(100vw - 24px)}
 .brand .bm{width:19px;height:23px;flex:none;overflow:visible}.brand .route{stroke-dasharray:1;stroke-dashoffset:0}.brand.rr .route{animation:rr .6s linear both}@keyframes rr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .nav::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--lattice) 0 0/24px 24px;opacity:.42;z-index:-1;pointer-events:none}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:12px;font:400 20px/1 var(--serif);letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:12px;font:400 20px/1 var(--serif);letter-spacing:.01em;min-height:44px;min-width:44px;justify-content:center}
 .nav a.l{text-decoration:none;color:var(--mist);padding:9px 11px;border-radius:999px;font-size:14px;transition:color .2s}
 .nav a.l:hover{color:var(--ink)}
 .pill{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;background:var(--ink);color:#05070d;text-decoration:none;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
@@ -141,7 +141,8 @@ body.fontsready .hero .rv{opacity:1;transform:none}
 #out .p{color:var(--nebula)}#out .e{color:#ffb3bb}#out .k{color:var(--nebula)}
 .term form{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
 .term form span{color:#ffb3bb}
-.term input{flex:1;background:none;border:0;color:var(--ink);font:16px var(--mono);outline:none}
+.term input{flex:1;background:none;border:0;color:var(--ink);font:16px var(--mono);outline:none;min-height:36px}
+.term form:focus-within,#aform:focus-within{box-shadow:inset 0 2px 0 var(--nebula)}
 
 /* recruiter mode */
 #cv{display:none;position:relative;z-index:6;max-width:900px;margin:0 auto;padding:110px max(5vw,20px) 80px}
@@ -289,7 +290,7 @@ body.photo.dragging #gl{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.grain{animation:none!important}}
 .contact h2+.mailrow{margin-top:20px}
 .contact .train,.contact .mailrow,.contact h2{text-shadow:0 1px 14px rgba(3,5,12,.95),0 0 4px rgba(3,5,12,.7)}
-.contact .train{font-size:14.5px;color:var(--mist);margin:22px auto 0}
+.contact .train{display:table;font-size:14.5px;color:#c9d1de;margin:22px auto 0;padding:7px 16px;border-radius:999px;background:rgba(10,14,26,.66);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .sig{display:block;width:clamp(220px,20vw,260px);height:auto;margin:0 auto;color:var(--ink)}
 .contact .sigwrap{margin:22px auto 0;width:min(320px,80vw)}.contact .sigwrap::before{content:"";display:block;width:144px;height:22px;margin:0 auto 16px;background:var(--stitch) 0 0/48px 22px repeat-x}
 .scrfb{display:none;width:min(220px,46vw);margin:0 auto 24px}.scrfb svg{display:block;width:100%;height:auto}body.no-gl .scrfb{display:block}
@@ -327,7 +328,7 @@ html{scroll-padding-top:84px}
 .codecol .cc{position:absolute;top:clamp(54px,7vh,82px);display:flex;gap:18px;height:min(320px,42vh);overflow:hidden}
 .codecol .cc.cl{left:22px;-webkit-mask-image:linear-gradient(#000 30%,transparent),linear-gradient(90deg,#000 40%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 30%,transparent),linear-gradient(90deg,#000 40%,transparent);mask-composite:intersect}
 .codecol .cc.cr{right:26px;-webkit-mask-image:linear-gradient(#000 30%,transparent),linear-gradient(270deg,#000 40%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 30%,transparent),linear-gradient(270deg,#000 40%,transparent);mask-composite:intersect}
-.codecol pre{margin:0;width:86px;overflow:hidden;font:8.5px/1.35 var(--mono);color:rgba(159,177,204,.18);white-space:pre}
+.codecol pre{margin:0;width:86px;overflow:hidden;font:8.5px/1.35 var(--mono);color:rgba(159,177,204,.10);white-space:pre}
 @media(max-width:1100px){.codecol{display:none}}
 body.flat .codecol,body.no-gl .codecol,body.photo .codecol{display:none}
 .vignette{background:linear-gradient(rgba(5,7,13,.42),transparent 18%,transparent 74%,rgba(5,7,13,.54))}

@@ -79,7 +79,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        # python covers the brand build scripts in design/brand/src.
+        language: [javascript-typescript, actions, python]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,7 +97,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,6 +107,36 @@ jobs:
           results_file: scorecard.sarif
           results_format: sarif
           publish_results: true
+      # Publishing allows only approved actions in this job, so the next job cleans and uploads the SARIF.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-sarif
+          path: scorecard.sarif
+          retention-days: 5
+
+  scorecard-upload:
+    name: Upload Scorecard results
+    needs: scorecard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: scorecard-sarif
+      # Repository-wide checks (branch protection, licence...) carry the placeholder path
+      # "no file associated with this alert", which code scanning flags as an invalid URI. Drop those
+      # locations, then the results left with none (code scanning needs at least one). They stay on the
+      # published Scorecard.
+      - name: Drop placeholder file locations
+        run: |
+          jq '.runs[].results |= (map(.locations = ((.locations // []) | map(select(.physicalLocation.artifactLocation.uri != "no file associated with this alert")))) | map(select(.locations | length > 0)))' scorecard.sarif > scorecard.clean.sarif
+          mv scorecard.clean.sarif scorecard.sarif
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: scorecard.sarif

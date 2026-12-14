@@ -18,7 +18,7 @@
     "check:dist": "node scripts/check-dist.mjs",
     "build:cv": "node scripts/build-cv-pdf.mjs",
     "import:legacy": "node scripts/import-legacy.mjs",
-    "deploy": "turbo run build --filter=@allabadi/web && pnpm --filter @allabadi/api run deploy"
+    "deploy": "node -e \"if(!process.env.SITE_URL){console.error('Set SITE_URL to the site address first (see docs/setup.md).');process.exit(1)}\" && turbo run build --filter=@allabadi/web && pnpm --filter @allabadi/api run deploy"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
