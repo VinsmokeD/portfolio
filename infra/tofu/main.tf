@@ -1,6 +1,10 @@
 locals {
   has_domain = var.domain != ""
-  hostnames  = local.has_domain ? [var.domain, "${var.worker_name}.workers.dev"] : ["workers.dev"]
+  # The Worker lives at <worker>.<account subdomain>.workers.dev and previews at <alias>-<worker>.<same>,
+  # so allow the account subdomain (Turnstile includes subdomains). Without it, allow workers.dev as a
+  # whole: the API still refuses tokens solved on any hostname but the one it is serving.
+  workers_host = var.workers_subdomain != "" ? "${var.workers_subdomain}.workers.dev" : "workers.dev"
+  hostnames    = local.has_domain ? [var.domain, local.workers_host] : [local.workers_host]
 }
 
 # Bot check for the AI guide and the CTF. Free. Works on workers.dev and on a custom domain.

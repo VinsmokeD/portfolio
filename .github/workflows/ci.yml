@@ -8,6 +8,13 @@ on:
 
 permissions: {}
 
+# No build-tool telemetry from CI (Turborepo, Astro, Wrangler and anything that honours DO_NOT_TRACK).
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  ASTRO_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+  WRANGLER_SEND_METRICS: "false"
+
 concurrency:
   group: ci-${{ github.ref }}
   # Never cancel a run on main: it may be mid-deploy.

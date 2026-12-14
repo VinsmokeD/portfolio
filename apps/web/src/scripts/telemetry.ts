@@ -557,7 +557,7 @@ function renderCtfDialog(): void {
   const sub = document.createElement("p");
   sub.className = "live-sub";
   sub.textContent =
-    "Flags are verified server-side against SHA-256 hashes. You can also submit from the shell (Ctrl+`).";
+    "Flags are verified server-side against SHA-256 hashes. You can also submit from the shell (Ctrl+`). Your handle and your country are shown publicly in the hall of fame.";
   body.append(sub);
 
   const form = document.createElement("form");

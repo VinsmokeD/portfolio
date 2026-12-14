@@ -30,10 +30,12 @@
       "/server-status"
     ]
   },
-  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // Errors from console.error are logged; per-request invocation logs are off because they keep the
+  // visitor's IP address (cf-connecting-ip). See /privacy/.
+  "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": false } },
   "vars": {
-    "SITE_URL": "https://allabadi.workers.dev",
     // workers-ai (free, default) | anthropic (needs ANTHROPIC_API_KEY, paid) | off
+    // Changing it? Update the provider line in apps/web/src/pages/privacy.astro too.
     "AI_PROVIDER": "workers-ai",
     "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     // About 35 neurons per question: 250 a day stays inside the free 10,000 neurons.

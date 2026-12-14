@@ -111,6 +111,22 @@ a.p-track:focus-visible {
   text-decoration-color: var(--ink);
 }
 
+/* Privacy link under the contact chapter */
+.legal {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+.legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--mist);
+  text-underline-offset: 3px;
+}
+.legal a:hover {
+  color: var(--ink);
+}
+
 /* Quiet live telemetry strip in #contact (#tod) */
 .live-bar {
   display: flex;

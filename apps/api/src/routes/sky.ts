@@ -1,7 +1,7 @@
 import { profile } from "@allabadi/content";
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
-import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
+import { readSnapshot, writeSnapshot, writeSnapshotIfAbsent } from "../lib/snapshot.ts";
 
 export interface Star {
   name: string;
@@ -61,18 +61,24 @@ export async function buildSky(env: Env): Promise<Star[]> {
   });
 }
 
-export async function refreshSky(env: Env): Promise<Star[]> {
+/**
+ * Refreshes the stored sky. A good answer always replaces the snapshot; an empty one (GitHub down or rate
+ * limited) is stored only when there is no snapshot at all, so visitors never wait on GitHub twice and the
+ * last good snapshot is never overwritten.
+ */
+export async function refreshSky(env: Env, opts: { firstRun?: boolean } = {}): Promise<Star[]> {
   const stars = await buildSky(env);
-  // Keep the last good snapshot if GitHub returned nothing usable.
   if (stars.some((s) => s.created)) await writeSnapshot(env.DB, "sky", stars);
+  else if (opts.firstRun) await writeSnapshotIfAbsent(env.DB, "sky", stars);
   return stars;
 }
 
 export const sky = new Hono<AppEnv>().get("/", async (c) => {
   let snap = await readSnapshot<Star[]>(c.env.DB, "sky");
   if (!snap) {
-    // First request after a fresh deploy, before the cron has run.
-    await refreshSky(c.env);
+    // First request after a fresh deploy, before the cron has run. Stored even if GitHub fails,
+    // so the next visitor reads D1 instead of calling GitHub again; the hourly cron fills it in.
+    await refreshSky(c.env, { firstRun: true });
     snap = await readSnapshot<Star[]>(c.env.DB, "sky");
   }
   const stars =

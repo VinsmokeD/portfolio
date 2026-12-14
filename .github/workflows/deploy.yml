@@ -22,6 +22,13 @@ on:
 
 permissions: {}
 
+# No build-tool telemetry from CI (Turborepo, Astro, Wrangler and anything that honours DO_NOT_TRACK).
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  ASTRO_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+  WRANGLER_SEND_METRICS: "false"
+
 jobs:
   deploy:
     name: ${{ inputs.production && 'Production' || 'Preview' }}
@@ -54,8 +61,21 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: Refuse production without the site address
+        if: inputs.production
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "Set the GitHub variable SITE_URL (https://allabadi.<subdomain>.workers.dev) on the production environment first." >&2
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run build --filter=@allabadi/web
+      - name: Build the site
+        env:
+          # Canonical links, Open Graph, the sitemap and robots.txt are built from it.
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: pnpm turbo run build --filter=@allabadi/web
       - name: Upload a preview version (takes no live traffic)
         if: ${{ !inputs.production }}
         working-directory: apps/api

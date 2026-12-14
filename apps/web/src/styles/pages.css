@@ -133,3 +133,12 @@ a:focus-visible {
   border-radius: 6px;
   background: rgba(159, 177, 204, 0.12);
 }
+.prose ul {
+  padding-left: 1.2rem;
+}
+.prose li {
+  margin: 0.55rem 0;
+}
+.prose strong {
+  font-weight: 600;
+}

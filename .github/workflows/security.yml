@@ -130,10 +130,12 @@ jobs:
         with:
           name: scorecard-sarif
       # Repository-wide checks (branch protection, licence...) carry the placeholder path
-      # "no file associated with this alert", which code scanning flags as an invalid URI.
+      # "no file associated with this alert", which code scanning flags as an invalid URI. Drop those
+      # locations, then the results left with none (code scanning needs at least one). They stay on the
+      # published Scorecard.
       - name: Drop placeholder file locations
         run: |
-          jq '(.runs[].results[]?.locations) |= map(select(.physicalLocation.artifactLocation.uri != "no file associated with this alert"))' scorecard.sarif > scorecard.clean.sarif
+          jq '.runs[].results |= (map(.locations = ((.locations // []) | map(select(.physicalLocation.artifactLocation.uri != "no file associated with this alert")))) | map(select(.locations | length > 0)))' scorecard.sarif > scorecard.clean.sarif
           mv scorecard.clean.sarif scorecard.sarif
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:

@@ -12,6 +12,7 @@ Items marked **(Mahmoud)** need his answer or his accounts: ask him, never guess
 | Platform | Built and tested locally (Astro + Hono Worker + D1 + Workers AI + Turnstile + OpenTofu + CI). **Never deployed.**                                                                                                                                              |
 | GitHub   | Public repo https://github.com/VinsmokeD/portfolio; main pushed 13 Dec (ChatGPT's v12 work). Changes arrive as pull requests.                                                                                                                                  |
 | Content  | Facts confirmed except his own part/results on team builds and three unconfirmed projects (see Phase 3).                                                                                                                                                       |
+| Review   | Full review 14 Dec (`docs/review/REVIEW-2026-12.md`): bugs, security, privacy (`/privacy/`), accessibility, SEO, CI and infra fixed; what still needs him is listed at the end.                                                                                |
 
 ## Phase 0: get it running (first session)
 

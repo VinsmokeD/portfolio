@@ -9,7 +9,6 @@ export interface Env {
   SESSION_RL: RateLimit;
   ASK_RL: RateLimit;
 
-  SITE_URL: string;
   AI_PROVIDER: "workers-ai" | "anthropic" | "off";
   AI_MODEL: string;
   AI_DAILY_QUESTIONS: string;

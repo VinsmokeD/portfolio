@@ -30,11 +30,12 @@ On Windows without openssl: `node -e "console.log(require('crypto').randomBytes(
 the output into the wrangler prompt.
 
 ## 3. Public values in `apps/api/wrangler.jsonc`
-`TURNSTILE_SITE_KEY` (real key; deploy refuses the test key), `DISCORD_USER_ID`, `LASTFM_USER`, `SITE_URL`.
+`TURNSTILE_SITE_KEY` (real key; deploy refuses the test key), `DISCORD_USER_ID`, `LASTFM_USER`.
 
 ## 4. First deploy
 `pnpm run deploy` from the root. Wrangler creates the D1 database and prints `https://allabadi.<subdomain>.workers.dev`.
-Put that in `SITE_URL` (wrangler.jsonc) and `apps/web/public/robots.txt`.
+That is `SITE_URL`: set it as a GitHub variable (step 5). The web build reads it for canonical links, the sitemap
+and robots.txt; production refuses to deploy without it. Local deploy: `$env:SITE_URL="..."` (PowerShell) first.
 
 ## 5. GitHub environments (Mahmoud)
 Environments `production` and `preview`: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variable `SITE_URL`.

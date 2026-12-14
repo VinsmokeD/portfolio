@@ -11,8 +11,9 @@ import "../styles/platform.css";
 const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).length >= 2;
 ---
 <Base
+  alternates
   title={`${profile.name}: ${profile.headline.toLowerCase()}`}
-  description={`${profile.headline}, from Jordan. ${profile.positioning} A cyber range, an LLM security lab and more, told as a 3D night scene.`}
+  description={`${profile.headline}, from Jordan. ${profile.positioning}`}
 >
   <link slot="head" rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
   {writeupsReady && <meta slot="head" name="x-writeups" content="ready" />}
@@ -38,6 +39,18 @@ const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).le
         a.textContent = "Write-ups";
         reposLink.after(a);
       }
+    }
+
+    // A plain link to the privacy note, under the contact chapter.
+    const contactFoot = document.getElementById("tod");
+    if (contactFoot && !document.querySelector(".legal")) {
+      const p = document.createElement("p");
+      p.className = "legal";
+      const a = document.createElement("a");
+      a.href = "/privacy/";
+      a.textContent = "Privacy";
+      p.append(a);
+      contactFoot.after(p);
     }
 
     let liveStarted = false;
