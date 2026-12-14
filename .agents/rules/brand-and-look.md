@@ -10,14 +10,17 @@ description: "Read before any visual change: colours, CSS, layout, logo, pattern
 - Deep night sky with a grey-blue nebula and dark dust lanes; crisp small stars, denser along the band.
 - Faint thin network lines (nodes and links) across the sky: grey-white, low opacity, never bright blue.
 - No mountains (he asked, v11) and no lake: a night meadow runs to a clear horizon line under a cool white glow,
-  brightest behind a lone standing figure (about 12% of frame height, rim-lit, realistic silhouette).
+  brightest behind a lone standing figure (about 12% of frame height, rim-lit, realistic silhouette: a 1.80 m man from
+  behind with real proportions, arms hanging free so light shows between arm and waist; never boxy).
 - The meadow (v12 ask "grassy and flowery", v13 made it real): narrow grass blades in clumps, mostly green with some
   olive and straw; real-size poppies (6 to 10 cm, four cupped petals, dark basal blotch, seed head, about one in ten a
   nodding bud) growing in drifts. Lit by a cool moon from the front left; the horizon glow only shines through the
   petals and blades that stand against it. Red is rich crimson, never flat or self-lit. No white or glowing flowers.
+- Project orbs are clear, neutral glass (no blue tint) holding an upside-down meadow and horizon.
+- The Repositories chapter looks up at the repo lights with the Milky Way band below them, never an empty black sky.
 - Faint vertical code columns in the upper corners (security text: SPL, Snort, nmap), barely visible.
 - Centred serif hero, glass pill nav, white primary button, dark secondary button, "Ask about Mahmoud" pill.
-- Current: v13 (`design/site/screens/v13/`).
+- Current: v14 (`design/site/screens/v14/`).
 
 What he rejected: v2 "goofy", v3 "like Minecraft", v4 "Lego'd up", v8 "two very distinct themes" and colours "so faded,
 like playing a game on minimum graphics". He wants one simple, clean, coherent look, high fidelity, vivid colour.

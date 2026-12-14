@@ -29,6 +29,7 @@ avoid repeating rejected directions. Older detailed briefs are in `history/`.
 | v11     | "i dont want mountains just a great clear horizon"                                                                                    | Removed mountains completely; open dark plain meeting a wide, crisp cool-white/steel horizon and edge-to-edge lake reflection                                               |
 | v12     | "fix the character that looks like an alien and fix the red ground and make grassy and flowery and very extreme quality textures"     | Replaced SDF figure with anatomical high-res backlit human silhouette; added procedural 1024px PBR ground textures + 85k 3D grass blades & 12k sculpted poppies/wildflowers |
 | v13     | (13 Dec, Claude review of v12) poppies read as flat red plastic, too big and self-lit; white flowers read as glitter; flat lake strip | Real-size cupped poppies in drifts, moonlit with backlight only against the horizon; finer grass; no white flowers; no lake; software-GPU light mode                        |
+| v14     | (14 Dec, Claude review of v13) figure still boxy; orbs tinted blue with a saturated band; Repositories chapter an empty black sky     | Figure rebuilt from body proportions with light between arms and waist; neutral clear glass orbs; Repositories camera lowered so the Milky Way sits under the repo lights   |
 
 ## Brand: what happened
 

@@ -94,10 +94,12 @@ vec3 bandCol(vec3 d){float e=d.y;if(e<-.02)return vec3(0.);float az=atan(d.x,-d.
   k+=p*m*(1.-fi*.3);}
  return vec3(.5,.58,.72)*k*env*uOpen*.3;}`;
 const ENV=`vec3 hazeSeen(vec3 o,vec3 d){return (bandCol(d)*.35+nebAt(d))*smoothstep(-.01,.03,d.y);}
-vec3 groundAt(vec3 o,vec3 d){float t=abs(o.y)/max(-d.y,.002);vec2 xz=o.xz+d.xz*t;float n=snoise(xz*.28)*.5+.5,m=snoise(xz*1.9+n)*.5+.5;
- vec3 grass=mix(vec3(.018,.045,.026),vec3(.045,.11,.058),n);
- vec3 c=mix(grass,vec3(.58,.04,.065),smoothstep(.48,.82,m)*(.45+.55*n));c*=.65+1.4*exp(-length(xz-uVC.xz)/90.);return fogit(c,t);}
-vec3 envAt(vec3 o,vec3 d){vec3 sky=skyCol(d)+hazeSeen(o,d);
+vec3 groundAt(vec3 o,vec3 d){float t=abs(o.y)/max(-d.y,.002);vec2 xz=o.xz+d.xz*t;float n=snoise(xz*.28)*.5+.5;
+ vec3 grass=mix(vec3(.012,.03,.018),vec3(.03,.072,.04),n);float drift=smoothstep(.34,.74,snoise(xz*.15+3.1)*.5+.5);
+ vec2 g=xz*3.2,id=floor(g),f=fract(g)-.5-(vec2(hash(id),hash(id+7.))-.5)*.55;
+ float pop=(1.-smoothstep(.1,.18,length(f)))*step(hash(id+3.),.1+.6*drift);pop=mix(pop,(.1+.6*drift)*.09,smoothstep(6.,30.,t));
+ vec3 c=mix(grass,vec3(.46,.03,.045),pop);c*=.65+1.4*exp(-length(xz-uVC.xz)/90.);return fogit(c,t);}
+vec3 envAt(vec3 o,vec3 d){vec3 sky=skyCol(d)+hazeSeen(o,d);sky=mix(vec3(dot(sky,vec3(.3,.5,.2))),sky,.72);
  return mix(sky,groundAt(o,d),1.-smoothstep(-.025,.002,d.y));}`;
 /* the near field lives in a tile that follows the camera; blades wrap around it, so density stays where the eye is */
 const FIELD=`uniform vec3 uCen;uniform float uTile;uniform float uTime;
@@ -410,50 +412,30 @@ const fig=new THREE.Group();fig.position.set(0,terr(0,FIGZ)-.02,FIGZ);scene.add(
  const sc=document.createElement('canvas');sc.width=FW;sc.height=FH;const sx=sc.getContext('2d');
  /* normalized helper: nx in [-0.5, 0.5], ny in [0 (feet), 1 (top of head)] */
  const X=v=>(.5+v)*FW,Y=v=>(1-v)*FH;
- /* 1. Draw crisp anatomically proportioned human silhouette from behind (natural hair, raised jacket collar, broad sloped shoulders, fitted mid-thigh jacket, relaxed arms, realistic trousers & boots) */
- sx.fillStyle='#fff';sx.beginPath();
- /* crown & textured short hair (slight organic contour, natural head proportion) */
- sx.moveTo(X(-.042),Y(.962));
- sx.bezierCurveTo(X(-.018),Y(.980),X(.022),Y(.980),X(.048),Y(.964));
- sx.bezierCurveTo(X(.068),Y(.950),X(.072),Y(.924),X(.066),Y(.895));
- /* right jaw/ear into structured raised jacket collar */
- sx.bezierCurveTo(X(.062),Y(.876),X(.055),Y(.866),X(.062),Y(.856));
- sx.bezierCurveTo(X(.085),Y(.848),X(.115),Y(.832),X(.168),Y(.816));
- /* right broad shoulder & relaxed arm sleeve down to hip/pocket */
- sx.bezierCurveTo(X(.205),Y(.804),X(.220),Y(.772),X(.224),Y(.720));
- sx.bezierCurveTo(X(.228),Y(.665),X(.226),Y(.600),X(.214),Y(.538));
- sx.bezierCurveTo(X(.208),Y(.508),X(.196),Y(.486),X(.178),Y(.484));
- sx.bezierCurveTo(X(.165),Y(.484),X(.160),Y(.508),X(.158),Y(.535));
- /* right side of fitted field jacket down to mid-thigh hem */
- sx.bezierCurveTo(X(.154),Y(.510),X(.152),Y(.472),X(.150),Y(.445));
- /* right trouser leg (natural thigh -> knee -> calf -> boot, relaxed stance) */
- sx.bezierCurveTo(X(.136),Y(.440),X(.132),Y(.355),X(.124),Y(.265));
- sx.bezierCurveTo(X(.118),Y(.185),X(.116),Y(.100),X(.122),Y(.036));
- sx.bezierCurveTo(X(.126),Y(.014),X(.112),Y(.004),X(.082),Y(.004));
- sx.bezierCurveTo(X(.054),Y(.004),X(.044),Y(.016),X(.044),Y(.038));
- sx.bezierCurveTo(X(.042),Y(.115),X(.040),Y(.205),X(.034),Y(.295));
- sx.bezierCurveTo(X(.028),Y(.365),X(.018),Y(.418),X(.002),Y(.430));
- /* inner left leg down to planted left boot */
- sx.bezierCurveTo(X(-.016),Y(.418),X(-.026),Y(.365),X(-.032),Y(.295));
- sx.bezierCurveTo(X(-.038),Y(.205),X(-.042),Y(.115),X(-.044),Y(.038));
- sx.bezierCurveTo(X(-.044),Y(.016),X(-.056),Y(.004),X(-.084),Y(.004));
- sx.bezierCurveTo(X(-.114),Y(.004),X(-.124),Y(.016),X(-.120),Y(.038));
- sx.bezierCurveTo(X(-.114),Y(.105),X(-.118),Y(.190),X(-.124),Y(.270));
- sx.bezierCurveTo(X(-.132),Y(.355),X(-.138),Y(.438),X(-.152),Y(.446));
- /* left jacket hem & relaxed left sleeve (slight natural asymmetry) */
- sx.bezierCurveTo(X(-.154),Y(.475),X(-.156),Y(.512),X(-.160),Y(.536));
- sx.bezierCurveTo(X(-.162),Y(.508),X(-.168),Y(.482),X(-.182),Y(.482));
- sx.bezierCurveTo(X(-.200),Y(.484),X(-.212),Y(.508),X(-.218),Y(.542));
- sx.bezierCurveTo(X(-.228),Y(.605),X(-.228),Y(.668),X(-.222),Y(.724));
- sx.bezierCurveTo(X(-.216),Y(.776),X(-.200),Y(.806),X(-.162),Y(.818));
- /* left shoulder into collar & left side of head/hair */
- sx.bezierCurveTo(X(-.112),Y(.834),X(-.082),Y(.850),X(-.060),Y(.858));
- sx.bezierCurveTo(X(-.052),Y(.868),X(-.060),Y(.878),X(-.065),Y(.898));
- sx.bezierCurveTo(X(-.072),Y(.926),X(-.066),Y(.950),X(-.042),Y(.962));
- sx.closePath();sx.fill();
- /* subtle organic hair tuft texture on crown */
- for(let i=0;i<14;i++){const a=-2.6+i*.19,r=.056+.008*Math.sin(i*3.7);
-  sx.beginPath();sx.arc(X(Math.cos(a)*r*.95),Y(.925-Math.sin(a)*r*.78),4+2*(i%3),0,6.2832);sx.fill();}
+ /* 1. the silhouette, built from body proportions: a 1.80 m man seen from behind, weight on his left leg,
+    arms hanging free of the jacket so the horizon light shows between arm and waist */
+ const PXM=FH/1.98,P=(x,y)=>[FW/2+x*PXM,FH-y*PXM];
+ sx.fillStyle='#fff';
+ const dot=(x,y,r)=>{const[a,b]=P(x,y);sx.beginPath();sx.arc(a,b,r*PXM,0,6.2832);sx.fill();};
+ /* a limb: [x,y,radius] joints, filled as a smooth tapered tube */
+ const limb=J=>{for(let k=0;k<J.length-1;k++){const[a,b,r]=J[k],[c,d,q]=J[k+1];const n=Math.ceil(Math.hypot(c-a,d-b)*PXM/2)+1;for(let i=0;i<=n;i++){const t=i/n;dot(a+(c-a)*t,b+(d-b)*t,r+(q-r)*t);}}};
+ const ell=(x,y,rx,ry,rot=0)=>{const[a,b]=P(x,y);sx.beginPath();sx.ellipse(a,b,rx*PXM,ry*PXM,rot,0,6.2832);sx.fill();};
+ /* head, ears, neck */
+ ell(.004,1.684,.072,.102);ell(.002,1.716,.078,.078);ell(-.07,1.662,.009,.022,.15);ell(.076,1.662,.009,.022,-.15);
+ limb([[.002,1.6,.052],[0,1.52,.064]]);
+ /* jacket: trapezius slope, rounded shoulders, slight taper to the waist, hem below the hip */
+ sx.beginPath();{const m=(x,y)=>P(x,y);const T=[[-.062,1.55],[-.1,1.512,-.168,1.497,-.208,1.468],[-.236,1.44,-.24,1.35,-.216,1.27],[-.19,1.18,-.158,1.12,-.153,1.04],[-.152,.96,-.168,.86,-.17,.78]];
+  sx.moveTo(...m(...T[0]));for(const c of T.slice(1))sx.bezierCurveTo(...m(c[0],c[1]),...m(c[2],c[3]),...m(c[4],c[5]));
+  sx.lineTo(...m(.172,.78));const R=T.slice(1).reverse();
+  for(let k=0;k<R.length;k++){const c=R[k],prev=k+1<R.length?R[k+1]:[0,0,0,0,T[0][0],T[0][1]];sx.bezierCurveTo(...m(-c[2]+.002,c[3]),...m(-c[0]+.002,c[1]),...m(-prev[4]+.002,prev[5]));}
+  sx.closePath();sx.fill();}
+ /* arms: sleeve to the wrist, then the hand */
+ limb([[-.198,1.41,.056],[-.222,1.26,.05],[-.231,1.1,.045],[-.226,.96,.039],[-.217,.865,.031]]);limb([[-.217,.865,.032],[-.214,.79,.035],[-.207,.71,.024]]);
+ limb([[.2,1.41,.056],[.221,1.26,.05],[.226,1.1,.045],[.216,.96,.039],[.203,.865,.031]]);limb([[.203,.865,.032],[.199,.79,.034],[.19,.715,.024]]);
+ /* trousers: the left leg straight under the hip, the right relaxed and a little out; boots */
+ limb([[-.082,.84,.086],[-.088,.68,.074],[-.091,.5,.057],[-.088,.33,.055],[-.085,.13,.041],[-.085,.06,.044]]);
+ limb([[.082,.84,.086],[.098,.68,.073],[.11,.5,.056],[.116,.33,.054],[.121,.13,.04],[.123,.06,.044]]);
+ ell(-.085,.035,.052,.04);ell(.124,.035,.05,.04);
  /* 2. Build smooth rounded 3D thickness + cloth fold heightmap on a second canvas */
  const dc=document.createElement('canvas');dc.width=FW;dc.height=FH;const dx=dc.getContext('2d');
  dx.fillStyle='#000';dx.fillRect(0,0,FW,FH);
@@ -536,17 +518,17 @@ const orbMat=(k,rad)=>new THREE.ShaderMaterial({uniforms:{...U,uK:{value:k},uHov
   vec3 refl=envAt(vW,reflect(V,N));
   vec3 T=refract(V,N,.6667);vec3 P2=vW+T*max(-2.*dot(T,vW-uC),0.);vec3 N2=normalize(P2-uC);
   vec3 T2=refract(T,-N2,1.5);T2=dot(T2,T2)<.01?reflect(T,-N2):T2;
-  vec3 tr=envAt(P2,normalize(T2))*vec3(.9,.94,1.);
+  vec3 tr=envAt(P2,normalize(T2))*vec3(.97,.98,.99);
   vec3 pn=normalize(cameraPosition-uC);vec3 rt=normalize(cross(vec3(0.,1.,0.),pn));vec3 upv=cross(pn,rt);
   vec3 oc=vW-uC;float ri=uR*.6;float bq=dot(oc,T),hq=bq*bq-(dot(oc,oc)-ri*ri);vec3 gl=vec3(0.);
   if(hq>0.){vec3 gp=oc+T*(-bq-sqrt(hq));gl=pat(vec2(dot(gp,rt),dot(gp,upv))/ri)*(.45+.55*max(dot(normalize(gp),pn),0.));}
   float thick=length(P2-vW)/uR;
   float on=max(uSeen,uHov);
-  tr*=exp(-thick*vec3(.9,.6,.4)*.35);
+  tr*=exp(-thick*vec3(.55,.5,.46)*.35);
   vec3 col=(tr*(1.-F)+refl*F)*mix(.55,1.,smoothstep(0.,.35,ci));
   col+=gl*vec3(.8,1.,1.)*(.08+.48*uSeen+.42*uHov)*mix(.6,1.,ci);
   col+=vec3(1.,.98,.95)*pow(max(dot(reflect(V,N),normalize(uVC-vW)),0.),400.)*2.;
-  col+=vec3(.55,.62,.95)*pow(1.-ci,7.)*.22*(.5+on);
+  col+=vec3(.72,.76,.84)*pow(1.-ci,7.)*.22*(.5+on);
   gl_FragColor=vec4(fogit(col*uTint,length(vW-cameraPosition)),1.);}`});
 const geoO=new THREE.SphereGeometry(1,96,64);
 const ORAD=1.12,SRAD=.56;
@@ -566,7 +548,7 @@ const STONES=[];const ARCZ=-53;
 ARCH.forEach((p,i)=>{const a=-.95+i*(1.9/(ARCH.length-1));const m=new THREE.Mesh(geoO,orbMat(p.kind,SRAD));m.scale.setScalar(SRAD);m.position.set(Math.sin(a)*3.4,SRAD+.06,ARCZ+(1-Math.cos(a))*2.2);m.userData={i:WORKS.indexOf(p),a:i};scene.add(m);STONES.push(m);});
 const HITS=[...MONO,...STONES];
 
-const SKY=new THREE.Vector3(0,3.5,-45),SKYT=new THREE.Vector3(0,62,-66);
+const SKY=new THREE.Vector3(0,3.5,-45),SKYT=new THREE.Vector3(0,35,-80);
 const repoPos=[];
 const U2={...U,uSky:{value:0},uHot:{value:-1}};
 const repoMat=new THREE.ShaderMaterial({uniforms:U2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -579,7 +561,7 @@ const LNAME=n=>({mysupernove:'SUPERNOVA'}[n]||n);const escH=v=>String(v).replace
 let repoPts=null,repoLine=null,labelEls=[],LP=[];const skyCard=document.querySelector('.sky .card');
 const buildRepoSky=()=>{
  repoPos.length=0;const n=REPOS.length;
- REPOS.forEach((r,i)=>{const t=n>1?i/(n-1):.5;const a=-1.25+t*2.5;/* on a portrait screen the lights sit in three staggered rows above the card */if(innerWidth<innerHeight){repoPos.push(new THREE.Vector3((t*2-1)*11,40+[0,2,1][i%3]*11,-72));return;}const x=Math.sin(a)*(innerWidth>900?21:30)+(innerWidth>900?10:0),y=47+Math.cos(a*1.7)*6+(i%2?4.5:-3.5),z=-78+Math.cos(a)*10+Math.sin(i*1.3)*5;repoPos.push(new THREE.Vector3(x,y,z));});
+ REPOS.forEach((r,i)=>{const t=n>1?i/(n-1):.5;const a=-1.25+t*2.5;/* on a portrait screen the lights sit in three staggered rows above the card */if(innerWidth<innerHeight){repoPos.push(new THREE.Vector3((t*2-1)*11,19+[0,2,1][i%3]*6.5,-90));return;}const x=Math.sin(a)*(innerWidth>900?21:30)+(innerWidth>900?10:0),y=47+Math.cos(a*1.7)*6+(i%2?4.5:-3.5),z=-90+Math.cos(a)*10+Math.sin(i*1.3)*5;repoPos.push(new THREE.Vector3(x,y,z));});
  const p=new Float32Array(n*3),c=new Float32Array(n*3),s=new Float32Array(n),b=new Float32Array(n);
  const now=Math.max(Date.now(),new Date('2026-12-07').getTime());
  REPOS.forEach((r,i)=>{p.set(repoPos[i].toArray(),i*3);const col=new THREE.Color(LANG[r[1]||'none']||LANG.none);c.set([col.r,col.g,col.b],i*3);s[i]=2.2+Math.log10(Math.max(0,Number(r[4])||0)+10)*1.25;const ts=r[3]?new Date(r[3]).getTime():NaN;const days=Number.isFinite(ts)?Math.max(0,(now-ts)/864e5):180;b[i]=.45+.55*Math.exp(-days/120);});
@@ -776,7 +758,7 @@ const loop=now=>{requestAnimationFrame(loop);
  /* light changes ease in */
  lightK.set(1,1,1).multiplyScalar(1-Math.exp(-dt*1.5));U.uHz.value.lerp(LIGHT.hz,lightK.x);U.uZn.value.lerp(LIGHT.zn,lightK.x);U.uTint.value.lerp(LIGHT.tint,lightK.x);U.uFog.value.copy(U.uHz.value);
  const skyW=Math.max(0,1-Math.abs(Ssm-SKYI));
- U.uDim.value=1-skyW*.75;if(window.__net){__net[0].opacity=.12*(1-skyW*.85)*U.uOpen.value;__net[1].value=(1-skyW*.7)*U.uOpen.value;}__repoU.uSky.value=PH.on?0:skyW;__line.opacity=PH.on?0:skyW*.28;
+ U.uDim.value=1-skyW*.38;if(window.__net){__net[0].opacity=.12*(1-skyW*.85)*U.uOpen.value;__net[1].value=(1-skyW*.7)*U.uOpen.value;}__repoU.uSky.value=PH.on?0:skyW;__line.opacity=PH.on?0:skyW*.42;
  U.uOpen.value=reduce?1:ease(Math.min(1,(now-t0)/4800));
  dome.position.copy(camera.position);__stars.position.copy(camera.position);
  const figA=Math.max(0,Math.min(1,1-(Ssm-.45)*1.4))*(camera.position.z>FIGZ+2.2?1:0);

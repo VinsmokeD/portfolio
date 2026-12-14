@@ -13,7 +13,7 @@ scrolls through, plus a small security-minded edge API. Built in Claude between 
 | Path                               | What it is                                                                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `design/site/index.html`           | **The design source.** One self-contained HTML file (three.js 0.187 + jsPDF 4.2.1 via CDN import map). All visual and copy work happens here first. |
-| `design/site/screens/v13/`         | Captures of the current version (v13).                                                                                                              |
+| `design/site/screens/v14/`         | Captures of the current version (v14).                                                                                                              |
 | `design/reference/target-look.jpg` | **The look Mahmoud asked for** (7 Dec). Match it.                                                                                                   |
 | `design/brand/`                    | Brand source: `tokens.json` (single source), generators in `src/`, built `assets/`, `fonts/`, brand book `guide/index.html`.                        |
 | `apps/web`                         | Astro 7 static site. `src/legacy/` is generated from `design/site/index.html` by the importer: never hand-edit it.                                  |
