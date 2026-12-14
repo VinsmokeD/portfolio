@@ -35,6 +35,8 @@ jobs:
       TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TF_VAR_domain: ${{ vars.DOMAIN }}
       TF_VAR_workers_subdomain: ${{ vars.WORKERS_SUBDOMAIN }}
+      # Until the infra secrets exist (going live), check the configuration without a plan.
+      HAS_SECRETS: ${{ secrets.TOFU_STATE_PASSPHRASE != '' && secrets.CLOUDFLARE_INFRA_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,9 +45,18 @@ jobs:
         with:
           tofu_version: 1.13.11
       - run: tofu fmt -check -recursive
-      - run: tofu init -input=false
-      - run: tofu validate
-      - run: tofu plan -input=false -lock=false
+      - name: Init and validate
+        run: |
+          if [ "$HAS_SECRETS" != "true" ]; then
+            echo "::notice::No infra secrets yet (CLOUDFLARE_INFRA_TOKEN, TOFU_STATE_PASSPHRASE): validating only, no plan."
+            # No state exists without them, so a throwaway passphrase only lets init build the encryption config.
+            TF_VAR_state_passphrase="validate-only-$(openssl rand -hex 16)"
+            export TF_VAR_state_passphrase
+          fi
+          tofu init -input=false
+          tofu validate
+      - if: env.HAS_SECRETS == 'true'
+        run: tofu plan -input=false -lock=false
 
   apply:
     if: inputs.apply && github.ref == 'refs/heads/main'
