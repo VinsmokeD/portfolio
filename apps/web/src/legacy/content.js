@@ -73,15 +73,74 @@ const idx=w=>WORKS.indexOf(w);
 const codeBtn=(w,cls)=>w.pub?`<a class="pill ${cls}" href="${GH+esc(w.repo)}">Code</a>`:w.site?`<a class="pill ${cls}" href="${esc(w.site)}">Live site</a>`:`<span class="chip lock" title="This repository is private">Private code, walkthrough on request</span>`;
 
 /* steps + archive */
-document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${esc(p.id)}"><div class="card"><div class="role">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
+/* The same small illustrations identify each project in the index, spotlight and case study. */
+const projectMarks={
+ parallax:'<path d="m5 21 27-14 27 14-27 14Z" fill="#e5364b" fill-opacity=".13" stroke="#ff8592"/><path d="m5 31 27 14 27-14M5 41l27 14 27-14M5 21v20m54-20v20M32 35v20"/><path d="m23 21 9-4.5 9 4.5-9 4.5Z" fill="#ff8592" stroke="none"/>',
+ supernova:'<circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="17" opacity=".65"/><circle cx="32" cy="32" r="9" opacity=".4"/><path d="M32 32 52 16M32 4v6m28 22h-6M32 60v-6M4 32h6" stroke="#ff8592"/><circle cx="43" cy="23" r="3" fill="#ff8592" stroke="none"/>',
+ owasp:'<path d="M15 23V7l32 6v40l-32 5V42M47 18l9 2v29l-9 1"/><path d="M34 24H9v16h5v6l7-6h13z" stroke="#ff8592"/><path d="M15 30h13m-13 5h8"/>',
+ tfaddal:'<path d="M11 29v25h42V29M18 54V37h10v17M35 37h11v8H35Z"/><path d="M6 24l6-13h40l6 13c0 8-13 8-13 0 0 8-13 8-13 0 0 8-13 8-13 0 0 8-13 8-13 0ZM19 24l3-13m10 13V11m13 13-3-13" stroke="#ff8592"/>',
+ cdr:'<path d="M5 30v5m6-11v16m6-22v28m6-19v10m6-25v40m18-32v24m6-18v12m6-9v6"/><path d="M35 6v52m6-42v32" stroke="#ff8592" stroke-width="3"/>'
+};
+function projectMark(id){
+ const lines=projectMarks[id];
+ return lines?'<svg class="projectMark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="48" height="48" aria-hidden="true" focusable="false">'+lines+'</svg>':'';
+}
+const examples={
+ parallax:[document.getElementById('exerciseText').textContent,document.getElementById('detectionText').textContent,'View Parallax'],
+ owasp:['The browser lab shows how an unsafe language model handles a malicious prompt.','Compare the protected response with the original and see which guardrail made the difference.','View OWASP lab']
+};
+const exampleCase=document.getElementById('exampleCase');
+function setExample(id){
+ const n=WORKS.findIndex(p=>p.id===id);
+ if(n<0||!Object.prototype.hasOwnProperty.call(examples,id))return;
+ const [red,blue,title]=examples[id];
+ document.getElementById('exerciseText').textContent=red;
+ document.getElementById('detectionText').textContent=blue;
+ exampleCase.dataset.case=String(n);
+ exampleCase.textContent=title;
+ document.querySelector('#about [data-range]').dataset.range=id==='owasp'?'inject':'scan';
+ for(const button of document.querySelectorAll('[data-example]'))button.setAttribute('aria-pressed',String(button.dataset.example===id));
+}
+for(const button of document.querySelectorAll('[data-example]'))button.addEventListener('click',()=>setExample(button.dataset.example));
+setExample('parallax');
+document.getElementById('steps').innerHTML=PROJECTS.map((p,i)=>`<section class="chap step ${i%2?'l':'r'}" data-key data-step="${i}" id="w-${esc(p.id)}"><div class="card"><div class="ordinal"><a href="#work">All projects</a><span>${String(i+1).padStart(2,"0")} / ${String(PROJECTS.length).padStart(2,"0")}</span></div><div class="spotHead"><h2>${esc(p.name)}</h2>${projectMark(p.id)}</div><div class="role">${esc(p.role)}</div><p>${esc(p.line)}</p><div class="meta">${p.stack.slice(0,5).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}<div class="row"><button class="pill" data-case="${idx(p)}">Open case study</button>${codeBtn(p,'ghost')}</div></div></section>`).join('');
 document.getElementById('archGrid').innerHTML=ARCH.map((p,i)=>`<button class="acard" data-case="${idx(p)}" data-arch="${i}"><span class="role">${esc(p.role)}</span><b>${esc(p.name)}</b><span>${esc(p.line)}</span></button>`).join('');
 document.getElementById('legend').innerHTML=Object.entries(LANG).map(([k])=>`<span><i class="lg-${esc(k.toLowerCase())}"></i>${esc(k==='none'?'Other':k)}</span>`).join('');
+
+/* The short index and the five camera stops use the same case studies. */
+const list=document.getElementById('projectIndex');
+const groups=new Set(['parallax','supernova','owasp']);
+function renderIndex(scope){
+ const selected=PROJECTS.filter(p=>scope==='all'||groups.has(p.id)===(scope==='security'));
+ list.replaceChildren();
+ for(const p of selected){
+  const button=document.createElement('button');
+  button.className='projectLink';button.dataset.case=idx(p);
+  button.innerHTML=projectMark(p.id)+'<b>'+esc(p.name)+'</b><span class="projectLine">'+esc(p.line)+'</span><span class="openArrow" aria-hidden="true">↗</span>';
+  list.appendChild(button);
+ }
+ document.getElementById('projectTotal').textContent=selected.length+' of '+PROJECTS.length+' projects';
+ for(const el of document.querySelectorAll('[data-scope]'))el.setAttribute('aria-pressed',String(el.dataset.scope===scope));
+}
+renderIndex('all');
+document.querySelector('.filters').addEventListener('click',e=>{
+ const b=e.target.closest('[data-scope]');if(b)renderIndex(b.dataset.scope);
+});
+const codeProjects=new Set(['JUTerminal1','mysupernove','OWASP-LLM']);
+for(const p of WORKS.filter(w=>w.pub&&codeProjects.has(w.repo))){
+ const a=document.createElement('a');a.href=GH+p.repo;a.innerHTML=projectMark(p.id);a.append(document.createTextNode(p.name));
+ document.getElementById('publicRepos').append(a);
+}
 
 /* case study */
 const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
 window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
-window.openCase=i=>{const p=WORKS[i];if(!p)return;lastFocus=document.activeElement;
- sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="role">${esc(p.role)}</div><h2 id="caseTitle">${esc(p.name)}</h2><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}${p.myPart||p.result?`<div class="impact">${p.myPart?`<div class="imp"><h3>My part</h3><p>${esc(p.myPart)}</p></div>`:''}${p.result?`<div class="imp imp-res"><h3>Result</h3><p>${esc(p.result)}</p></div>`:''}</div>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
+window.openCase=i=>{const p=WORKS[i];if(!p)return;if(!caseEl.open)lastFocus=document.activeElement;
+ sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="caseHead">${projectMark(p.id)}<h2 id="caseTitle">${esc(p.name)}</h2></div><div class="role">${esc(p.role)}</div><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}${p.myPart||p.result?`<div class="impact">${p.myPart?`<div class="imp"><h3>My part</h3><p>${esc(p.myPart)}</p></div>`:''}${p.result?`<div class="imp imp-res"><h3>Result</h3><p>${esc(p.result)}</p></div>`:''}</div>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
+ const footer=document.createElement('footer');footer.className='caseNav';
+ const next=(i+1)%WORKS.length,prev=(i+WORKS.length-1)%WORKS.length;
+ footer.innerHTML='<button data-case="'+prev+'">← Previous</button><button data-case="'+next+'">Next project →</button>';
+ sheet.appendChild(footer);sheet.scrollTop=0;caseEl.scrollTop=0;
  if(caseEl.showModal){if(!caseEl.open)caseEl.showModal();}else{bgInert(true);caseEl.classList.add('open');}
  sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
 window.closeCase=()=>{if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
@@ -274,7 +333,7 @@ rangeEl.addEventListener('cancel',e=>{e.preventDefault();closeRange();});
 document.getElementById('rangeX').onclick=closeRange;rangeEl.addEventListener('click',e=>{if(e.target===rangeEl)closeRange();});
 document.getElementById('rAgain').onclick=()=>runDrill(drillKey);
 document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>runDrill(b.dataset.drill));
-document.addEventListener('click',e=>{if(e.target.closest('[data-range]'))openRange();});
+document.addEventListener('click',e=>{const replay=e.target.closest('[data-range]');if(replay)openRange(replay.dataset.range||undefined);});
 
 /* ---------- photo mode ---------- */
 const phud=document.getElementById('phud'),photoBtn=document.getElementById('photoBtn'),lens=document.getElementById('lens'),lensO=document.getElementById('lensO'),pprev=document.getElementById('pprev'),glc=document.getElementById('gl');
