@@ -24,8 +24,11 @@ export async function issueSession(c: Context<AppEnv>): Promise<string> {
 export async function readSession(c: Context<AppEnv>): Promise<string | null> {
   const raw = getCookie(c, COOKIE);
   if (!raw) return null;
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.\d{10}\.[a-f0-9]{64}$/.test(raw)) return null;
   const [id, exp, sig] = raw.split(".");
-  if (!id || !exp || !sig || Number(exp) * 1000 < Date.now()) return null;
+  const remaining = Number(exp) - Math.floor(Date.now() / 1000);
+  if (!id || !exp || !sig || remaining <= 0 || remaining > TTL_SECONDS || !(c.env.SESSION_SECRET?.length >= 32))
+    return null;
   const expected = await hmacHex(c.env.SESSION_SECRET, `${id}.${exp}`);
   return safeEqual(sig, expected) ? id : null;
 }

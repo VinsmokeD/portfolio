@@ -40,11 +40,12 @@ export async function buildSky(env: Env): Promise<Star[]> {
     : `https://api.github.com/users/${profile.githubUser}/repos?per_page=100`;
   let repos: GhRepo[] = [];
   try {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(3000) });
+    const res = await fetch(url, { headers, redirect: "error", signal: AbortSignal.timeout(3000) });
     if (res.ok) repos = (await res.json()) as GhRepo[];
   } catch {
     repos = [];
   }
+  if (!Array.isArray(repos)) return [];
   const byName = new Map(repos.map((r) => [r.name, r]));
   return profile.sky.map((s) => {
     const r = byName.get(s.name);
@@ -69,22 +70,22 @@ export async function refreshSky(env: Env): Promise<Star[]> {
 }
 
 export const sky = new Hono<AppEnv>().get("/", async (c) => {
-  let snap = await readSnapshot<Star[]>(c.env.DB, "sky");
-  if (!snap) {
-    // First request after a fresh deploy, before the cron has run.
-    await refreshSky(c.env);
-    snap = await readSnapshot<Star[]>(c.env.DB, "sky");
-  }
-  const stars =
-    snap?.value ??
-    profile.sky.map((s) => ({
-      ...s,
+  const snap = await readSnapshot<Star[]>(c.env.DB, "sky");
+  // Reapply the current allow-list on reads, even if a snapshot predates a visibility change.
+  const previous = new Map((Array.isArray(snap?.value) ? snap.value : []).map((r) => [r.name, r]));
+  const stars = profile.sky.map((s) => {
+    const r = previous.get(s.name);
+    return {
+      name: s.name,
+      label: s.label,
+      public: s.public,
       url: s.public ? `${profile.links.github}/${s.name}` : (s.site ?? null),
-      language: null,
-      created: null,
-      pushed: null,
-      size: null,
-    }));
+      language: r?.language ?? null,
+      created: r?.created ?? null,
+      pushed: r?.pushed ?? null,
+      size: r?.size ?? null,
+    };
+  });
   return c.json({ stars, at: snap ? new Date(snap.updatedAt).toISOString() : null }, 200, {
     "cache-control": "public, max-age=300",
   });

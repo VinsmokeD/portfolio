@@ -5,6 +5,7 @@ export interface Env {
   AI: Ai;
   DB: D1Database;
   LIMITER: DurableObjectNamespace<Limiter>;
+  EVENT_RL: RateLimit;
   PROBE_RL: RateLimit;
   SESSION_RL: RateLimit;
   ASK_RL: RateLimit;

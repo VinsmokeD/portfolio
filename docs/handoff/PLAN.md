@@ -1,6 +1,6 @@
 # Plan and open items
 
-**16 December 2026** · See the [v16 panel redesign](V16.md) for the new layouts, standalone download, test coverage and release boundaries. The earlier planning notes follow.
+**18 December 2026** · Start with the [integrated v16 handoff](V16.md) and [deployment checklist](../setup.md). The sections below are historical. The site has a tested local build. Hosting remains a separate step.
 
 Written 8 Dec 2026 when the project moved from Claude to Google Antigravity. Work top to bottom.
 Items marked **(Mahmoud)** need his answer or his accounts: ask him, never guess.

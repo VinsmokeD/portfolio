@@ -355,6 +355,7 @@ a.p-track:focus-visible {
   opacity: 0.55;
   cursor: wait;
 }
+.ctf-notice,
 .ctf-msg {
   min-height: 1.4em;
   margin: 10px 0 0;
@@ -404,4 +405,50 @@ a.p-track:focus-visible {
   .live-sheet {
     animation: none;
   }
+}
+
+.ctf-notice a {
+  color: inherit;
+}
+.siteLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 4;
+  font-size: 14px;
+}
+.siteLinks a,
+#ask header a {
+  color: #cedcf1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9fb1cc66;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+}
+#ask header a {
+  font-size: 13px;
+  min-height: 27px;
+}
+#mobileMenu {
+  max-height: 85dvh;
+  overflow: auto;
+}
+#mobileMenu a[href^="/"] {
+  font:
+    500 17px / 1.4 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  color: #d6e1f3;
+}
+dialog .ts-box {
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
 }

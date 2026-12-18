@@ -1,29 +1,29 @@
 # Mahmoud Allabadi · Portfolio
 
-Mahmoud Allabadi's portfolio: a cinematic WebGL night scene, a small security-minded edge API, and the
-automation around them. Runs entirely on free tiers.
+[Download the offline portfolio](https://github.com/VinsmokeD/portfolio/raw/refs/heads/design/portfolio-v16/design/preview/Mahmoud-Allabadi-Portfolio-v16.html) · [v16 release notes](docs/handoff/V16.md) · [Architecture and privacy](docs/ARCHITECTURE.md) · [Setup](docs/setup.md)
 
-## Portfolio v16
+![The Parallax lab exercise and investigation shown side by side](design/site/screens/v16/about-desktop.jpg)
 
-![Design study for the dual lab view and project index](design/site/screens/v16/panels.svg)
+Open the downloaded HTML in a browser. In **About**, switch between **Cyber range** and **AI security** to see each exercise alongside the investigation or safeguard. **Try the demo** opens a simulation. **Work** filters five featured projects and links to four earlier builds.
 
-[Open the design notes](docs/handoff/V16.md) · [Download the standalone HTML](https://github.com/VinsmokeD/portfolio/raw/refs/heads/design/portfolio-v16/design/preview/Mahmoud-Allabadi-Portfolio-v16.html)
+The Astro site has English and Arabic profiles, ten project pages, two privacy pages and a downloadable CV. The main page supports a WebGL scene, a still view and a lightweight fallback. The optional Worker handles live data and verified requests. The single-file edition embeds its assets, PDF and readers and works offline.
 
-The About section compares both sides of the same lab exercise. Choose Cyber range or AI security and follow the example to its case study. The project index has filters for security and product work. The archive, repository list and dialogs share the same reading surface and project illustrations.
+## Develop locally
 
-The standalone edition includes the English and Arabic readers, a local guide and the original CV. Open it in a browser after downloading. GitHub’s code viewer displays the file as text.
-
-## Development
-
-**Continuing this project with an AI agent?** Start with [AGENTS.md](AGENTS.md), then
-[docs/handoff/PLAN.md](docs/handoff/PLAN.md).
+Use Node 26.14 or later and the pinned pnpm version. Run the commands from the repository root.
 
 ```sh
-pnpm install          # Node 26 LTS, pnpm 12
-pnpm dev              # site on :4321, API via `pnpm --filter @allabadi/api dev` on :8787
-pnpm run ci           # lint, typecheck, test, build: exactly what CI runs
-pnpm import:legacy design/site/index.html   # re-import the 3D design source
+pnpm install --frozen-lockfile
+pnpm run ci
+pnpm run build:preview
+pnpm run test:preview
 ```
+
+The [local setup guide](docs/setup.md) covers browser installation and testing the built site with a local Worker. Rebuild the preview after each release build. GitHub displays the HTML source in its file viewer. Use the download link above to run it.
+
+## Maintain the site
+
+Edit `design/site/index.html` for the interactive portfolio. Run `pnpm import:legacy design/site/index.html` to regenerate the Astro inputs and signature, then repeat the checks above. Keep profile facts in `packages/content/src/profile.ts`. Read [AGENTS.md](AGENTS.md) and [the current plan](docs/handoff/PLAN.md) before making changes.
 
 - [Handoff: plan, decisions, how to continue](docs/handoff/README.md)
 - [Architecture and security](docs/ARCHITECTURE.md)

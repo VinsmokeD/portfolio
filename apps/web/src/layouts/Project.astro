@@ -1,0 +1,60 @@
+---
+import { profile } from "@allabadi/content";
+import { arabic, notes, selected } from "../projects.ts";
+import Base from "./Base.astro";
+import "../styles/pages.css";
+
+interface Props {
+  lang: "en" | "ar";
+  index: number;
+}
+const { lang, index } = Astro.props;
+const ar = lang === "ar";
+const loc = (en: string, arab: string) => (ar ? arab : en);
+const item = selected[index];
+const next = selected[(index + 1) % selected.length];
+if (!item || !next) throw new Error("Missing project");
+const note = notes[item.id];
+if (!note || !arabic[item.id]) throw new Error("Missing translation");
+const title = `${item.name} | ${loc(profile.name, profile.nameAr)}`;
+const description = (ar ? arabic[item.id] : item.line) ?? item.line;
+const path = `/work/${item.id}/`;
+const repo =
+  item.public && item.repo && profile.sky.some((r) => r.name === item.repo && r.public)
+    ? `${profile.links.github}/${item.repo}`
+    : null;
+const fmt = new Intl.NumberFormat(ar ? "ar-JO" : "en-GB", { minimumIntegerDigits: 2 });
+---
+<Base title={title} description={description} lang={lang} translationPath={path} noindex={!!item.unconfirmed}>
+  <main class="paper project-paper">
+    <nav class="paper-links" aria-label={loc("Project navigation","تصفّح المشاريع")}>
+      <a class="home-link" href={ar?"/ar/":"/profile/"}><img src="/icons/favicon.svg" width="28" height="28" alt=""/>{loc("All projects","كل المشاريع")}</a>
+      <a lang={ar?"en":"ar"} href={ar?path:"/ar"+path}>{ar?"English":"العربية"}</a>
+    </nav>
+    <header class="case-lead">
+      <div class="case-id"><span>{loc("Selected work","مشاريع مختارة")}</span><bdi>{fmt.format(index+1)} / {fmt.format(selected.length)}</bdi></div>
+      <h1><bdi>{item.name}</bdi></h1>
+      <p class="case-summary">{description}</p>
+      <p class="case-context">{ar?note.context:item.role}</p>
+    </header>
+    <section class="paper-row">
+      <h2>{loc("Overview","عن المشروع")}</h2>
+      <div class="case-info">
+        <p>{ar?note.details:note.english}</p>
+        <div class="paper-links">
+          {repo&&<a href={repo} class="paper-cta">{loc("View code","عرض الشيفرة")} <span aria-hidden="true">↗</span></a>}
+          {!repo&&<a class="paper-cta" href={"mailto:"+profile.email+"?subject="+encodeURIComponent(item.name)}>{loc("Ask about this project","استفسر عن المشروع")}</a>}
+          <a href={"/?project="+item.id+"#work"}>{loc("Interactive view","العرض التفاعلي")}</a>
+        </div>
+      </div>
+    </section>
+    <section class="paper-row"><h2>{loc("Tools and features","الأدوات والميزات")}</h2>
+      <ul class="case-stack" dir="ltr">{item.stack.map(tool=><li>{tool}</li>)}</ul>
+    </section>
+    <footer class="paper-links case-end">
+      <a href={ar?"/ar/":"/profile/"}>{loc("Back to profile","الملف الشخصي")}</a>
+      <a href={ar?"/ar/privacy/":"/privacy/"}>{loc("Privacy","الخصوصية")}</a>
+      <a href={(ar?"/ar/work/":"/work/")+next.id+"/"}>{loc("Next","التالي")} <bdi>{next.name}</bdi> <span aria-hidden="true">{ar?"←":"→"}</span></a>
+    </footer>
+  </main>
+</Base>

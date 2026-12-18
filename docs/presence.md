@@ -1,6 +1,8 @@
+**v14 privacy update** · With no feed configured this endpoint returns a hidden status without accessing D1. A failed configured Discord lookup hides activity. Existing open tabs can display earlier data until refreshed. Album art is never downloaded by visitor browsers. Automatic cleanup runs hourly.
+
 # Live presence: Discord, Spotify and Apple Music
 
-`GET /api/presence` returns `{ status, doing, listening, at }`, refreshed every 20 seconds. Free.
+`GET /api/presence` returns `{ status, doing, listening, at }`, eligible for refresh every 20 seconds on request. Free.
 
 ## Discord status and Spotify (one minute)
 
@@ -15,7 +17,7 @@ What is shown: online, idle, do not disturb or offline; "Writing code" when VS C
 presence, or "Playing <game>"; the Spotify track, artist and album art. Never your custom status text, server
 names, or what file you are editing.
 
-**Go dark instantly:** in the Lanyard server, send `.set hide true`. Send `.del hide` to come back.
+**Hide activity on the next refresh.** in the Lanyard server, send `.set hide true`. Send `.del hide` to come back.
 
 ## Apple Music (via Last.fm)
 

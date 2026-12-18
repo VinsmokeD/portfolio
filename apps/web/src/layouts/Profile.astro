@@ -1,0 +1,53 @@
+---
+import { profile } from "@allabadi/content";
+import { arabic, selected } from "../projects.ts";
+import Base from "./Base.astro";
+import "../styles/pages.css";
+
+interface Props {
+  lang: "en" | "ar";
+}
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const label = (en: string, arabic: string) => (ar ? arabic : en);
+const title = label(profile.name, profile.nameAr);
+const field = label(profile.headline, "الأمن الهجومي وهندسة الكشف عن التهديدات");
+---
+<Base lang={lang} title={title+" | "+field} description={field+" · "+label("Projects, experience and CV","المشاريع والخبرة والسيرة الذاتية")}>
+  <main class="paper">
+    <nav class="paper-links" aria-label={label("Site navigation","التنقل")}>
+      <a class="home-link" href="/"><img src="/icons/favicon.svg" alt="" width="28" height="28" />{label("Interactive portfolio","الموقع التفاعلي")}</a>
+      <a href={ar?"/profile/":"/ar/"} lang={ar?"en":"ar"}>{ar?"English":"العربية"}</a>
+    </nav>
+    <header class="intro">
+      <p class="caption">{label("Jordan · University of Jordan · B.Sc. Cyber Security, 2026","الأردن · الجامعة الأردنية · بكالوريوس الأمن السيبراني، ٢٠٢٦")}</p>
+      <h1>{title}</h1>
+      <p class="subject">{field}</p>
+      <div class="paper-links">
+        <a class="paper-cta" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">{label("Download CV (PDF)","تحميل السيرة الذاتية (PDF)")}</a>
+        <a href={"mailto:"+profile.email}>{label("Email me","راسلني")}</a>
+        <a href={profile.links.linkedin}>LinkedIn</a>
+        <a href={profile.links.github}>GitHub</a>
+      </div>
+    </header>
+    <section class="paper-row">
+      <h2>{label("Selected work","مشاريع مختارة")}</h2>
+      <ol class="paper-list">
+      {selected.map(project=><li>
+        <h3><a href={(ar?"/ar/work/":"/work/")+project.id+"/"}><bdi>{project.name}</bdi> <span aria-hidden="true">{ar?"←":"→"}</span></a></h3>
+        <p>{ar?arabic[project.id]:project.line}</p>
+        {!ar && <span class="muted">{project.role}</span>}
+      </li>)}
+      </ol>
+    </section>
+    <section class="paper-row">
+      <h2>{label("Experience","الخبرة")}</h2>
+      <ul class="paper-list">{profile.experience.map((item,i)=><li>
+        <h3>{ar?(i===0?"متدرب في الأمن الهجومي":"متدرب في أبحاث أمن الذكاء الاصطناعي"):item.title}</h3>
+        <p dir="ltr">{item.where}</p>
+        <span class="muted">{ar?(i===0?"شاركت في بناء أداة لفحص الشبكات ضمن فريق.":"درست مخاطر النماذج اللغوية وطوّرت مختبراً محلياً وعملت على رصد التهديدات باستخدام Splunk."):item.summary}</span>
+      </li>)}</ul>
+    </section>
+    <footer class="paper-links"><a dir="ltr" href={"mailto:"+profile.email}>{profile.email}</a><a href={ar?"/ar/privacy/":"/privacy/"}>{label("Privacy","الخصوصية")}</a></footer>
+  </main>
+</Base>

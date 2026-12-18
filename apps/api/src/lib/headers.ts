@@ -15,12 +15,24 @@ export function gradeHeaders(h: Headers): { grade: Grade; score: number; checks:
   const csp = h.get("content-security-policy") ?? "";
   const hsts = h.get("strict-transport-security") ?? "";
   const maxAge = Number(/max-age=(\d+)/.exec(hsts)?.[1] ?? 0);
+  const directives = new Map<string, string[]>();
+  for (const part of csp.toLowerCase().split(";")) {
+    const [key, ...values] = part.trim().split(/\s+/);
+    if (key && !directives.has(key)) directives.set(key, values);
+  }
+  const scripts = directives.get("script-src") ?? directives.get("default-src") ?? [];
+  const constrained = (values: string[]) =>
+    values.length > 0 && values.every((v) => ["'self'", "'none'", "https://challenges.cloudflare.com"].includes(v));
+  const frames = directives.get("frame-ancestors");
   const checks: HeaderCheck[] = [
     {
       header: "Content-Security-Policy",
-      ok: csp.length > 0 && !/script-src[^;]*'unsafe-inline'/.test(csp),
+      ok:
+        constrained(scripts) &&
+        constrained(directives.get("script-src-elem") ?? scripts) &&
+        constrained(directives.get("script-src-attr") ?? scripts),
       points: 30,
-      note: "Set, and scripts are not allowed inline",
+      note: "Scripts restricted to approved sources",
     },
     {
       header: "Strict-Transport-Security",
@@ -36,21 +48,23 @@ export function gradeHeaders(h: Headers): { grade: Grade; score: number; checks:
     },
     {
       header: "Frame protection",
-      ok: /frame-ancestors/.test(csp) || /^(deny|sameorigin)$/i.test(h.get("x-frame-options") ?? ""),
+      ok: frames
+        ? frames.length === 1 && (frames[0] === "'none'" || frames[0] === "'self'")
+        : /^(deny|sameorigin)$/i.test(h.get("x-frame-options") ?? ""),
       points: 15,
       note: "frame-ancestors or X-Frame-Options",
     },
     {
       header: "Referrer-Policy",
-      ok: /strict-origin|no-referrer|same-origin/.test(h.get("referrer-policy") ?? ""),
+      ok: /^(strict-origin(-when-cross-origin)?|no-referrer|same-origin)$/.test(h.get("referrer-policy") ?? ""),
       points: 10,
       note: "Does not leak full URLs",
     },
     {
       header: "Permissions-Policy",
-      ok: (h.get("permissions-policy") ?? "").length > 0,
+      ok: /(?:^|,\s*)camera=\(\)(?:,|$)/.test(h.get("permissions-policy") ?? ""),
       points: 10,
-      note: "Powerful features switched off",
+      note: "Camera access disabled",
     },
     {
       header: "Cross-Origin-Opener-Policy",

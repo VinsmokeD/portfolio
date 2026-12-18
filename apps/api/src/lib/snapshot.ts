@@ -15,7 +15,7 @@ export async function readSnapshot<T>(db: D1Database, key: string): Promise<Snap
 export async function writeSnapshot(db: D1Database, key: string, value: unknown, now = Date.now()): Promise<void> {
   await db
     .prepare(
-      "INSERT INTO snapshots (key, body, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at",
+      "INSERT INTO snapshots (key, body, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at WHERE excluded.updated_at >= snapshots.updated_at",
     )
     .bind(key, JSON.stringify(value), now)
     .run();

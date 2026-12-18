@@ -129,7 +129,7 @@ test("the security headers grade A+", async ({ request }) => {
 
 test("security headers badge opens live dialog and restores focus on Escape", async ({ page }) => {
   const problems = await watch(page);
-  await page.goto("/?lockq");
+  await page.goto("/?lockq#contact");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
 
   const scoreBtn = page.locator('#liveBar [data-live="score"]');
@@ -165,7 +165,7 @@ test("live probes dialog renders horizon arc canvas and events cleanly", async (
     }),
   );
 
-  await page.goto("/?lockq");
+  await page.goto("/?lockq#contact");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
 
   const btn = page.locator('#liveBar [data-live="attacks"]');
@@ -207,7 +207,7 @@ test("live presence renders active status and hides when status is hidden", asyn
     }),
   );
 
-  await page.goto("/?lockq");
+  await page.goto("/?lockq#contact");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
   const line = page.locator(".presence-line");
   await expect(line).toContainText("Writing code", { timeout: 10_000 });
@@ -222,15 +222,32 @@ test("live presence renders active status and hides when status is hidden", asyn
       body: JSON.stringify({ status: "hidden", doing: null, listening: null, at: "2026-12-08T15:01:00Z" }),
     }),
   );
-  await page.goto("/?lockq");
+  // Repeating a hash URL can be a same-document navigation. Exercise both
+  // tab visibility and a fresh page load, waiting for the new feed each time.
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(line).toHaveCount(0);
+  const resumed = page.waitForResponse("**/api/presence");
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await resumed;
+  await expect(line).toHaveCount(0);
+  const reloaded = page.waitForResponse("**/api/presence");
+  await page.reload();
+  await reloaded;
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator("#liveBar")).toBeAttached({ timeout: 10_000 });
   await expect(page.locator(".presence-line")).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
 test("CTF dialog validates input and shell commands inspect live endpoints", async ({ page }) => {
   const problems = await watch(page);
-  await page.goto("/?lockq");
+  await page.goto("/?lockq#contact");
   await expect(page.locator("body.ready")).toBeAttached({ timeout: 20_000 });
 
   const ctfBtn = page.locator('#liveBar [data-live="ctf"]');

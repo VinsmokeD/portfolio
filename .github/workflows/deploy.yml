@@ -42,20 +42,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Refuse production with the Turnstile test key
-        if: inputs.production
-        run: |
-          if grep -q '1x00000000000000000000AA' apps/api/wrangler.jsonc; then
-            echo "TURNSTILE_SITE_KEY is still Cloudflare's always-pass test key. Set the real site key (tofu output turnstile_site_key) first." >&2
-            exit 1
-          fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run build --filter=@allabadi/web
+      - name: Confirm production origin, challenge and free provider
+        if: inputs.production
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/check-release.mjs
+      - name: Build and verify the deployable output
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pnpm turbo run build --filter=@allabadi/web
+          pnpm check:dist
       - name: Upload a preview version (takes no live traffic)
         if: ${{ !inputs.production }}
         working-directory: apps/api

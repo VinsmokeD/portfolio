@@ -78,6 +78,7 @@ async function getJson(url: string, headers: Record<string, string> = {}): Promi
     const res = await fetch(url, {
       headers: { accept: "application/json", "user-agent": "allabadi-portfolio", ...headers },
       signal: AbortSignal.timeout(4000),
+      redirect: "error",
     });
     return res.ok ? await res.json() : null;
   } catch {

@@ -16,12 +16,15 @@
     "lint:fix": "biome check --write .",
     "ci": "biome ci . && turbo run typecheck test build && node scripts/check-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+    "test:preview": "node apps/e2e/check-preview.mjs",
+    "build:preview": "node scripts/export-preview.cjs",
     "build:cv": "node scripts/build-cv-pdf.mjs",
     "import:legacy": "node scripts/import-legacy.mjs",
-    "deploy": "turbo run build --filter=@allabadi/web && pnpm --filter @allabadi/api run deploy"
+    "deploy": "node scripts/check-release.mjs && pnpm run ci && pnpm --filter @allabadi/api run deploy"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "esbuild": "0.28.2",
     "lefthook": "2.2.4",
     "turbo": "2.11.13",
     "typescript": "6.0.3"

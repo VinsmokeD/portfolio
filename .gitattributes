@@ -2,6 +2,9 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+*.webp binary
 *.ico binary
 *.ttf binary
 *.woff2 binary
+# The offline build contains minified scripts, shader sources and embedded binary assets.
+design/preview/*.html linguist-generated=true -diff

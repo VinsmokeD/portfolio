@@ -12,23 +12,22 @@ const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).le
 ---
 <Base
   title={`${profile.name}: ${profile.headline.toLowerCase()}`}
-  description={`${profile.headline}, from Jordan. ${profile.positioning} A cyber range, an LLM security lab and more, told as a 3D night scene.`}
+  description={`${profile.name} • ${profile.headline} in Jordan. Explore Parallax, SUPERNOVA, the OWASP LLM lab and his CV.`}
 >
   <link slot="head" rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
   {writeupsReady && <meta slot="head" name="x-writeups" content="ready" />}
+  <noscript><div class="basic"><a href="/profile/">Full text portfolio</a><a lang="ar" href="/ar/">العربية</a><a href="/privacy/">Privacy</a></div></noscript>
   <Fragment set:html={body} />
+  <nav class="siteLinks" aria-label="Other pages">
+    <a href="/profile/">Text version</a>
+    <a href="/ar/" hreflang="ar" lang="ar">العربية</a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
   <script>
     // Capabilities first, then the content layer. The WebGL scene (three.js, the heavy part)
     // loads only when the device can draw it and the visitor has not asked to save data.
     import "../scripts/platform.ts";
     import "../legacy/content.js";
-    import { renderPresence } from "../scripts/presence.ts";
-    import { renderProof } from "../scripts/proof.ts";
-    import { syncLiveSky } from "../scripts/sky.ts";
-    import { renderTelemetry } from "../scripts/telemetry.ts";
-
-    void renderProof();
-
     if (document.querySelector('meta[name="x-writeups"][content="ready"]')) {
       const reposLink = document.querySelector('.nav a[href="#sky"]');
       if (reposLink && !document.querySelector('.nav a[href="/writeups/"]')) {
@@ -40,30 +39,62 @@ const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).le
       }
     }
 
+    const links = document.querySelector(".siteLinks");
+    if (links) {
+      document.querySelector("#contact .foot")?.after(links);
+      const nav = document.querySelector("#mobileMenu");
+      for (const a of links.querySelectorAll("a")) nav?.append(a.cloneNode(true));
+      const policy = links.querySelector('a[href="/privacy/"]');
+      if (policy) document.querySelector("#ask header > div")?.append(policy.cloneNode(true));
+    }
     let liveStarted = false;
-    const startLive = () => {
+    function startLive() {
       if (liveStarted) return;
+      if (document.visibilityState === "hidden") {
+        document.addEventListener("visibilitychange", startLive, { once: true });
+        return;
+      }
+      if (document.body.classList.contains("flat")) {
+        const observer = new MutationObserver(() => {
+          if (document.body.classList.contains("flat")) return;
+          observer.disconnect();
+          startLive();
+        });
+        observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        return;
+      }
       liveStarted = true;
-      void syncLiveSky();
-      void renderPresence();
-      void renderTelemetry();
-    };
+      void import("../scripts/live.ts")
+        .then(({ startFeeds }) => startFeeds())
+        .catch(() => { /* The static portfolio remains usable when the optional module fails. */ });
+    }
 
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const gl = (() => {
+    const canRender = () => {
       try {
         const c = document.createElement("canvas");
-        return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+        const context = c.getContext("webgl2");
+        context?.getExtension("WEBGL_lose_context")?.loseContext();
+        return !!context;
       } catch {
         return false;
       }
-    })();
+    };
 
-    const loadScene = () => {
-      import("../legacy/scene.js").catch(() => {
-        document.documentElement.classList.add("no-gl");
-        document.body.classList.add("ready");
-      });
+    const useStill = () => {
+      document.documentElement.classList.add("no-gl");
+      document.body.classList.add("no-gl", "ready");
+    };
+    const startPortfolio = () => {
+      if (!saveData) {
+        if ("requestIdleCallback" in window) requestIdleCallback(startLive, {timeout: 1600});
+        else setTimeout(startLive, 350);
+      }
+      if (saveData || !canRender()) {
+        useStill();
+        return;
+      }
+      import("../legacy/scene.js").catch(useStill);
     };
 
     if (document.body.classList.contains("flat")) {
@@ -71,20 +102,12 @@ const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).le
       const mo = new MutationObserver(() => {
         if (!document.body.classList.contains("flat")) {
           mo.disconnect();
-          startLive();
-          if (gl && !saveData) loadScene();
-          else document.documentElement.classList.add("no-gl");
+          startPortfolio();
         }
       });
       mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     } else {
-      startLive();
-      if (gl && !saveData) {
-        loadScene();
-      } else {
-        document.documentElement.classList.add("no-gl");
-        document.body.classList.add("ready");
-      }
+      startPortfolio();
     }
   </script>
 </Base>

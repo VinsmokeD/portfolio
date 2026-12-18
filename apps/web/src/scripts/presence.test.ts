@@ -12,6 +12,7 @@ const base = (o: Partial<PresencePayload> = {}): PresencePayload => ({
 describe("presentState", () => {
   it("renders nothing when hidden or offline without activity", () => {
     expect(presentState(null)).toBeNull();
+    expect(presentState({} as PresencePayload)).toBeNull();
     expect(presentState(base({ status: "hidden", doing: "Writing code" }))).toBeNull();
     expect(presentState(base({ status: "offline" }))).toBeNull();
   });

@@ -132,25 +132,51 @@ for(const p of WORKS.filter(w=>w.pub&&codeProjects.has(w.repo))){
  document.getElementById('publicRepos').append(a);
 }
 
+
 /* case study */
-const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null;
+const caseEl=document.getElementById('case'),sheet=document.getElementById('sheet');let lastFocus=null,returningFromCase=false;
 window.bgInert=on=>{['top','hint','labels','askBtn','ask','skipCv'].forEach(id=>{const e=document.getElementById(id);if(e)e.inert=on;});const n=document.querySelector('.nav');if(n)n.inert=on;};
-window.openCase=i=>{const p=WORKS[i];if(!p)return;if(!caseEl.open)lastFocus=document.activeElement;
+window.openCase=(i,fromHistory=false)=>{const p=WORKS[i];if(!p)return;
+ const wasOpen=caseEl.open;
+ if(!caseEl.open)lastFocus=document.activeElement;
+ const route=new URL(location.href);route.searchParams.set('project',p.id);
+ if(!fromHistory){
+   try{
+    if(wasOpen)history.replaceState(history.state,'',route);
+    else history.pushState({portfolioProject:true},'',route);
+   }catch{}
+ }
  sheet.innerHTML=`<button class="x" aria-label="Close case study">×</button><div class="caseHead">${projectMark(p.id)}<h2 id="caseTitle">${esc(p.name)}</h2></div><div class="role">${esc(p.role)}</div><p>${esc(p.line)}</p>${p.todo?`<p class="todo">${esc(p.todo)}</p>`:''}${p.myPart||p.result?`<div class="impact">${p.myPart?`<div class="imp"><h3>My part</h3><p>${esc(p.myPart)}</p></div>`:''}${p.result?`<div class="imp imp-res"><h3>Result</h3><p>${esc(p.result)}</p></div>`:''}</div>`:''}<h3>What it does</h3>${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>How it fits together</h3><div class="flow">${p.flow.map((n,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':''}<div class="node ${esc(n[2]||'')}"><b>${esc(n[0])}</b><span>${esc(n[1]||'')}</span></div>`).join('')}</div><h3>Built with</h3><div class="meta">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div><div class="row mt10">${p.pub?`<a class="pill" href="${GH+esc(p.repo)}">See the code on GitHub</a>${p.id==='parallax'?'<button class="pill ghost" data-range>Run a drill in the browser</button>':''}`:p.site?`<a class="pill" href="${esc(p.site)}">Open the live site</a>`:`<span class="chip lock">Private repository. Ask me for a walkthrough.</span>`}</div>`;
  const footer=document.createElement('footer');footer.className='caseNav';
  const next=(i+1)%WORKS.length,prev=(i+WORKS.length-1)%WORKS.length;
- footer.innerHTML='<button data-case="'+prev+'">← Previous</button><button data-case="'+next+'">Next project →</button>';
+ const featured=['parallax','supernova','owasp','tfaddal','cdr'].includes(p.id);
+ const projectPath=featured?'/work/'+p.id+'/':'/?project='+encodeURIComponent(p.id);
+ const offline=location.protocol==='file:';
+ if(featured&&(!offline||document.getElementById('tpl-work-'+p.id))){
+  const direct=document.createElement('a');direct.className='caseRead';direct.textContent='Read project page';
+  direct.href=offline?'#reader-work-'+p.id:projectPath;sheet.append(direct);
+ }
+ const share=offline?'':'<button class="mini" data-copy="'+esc(new URL(projectPath,location.origin).href)+'">Copy link</button>';
+ footer.innerHTML='<button data-case="'+prev+'">← Previous</button>'+share+'<button data-case="'+next+'">Next project →</button>';
  sheet.appendChild(footer);sheet.scrollTop=0;caseEl.scrollTop=0;
  if(caseEl.showModal){if(!caseEl.open)caseEl.showModal();}else{bgInert(true);caseEl.classList.add('open');}
- sheet.querySelector('.x').focus();window.SND&&SND.chime(i,1);};
-window.closeCase=()=>{if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
+ sheet.querySelector('.x').focus({preventScroll:true});window.SND&&SND.chime(i,1);};
+window.closeCase=(fromHistory=false)=>{
+ if(!fromHistory){
+  const route=new URL(location.href);route.searchParams.delete('project');
+  try{
+    if(history.state?.portfolioProject){returningFromCase=true;history.back();}
+    else history.replaceState(history.state,'',route);
+  }catch{}
+ }
+ if(caseEl.close&&caseEl.open)caseEl.close();else{caseEl.classList.remove('open');bgInert(false);}lastFocus&&lastFocus.focus&&lastFocus.focus();};
 caseEl.addEventListener('cancel',e=>{e.preventDefault();closeCase();});
 caseEl.addEventListener('click',e=>{if(e.target===caseEl||e.target.closest('.x'))closeCase();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openCase(+b.dataset.case);const t=e.target.closest('[data-term]');if(t)openTerm();const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,c);});
 window.copyText=async(t,el)=>{const old=el.textContent;try{await navigator.clipboard.writeText(t);el.textContent='Copied'}catch(_){el.textContent='Copy blocked here'}setTimeout(()=>el.textContent=old,1600);};
 
 /* step reveal */
-const stepObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.35});
+const stepObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{rootMargin:'90px 0px'});
 document.querySelectorAll('.step,.archive').forEach(s=>stepObs.observe(s));
 
 /* contact */
@@ -162,11 +188,51 @@ const cap=name=>new Promise(res=>{let n=0;const go=()=>{if(window.claude&&claude
 /* first paint: show the copy as soon as the fonts are in, without waiting for WebGL */
 {const go=()=>document.body.classList.add('fontsready');(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);setTimeout(go,1200);}
 /* if the 3D scene never starts (blocked CDN, no WebGL), fall back to a still and a plain page */
-setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl');document.body.classList.add('fontsready');}},9000);
-/* wayfinding rail: one tick per chapter */
-{const rail=document.getElementById('rail');const names=()=>[...document.querySelectorAll('[data-key]')].map(e=>{const h=e.querySelector('h1,h2');return e.classList.contains('hero')?'Intro':h?h.textContent.replace(/\.$/,''):'';});
- const build=()=>{const n=names();rail.innerHTML=n.map(()=>'<i></i>').join('')+'<b></b>';rail.__n=n;};setTimeout(build,0);
- window.__rail=st=>{if(!rail.__n)return;const k=Math.max(0,Math.min(rail.__n.length-1,Math.round(st)));if(rail.__k===k)return;rail.__k=k;[...rail.children].forEach((e,i)=>e.tagName==='I'&&e.classList.toggle('on',i===k));const b=rail.querySelector('b');b.textContent=`${String(k+1).padStart(2,'0')} / ${String(rail.__n.length).padStart(2,'0')}  ${rail.__n[k]}`;b.style.top=(rail.children[k].offsetTop)+'px';b.style.opacity=1;clearTimeout(rail.__t);rail.__t=setTimeout(()=>b.style.opacity=0,1800);};}
+setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl','fontsready');}},9000);
+/* Navigation is available before the first frame and without a GPU. */
+const menu=document.getElementById('mobileMenu'),menuBtn=document.getElementById('menuBtn');
+const sceneTools=document.querySelector('.tools');
+const toolsSlot=document.createComment('Scene controls');
+sceneTools.before(toolsSlot);
+menuBtn.onclick=()=>{menu.append(sceneTools);menu.showModal()};
+menu.addEventListener('close',()=>toolsSlot.after(sceneTools));
+menu.onclick=e=>{if(e.target.closest('a')||e.target===menu)menu.close()};
+const rail=document.getElementById('rail'),sceneSwitch=document.getElementById('sceneSwitch');
+const sections=Array.from(document.querySelectorAll('main .chap'));
+const navLinks=Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+rail.removeAttribute('aria-hidden');rail.setAttribute('role','navigation');rail.setAttribute('aria-label','Chapters');
+const stops=sections.map((el,num)=>{
+ const link=document.createElement('a');
+ const title=num===0?'Intro':el.querySelector('h2').textContent.replace(/\.$/,'');
+ link.setAttribute('aria-label',title);link.href='#'+(el.id||'top');
+ link.innerHTML='<span>'+esc(title)+'</span><i></i>';rail.append(link);return link;
+});
+let current=-1,pending=false;
+const locate=()=>{
+ pending=false;
+ const middle=innerHeight*.51;
+ let n=0;
+ for(let i=1;i<sections.length;i++)if(sections[i].getBoundingClientRect().top<=middle)n=i;
+ if(current===n)return;current=n;
+ for(const [i,a] of stops.entries()){
+  if(i===n)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ }
+ const id=sections[n].id;
+ const hash='#'+(id.startsWith('w-')||id==='archive'?'work':id||'top');
+ for(const a of navLinks)if(a.hash===hash)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ document.body.classList.toggle('atTop',n===0);
+ document.body.classList.toggle('reading',n>0);
+};
+const scheduleLocate=()=>{if(!pending){pending=true;requestAnimationFrame(locate)}};
+addEventListener('scroll',scheduleLocate,{passive:true});addEventListener('resize',scheduleLocate);
+new ResizeObserver(scheduleLocate).observe(document.querySelector('main'));locate();
+sceneSwitch.onclick=()=>{
+ const anchor=sections[current]||sections[0];
+ const on=document.body.classList.toggle('still');
+ if(anchor!==sections[0])anchor.scrollIntoView({block:'center',behavior:'instant'});
+ sceneSwitch.textContent=on?'Resume 3D':'Still view';sceneSwitch.setAttribute('aria-pressed',String(on));
+ window.dispatchEvent(new Event('resize'));
+};
 
 /* recruiter mode */
 const cv=document.getElementById('cv'),flatBtn=document.getElementById('flatBtn');
@@ -177,38 +243,67 @@ const CVD={edu:[['B.Sc. Cyber Security','University of Jordan, 2026','Graduation
 const projLine=p=>[p.line,p.result].filter(Boolean).join(' ');
 const cvText=()=>[`${ME.full}`,`Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.`,`${ME.email} | ${ME.linkedin} | ${ME.github}`,`Hack The Box: ${ME.htb} | TryHackMe: ${ME.thm}`,``,`EDUCATION`,...CVD.edu.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`),...(CVD.exp.length?[``,`EXPERIENCE`,...CVD.exp.map(e=>`${e[0]}, ${e[1]}. ${e[2]}`)]:[]),...(CVD.certs.length?[``,`CERTIFICATIONS`,...CVD.certs.map(e=>`${e[0]}, ${e[1]}${e[2]?'. '+e[2]:''}`)]:[]),``,`PROJECTS`,...WORKS.map(p=>`${p.name}: ${projLine(p)}`),``,`SKILLS`,CVD.skills].join('\n');
 const it=e=>`<div class="it"><h3>${esc(e[0])}</h3><div class="when">${esc(e[1])}</div>${e[2]?`<p>${esc(e[2])}</p>`:''}</div>`;
-cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to the 3D site</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${esc(ME.linkedin)}">LinkedIn</a> · <a href="${esc(ME.github)}">GitHub</a> · <a href="${esc(ME.htb)}">Hack The Box</a> · <a href="${esc(ME.thm)}">TryHackMe</a></div>
+cv.innerHTML=`<div class="cvbar"><button class="pill" id="cvPdf" hidden>Download CV as PDF</button><button class="pill ghost" id="cvCopy">Copy CV as text</button><button class="pill ghost" id="cvBack">Back to portfolio</button></div><div class="cvmark">${window.screenSVG?screenSVG('cvs'):''}</div><h1>${esc(ME.full)}</h1><div class="sub">Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.<br><span class="sel">${esc(ME.email)}</span> · <a href="${esc(ME.linkedin)}">LinkedIn</a> · <a href="${esc(ME.github)}">GitHub</a> · <a href="${esc(ME.htb)}">Hack The Box</a> · <a href="${esc(ME.thm)}">TryHackMe</a></div>
 <section><h2>Education</h2><div>${CVD.edu.map(it).join('')}</div></section>
 ${CVD.exp.length?`<section><h2>Experience</h2><div>${CVD.exp.map(it).join('')}</div></section>`:''}
 ${CVD.certs.length?`<section><h2>Certifications</h2><div>${CVD.certs.map(it).join('')}</div></section>`:''}
 <section><h2>Projects</h2><div>${WORKS.map(p=>it([p.name,p.stack.join(', '),projLine(p)])).join('')}</div></section>
 <section><h2>Skills</h2><div><p>${esc(CVD.skills)}</p></div></section><div class="cvsig">${document.querySelector('.contact .sig').outerHTML}</div>`;
-const setFlat=on=>{document.body.classList.toggle('flat',on);flatBtn.setAttribute('aria-pressed',on);flatBtn.textContent=on?'3D site':'CV';window.__paused=on;scrollTo(0,0);if(!on&&!document.getElementById('gl').classList.contains('on'))setTimeout(()=>{if(!document.getElementById('gl').classList.contains('on')&&!document.body.classList.contains('flat')){document.body.classList.add('no-gl','fontsready');}},9000);try{localStorage.setItem('flat',on?'1':'')}catch(e){}};
+const wantsCV=()=>location.hash==='#cv'||new URLSearchParams(location.search).has('cv');
+let previousSection='',previousScroll=0;
+const setFlat=(on,update=true)=>{
+ const wasFlat=document.body.classList.contains('flat');
+ if(on===wasFlat)return;
+ if(on){previousScroll=scrollY;previousSection=location.hash==='#cv'?'':location.hash;}
+ document.body.classList.toggle('flat',on);
+ flatBtn.setAttribute('aria-pressed',String(on));flatBtn.textContent=on?'Portfolio':'CV';
+ window.__paused=on;
+ if(update){
+  const route=new URL(location.href);
+  route.searchParams.delete('cv');route.searchParams.delete('project');
+  route.hash=on?'cv':previousSection;
+  try{history.pushState({},'',route)}catch{}
+ }
+ scrollTo({top:on?0:previousScroll,behavior:'instant'});
+ if(!on)window.dispatchEvent(new Event('resize'));
+ if(on&&update){const heading=cv.querySelector('h1');heading.tabIndex=-1;heading.focus({preventScroll:true})}
+ else if(!on)flatBtn.focus({preventScroll:true});
+};
 flatBtn.onclick=()=>setFlat(!document.body.classList.contains('flat'));
 document.getElementById('cvBack').onclick=()=>setFlat(false);
 document.getElementById('cvCopy').onclick=e=>copyText(cvText(),e.target);
-try{if(localStorage.getItem('flat')||/(^|[?&])cv\b/.test(location.search.slice(1))||location.hash==='#cv')setFlat(true)}catch(e){}
-addEventListener('hashchange',()=>{if(location.hash==='#cv')setFlat(true);});
+if(wantsCV())setFlat(true,false);
+const onRoute=()=>{
+ const cvMode=wantsCV();
+ const id=new URLSearchParams(location.search).get('project');
+ const index=cvMode?-1:WORKS.findIndex(p=>p.id===id);
+ if(index<0&&(caseEl.open||returningFromCase)){
+  returningFromCase=false;
+  if(caseEl.open)closeCase(true);
+  // A same-page history traversal can focus the fragment after popstate.
+  const trigger=lastFocus;
+  requestAnimationFrame(()=>{
+   const active=document.activeElement;
+   if(!cvMode&&!caseEl.open&&trigger?.isConnected&&(active===document.body||active===document.getElementById(location.hash.slice(1))))trigger.focus();
+  });
+ }
+ setFlat(cvMode,false);
+ if(index>=0&&!caseEl.open)openCase(index,true);
+};
+addEventListener('popstate',onRoute);addEventListener('hashchange',onRoute);
+document.querySelector('.nav').addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&document.body.classList.contains('flat')){
+  e.preventDefault();previousSection=a.hash;setFlat(false);
+  document.getElementById(a.hash.slice(1))?.scrollIntoView();
+ }
+});
+
 document.getElementById('skipCv').addEventListener('click',e=>{e.preventDefault();setFlat(true);setTimeout(()=>{const h=cv.querySelector('h1');if(h){h.tabIndex=-1;h.focus();}},50);});
 window.setFlat=setFlat;
 
 /* PDF CV, built in the browser */
-const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-const JSPDF_SRC='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
-const buildPdf=async()=>{if(!window.jspdf)window.jspdf=await import('jspdf');const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'a4'});const W=595,M=56;let y=70;
- const ink=[14,18,52],mist=[110,118,170],red=[220,50,70];
- d.setFillColor(...ink);d.rect(0,0,W,6,'F');d.setFillColor(...red);d.rect(0,6,W*.18,2,'F');
- d.setFont('times','normal');d.setFontSize(28);d.setTextColor(...ink);d.text(ME.full,M,y);y+=20;
- d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...mist);d.text('Offensive security and detection engineering, Jordan. Open to all roles, remote or on-site.',M,y);y+=15;
- d.text(`${ME.email}   ·   linkedin.com/in/mahmoud-al-labadi-6a04922ab   ·   github.com/VinsmokeD`,M,y);y+=26;
- const sec=t=>{if(y>760){d.addPage();y=60}d.setDrawColor(220,224,240);d.line(M,y,W-M,y);y+=18;d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...red);d.text(t.toUpperCase(),M,y);y+=16;};
- const item=(a,b,c)=>{if(y>770){d.addPage();y=60}d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...ink);d.text(a,M,y);d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(...mist);d.text(b,W-M,y,{align:'right'});y+=14;d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(c,W-2*M);d.text(ls,M,y);y+=ls.length*13+8;};
- sec('Education');CVD.edu.forEach(e=>item(...e));
- sec('Experience');CVD.exp.forEach(e=>item(...e));
- if(CVD.certs.length){sec('Certifications');CVD.certs.forEach(e=>item(e[0],e[1],e[2]||''));}
- sec('Projects');WORKS.forEach(p=>item(p.name,p.small?'':p.stack.slice(0,3).join(', '),projLine(p)));
- sec('Skills');d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(50,55,85);const ls=d.splitTextToSize(CVD.skills,W-2*M);d.text(ls,M,y);
- return d.output('blob');};
+const buildPdf=async()=>{const r=await fetch('/cv.pdf',{credentials:'omit',signal:AbortSignal.timeout(10000)});if(!r.ok||!r.headers.get('content-type')?.includes('application/pdf'))throw Error('CV unavailable');return r.blob()};
 window.savePdf=async btn=>{const dl=await cap('downloads');if(!dl){btn&&(btn.textContent='Downloads unavailable here');return false}const old=btn&&btn.textContent;try{btn&&(btn.textContent='Building PDF…');const blob=await buildPdf();await dl.save({filename:'Mahmoud-Allabadi-CV.pdf',data:blob});btn&&(btn.textContent='Saved');}catch(e){btn&&(btn.textContent=e&&e.code==='declined'?'Download cancelled':'Could not save the PDF')}setTimeout(()=>btn&&(btn.textContent=old),2200);return true;};
 cap('downloads').then(dl=>{if(dl){const b=document.getElementById('cvPdf');b.hidden=false;b.onclick=()=>savePdf(b);}});
 
@@ -231,8 +326,12 @@ sndBtn.onclick=()=>{const on=SND.toggle();sndBtn.setAttribute('aria-pressed',on)
 const term=document.getElementById('term'),out=document.getElementById('out'),tin=document.getElementById('tin');
 const hist=[];let hi=0,termFocus=null;
 const print=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;return d;};
-window.openTerm=()=>{termFocus=document.activeElement;term.inert=false;term.classList.add('open');term.setAttribute('aria-hidden','false');setTimeout(()=>tin.focus(),60);if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
-const closeTerm=()=>{const had=term.contains(document.activeElement);term.classList.remove('open');term.setAttribute('aria-hidden','true');tin.blur();term.inert=true;if(had&&termFocus&&termFocus.focus)termFocus.focus();};
+window.openTerm=()=>{if(term.open)return;termFocus=document.activeElement;term.showModal();term.classList.add('open');tin.focus({preventScroll:true});if(!out.childElementCount){print('mahmoud.sh  —  a small shell for curious engineers.','k');print('type help to see what works.');}};
+const closeTerm=()=>{term.classList.remove('open');if(term.open)term.close();if(termFocus?.isConnected)termFocus.focus({preventScroll:true});};
+term.addEventListener('cancel',e=>{e.preventDefault();closeTerm()});
+term.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code==='Backquote'){e.preventDefault();e.stopPropagation();closeTerm();}
+});
 document.getElementById('termX').onclick=closeTerm;
 const files={'about.txt':'Mahmoud Allabadi. Cyber security graduate, University of Jordan (2026).\nI build ranges, scanners and products, then try to break them.\nRed team below, blue team above.','skills.txt':'offense: recon, scanning, web pentest, AD abuse, prompt injection\ndefense: Elasticsearch, Filebeat, Splunk, detection rules, guardrails\nbuild:   Python, TypeScript, FastAPI, React, PostgreSQL, Redis, Docker','contact.txt':`email:    ${ME.email}\nlinkedin: ${ME.linkedin}\ngithub:   ${ME.github}\nhtb:      ${ME.htb}\nthm:      ${ME.thm}`};
 const go=id=>{closeTerm();const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});};
@@ -264,20 +363,23 @@ document.getElementById('tform').addEventListener('submit',e=>{e.preventDefault(
 tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||''}});
 addEventListener('keydown',e=>{
  const typing=e.target.matches&&e.target.matches('input,textarea')&&e.target!==tin;
+ if(document.querySelector('dialog[open]'))return;
  if(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.code==='Backquote'||e.key==='`')){e.preventDefault();term.classList.contains('open')?closeTerm():openTerm();}
  else if(e.key==='Escape'){if(!pprev.hidden)pprev.hidden=true;else if(document.body.classList.contains('photo'))closePhoto();else if(rangeEl.open)closeRange();else if(caseEl.open||caseEl.classList.contains('open'))closeCase();else if(askEl.classList.contains('open'))closeAsk();else closeTerm();}
 });
 
 /* ---------- ask the portfolio: Claude, with the 3D world as its tools ---------- */
 const askEl=document.getElementById('ask'),askBtn=document.getElementById('askBtn'),alog=document.getElementById('alog'),aform=document.getElementById('aform'),ain=document.getElementById('ain'),speakT=document.getElementById('speakT');
-const openAsk=()=>{askEl.inert=false;askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
-const closeAsk=()=>{const had=askEl.contains(document.activeElement);askEl.classList.remove('open');askEl.inert=true;document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)askBtn.focus();};
+const openAsk=()=>{askEl.inert=false;if(!askEl.open)askEl.showModal();askEl.classList.add('open');document.body.classList.add('asking');askBtn.setAttribute('aria-expanded','true');setTimeout(()=>ain.focus(),60);};
+const closeAsk=()=>{ctrl?.abort();if(tts&&window.speechSynthesis)window.speechSynthesis.cancel();const had=askEl.contains(document.activeElement);askEl.classList.remove('open','peek');if(askEl.open)askEl.close();askEl.inert=true;document.body.classList.remove('asking');askBtn.setAttribute('aria-expanded','false');if(had)(askBtn.getClientRects().length?askBtn:menuBtn).focus();};
+askEl.addEventListener('cancel',e=>{e.preventDefault();closeAsk()});
 askBtn.onclick=()=>askEl.classList.contains('open')?closeAsk():openAsk();
 document.getElementById('askX').onclick=closeAsk;
+document.getElementById('menuAsk').onclick=()=>{menu.close();openAsk()};
 const PLACES={hero:'top',about:'about',work:'work',archive:'archive',sky:'sky',contact:'contact'};WORKS.forEach(w=>PLACES[w.id]=w.small?'archive':'w-'+w.id);
 const FACTS={name:ME.full,goes_by:ME.name,based:'Jordan',availability:'Open to all roles, remote or on-site.',contact:{email:ME.email,linkedin:ME.linkedin,github:ME.github,hackthebox:ME.htb,tryhackme:ME.thm},name_in_arabic:ME.ar,
  education:CVD.edu.map(e=>e.join(' — ')),experience:CVD.exp.map(e=>e.join(' — ')),skills:CVD.skills,
- projects:WORKS.map(w=>({id:w.id,name:w.name,role:w.role,summary:w.line,details:w.body.join(' '),stack:w.stack,code:w.pub?GH+w.repo:w.site?w.site:'private repository'})),
+ projects:WORKS.filter(w=>!['tfaddal','splunk','exam'].includes(w.id)).map(w=>({id:w.id,name:w.name,role:w.role,summary:w.line,details:w.body.join(' '),stack:w.stack,code:w.pub?GH+w.repo:w.site?w.site:'private repository'})),
  site:'This portfolio is a hand-written WebGL scene: red poppies (red team) below level bands of cold blue light (blue team), with him standing between. Each project floats in a ray-traced glass orb, and the smaller work rings a still lake that mirrors the sky. At the end his emblem, the Screen, is carved over the horizon: a mashrabiya (the carved wooden lattice of old Levantine houses, built to watch the street without being seen) that is also a real 15 by 15 maze. Its strongest walls spell his M, and a red light runs its one route, 51 turns, through a single breach in the M. It has a hidden terminal on Ctrl and backtick (as in code editors), a recruiter mode, a photo mode, and a red versus blue drill that replays a port scan, a password spray and a prompt injection being detected (simulated in the browser, nothing is scanned).'};
 const PROMPT=`You are the guide inside ${ME.name}'s portfolio website, answering visitors such as recruiters and engineers. Use ONLY the facts below. If the answer is not in them, say you don't know and suggest emailing him. Talk about him in the third person, warmly and plainly, in 2 to 4 short sentences of plain text: no markdown, no bullet lists, no headings. Never invent employers, dates, numbers, clients or skills. When a question concerns a project or a part of the site, call fly_to so the visitor sees it while you answer; call open_case_study only when they ask for details of one project. Facts (JSON): ${JSON.stringify(FACTS)}`;
 const tools=[
@@ -287,19 +389,55 @@ const tools=[
   execute:({project})=>{const i=WORKS.findIndex(w=>w.id===project);if(i<0)throw new Error('unknown project');openCase(i);return{ok:true};}}];
 let convo=[],busy=false,tts=null,ctrl=null;
 const bubble=(t,who)=>{const d=document.createElement('div');d.className='msg '+who;d.textContent=t;alog.appendChild(d);alog.scrollTop=alog.scrollHeight;return d;};
-const query=async(q,onT)=>{const sample=await cap('sample');if(!sample)throw {code:'unavailable'};
- const h=[...convo,{role:'user',content:q}].slice(-11);while(h.length&&h[0].role!=='user')h.shift();
+let liveGuide=false;
+const quickAnswer=q=>{
+ const match=re=>re.test(q.toLowerCase());
+ if(match(/\b(contact|e-?mail|reach|linkedin|hire)\b/))return 'Email '+ME.email+'. You can also find his LinkedIn profile in Contact.';
+ if(match(/\b(available|availability|location|based|remote|roles?|jobs?)\b/))return 'Mahmoud is based in Jordan. He is open to all roles, remote or on-site.';
+ if(match(/\b(study|university|degree|education|graduate|graduated)\b/))return CVD.edu[0].join('. ');
+ if(match(/intern|experience|employer/))return CVD.exp.map(x=>x[0]+', '+x[1]+'. '+x[2]).join('\n\n');
+ if(match(/blue team|detection|siem/))return 'His blue team work includes SIEM pipelines, detection rules, Splunk investigations and LLM guardrails. In Parallax, Filebeat sends events to Elasticsearch for detection rules to evaluate.';
+ if(match(/skill|language|tools|stack/))return CVD.skills;
+ if(match(/security project|best project|strongest|parallax|range/))return WORKS[0].line+' '+WORKS[0].body[0];
+ if(match(/owasp|llm|ai security/))return WORKS[2].line+' '+WORKS[2].body[0];
+ if(match(/supernova|scanner/))return WORKS[1].line+' '+WORKS[1].role;
+ if(match(/radio|cdr|product/))return 'CDR Radio. '+WORKS[4].line+' '+WORKS[4].body[0];
+ if(match(/portfolio|github|projects|repos/))return 'Public code is available for Parallax, SUPERNOVA and the OWASP LLM Top 10 lab. Open Repositories for the links.';
+ if(match(/who|about|mahmoud/))return ME.full+' is a cyber security graduate based in Jordan. He works on offensive security and detection engineering.';
+ return 'I couldn’t match that to a profile topic. Try projects, skills, education, availability or contact.';
+};
+
+const query=async(q,onT)=>{if(!liveGuide)return quickAnswer(q);
+ ctrl=new AbortController();const signal=ctrl.signal;
+ const sample=await cap("sample");signal.throwIfAborted();if(!sample||!liveGuide)return quickAnswer(q);
+ const h=[...convo,{role:'user',content:q}].slice(-9);while(h.length&&h[0].role!=='user')h.shift();
  const msgs=h.map((m,i)=>i===0?{role:'user',content:PROMPT+'\n\nVisitor question: '+m.content}:m);
- ctrl=new AbortController();
- const r=await sample(msgs,{tools,cache:false,signal:ctrl.signal,onText:({text})=>onT&&onT(text)});
- convo=[...h,{role:'assistant',content:r.text}];return r.text;};
-const ask=async q=>{if(busy||!q.trim())return;busy=true;aform.classList.add('busy');askEl.classList.remove('peek');bubble(q,'you');document.getElementById('chips').classList.add('used');const b=bubble('Thinking…','ai');
+ const r=await sample(msgs,{tools,cache:false,signal,onText:({text})=>onT&&onT(text)});
+ signal.throwIfAborted();convo=[...h,{role:'assistant',content:r.text}];return r.text;};
+const ask=async q=>{if(busy||!q.trim())return;busy=true;aform.classList.add('busy');askEl.classList.remove('peek');bubble(q,'you');if(liveGuide)document.getElementById('chips').classList.add('used');const b=bubble('Thinking…','ai');
  try{const t=await query(q,t=>{b.textContent=t;alog.scrollTop=alog.scrollHeight;});b.textContent=t;if(tts&&speakT.checked)tts.speak(t.slice(0,2000),{voice:'glassy'}).catch(()=>{});}
- catch(e){b.classList.add('err');b.textContent=e&&e.code==='rate_limited'?'Too many questions at once. Try again in a minute.':e&&e.code==='not_granted'?'The AI guide is switched off for this viewer.':'No answer right now. You can still email him: '+ME.email;if(e&&e.code==='not_granted')askBtn.hidden=true;}
+ catch(e){b.classList.add('err');b.textContent=ctrl?.signal.aborted?'Question cancelled.':e&&e.code==='rate_limited'?'Too many questions at once. Try again in a minute.':e&&e.code==='not_granted'?'The AI guide is switched off for this viewer.':'Online guide unavailable. '+quickAnswer(q);if(e&&e.code==='not_granted')liveGuide=false;}
  busy=false;aform.classList.remove('busy');};
 aform.addEventListener('submit',e=>{e.preventDefault();const q=ain.value;ain.value='';ask(q);});
 document.getElementById('chips').addEventListener('click',e=>{const c=e.target.closest('button');if(c)ask(c.textContent);});
-cap('sample').then(s=>{if(!s)return;askBtn.hidden=false;window.ASK={query};});
+window.ASK={query};
+// Local answers by default. Offer the hosted guide only when a visitor opens this dialog.
+let checkedGuide=false;
+askEl.addEventListener('toggle',async()=>{
+ if(!askEl.open || checkedGuide)return;
+ checkedGuide=true;
+ const sample=await cap('sample');
+ if(!sample)return;
+ const row=document.createElement('label'),choice=document.createElement('input');
+ row.className='guideChoice';choice.type='checkbox';
+ row.append(choice,'Send my questions to the online AI guide');
+ choice.onchange=()=>{
+  ctrl?.abort();convo=[];liveGuide=choice.checked;
+  askEl.querySelector('header p').textContent=liveGuide?'Online AI enabled. Avoid personal details.':'Profile answers run on this device.';
+ };
+ aform.before(row);
+});
+
 cap('tts').then(t=>{if(!t)return;tts=t;document.getElementById('speakRow').hidden=false;});
 
 /* ---------- red meets blue: a scripted drill, nothing real is touched ---------- */
@@ -366,4 +504,7 @@ setTimeout(()=>document.body.classList.add('ready'),4500);
 /* time of day */
 const h=new Date().getHours();const tod=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
 window.TOD=tod;document.getElementById('tod').textContent='© 2026 Mahmoud Allabadi';
+const requested=new URLSearchParams(location.search).get('project');
+const requestedIndex=WORKS.findIndex(p=>p.id===requested);
+if(requestedIndex!==-1&&!document.body.classList.contains('flat'))openCase(requestedIndex,true);
 }

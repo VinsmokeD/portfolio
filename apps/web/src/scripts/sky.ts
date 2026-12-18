@@ -1,3 +1,4 @@
+import { fetchJson } from "./publicData.ts";
 /**
  * Live GitHub code sky: hydrates window.REPOS and the 3D constellation from GET /api/sky,
  * merging with the static fallback so nulls before the first cron never erase metadata.
@@ -70,9 +71,8 @@ export function formatSkyCaption(at: string | null, hasLiveData: boolean): strin
 
 export async function syncLiveSky(): Promise<void> {
   try {
-    const res = await fetch("/api/sky", { headers: { accept: "application/json" } });
-    if (!res.ok) return;
-    const body = (await res.json()) as { stars?: SkyStar[]; at?: string | null };
+    const body = await fetchJson<{ stars?: SkyStar[]; at?: string | null }>("/api/sky");
+    if (!body) return;
     if (!Array.isArray(body.stars) || !body.stars.length) return;
     const fallback = Array.isArray(window.REPOS) ? window.REPOS : [];
     const { repos, hasLiveData } = mergeSkyRepos(body.stars, fallback);

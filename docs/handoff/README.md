@@ -1,6 +1,6 @@
 # Handoff: start here
 
-This project was built with Claude (7 to 8 Dec 2026) and continues in Google Antigravity from 8 Dec 2026.
+Start with [the v16 overview](V16.md) for current behavior, test results and maintenance steps. The table below also links to the project history.
 
 | Read                               | For                                                                                                                                                               |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

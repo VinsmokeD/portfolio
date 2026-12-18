@@ -1,0 +1,32 @@
+---
+import { profile } from "@allabadi/content";
+import Base from "../../layouts/Base.astro";
+import "../../styles/pages.css";
+---
+<Base translationPath="/privacy/" title="Privacy | Mahmoud Allabadi" description="How this portfolio handles browsing, questions, challenge entries and security events.">
+<main class="paper reading">
+  <nav class="paper-links" aria-label="Site navigation">
+    <a class="home-link" href="/"><img src="/icons/favicon.svg" width="28" height="28" alt="" />Portfolio</a>
+    <a href="/profile/">Text version</a>
+    <a href="/ar/privacy/" lang="ar">العربية</a>
+  </nav>
+  <header class="intro"><p class="caption">16 December 2026</p><h1>Privacy</h1>
+    <p class="lede">You can browse the <a href="/profile/">text profile</a>, read project pages and download my CV without running JavaScript or starting a session.</p>
+  </header>
+  <section><h2>Browsing</h2>
+    <p>The site loads fonts and artwork from its own domain. It includes no advertising or analytics scripts. Cloudflare handles network requests and may process IP addresses and request details to deliver and protect the site. External links open sites with their own privacy practices.</p>
+    <p>The interactive version requests project, training and activity updates as you reach those sections. Switching tabs clears the visible activity line. The portfolio uses a daily changing code derived from an IP address for rate limits. It does not write raw IP addresses to its application database.</p>
+  </section>
+  <section><h2>Questions and verification</h2>
+    <p>Profile answers start on your device. If you enable online AI, the guide sends your question and recent conversation to this site and its configured AI provider, Cloudflare Workers AI or Anthropic. The application does not save chat transcripts to its database. Provider processing and retention may differ. Please leave out sensitive details.</p>
+    <p>Online questions and challenge submissions use Cloudflare Turnstile to check for automated traffic. Successful verification sets a signed session cookie for up to 30 minutes. To clear it sooner, remove this site's cookies in your browser. Close the tab to discard the conversation. Optional spoken answers use your device's speech service, which may be online.</p>
+  </section>
+  <section><h2>Public challenges</h2>
+    <p>A correct submission adds your nickname, challenge number and solve date to the public results. The database keeps the solve time for ordering. Entries stay until removed. Use a nickname and email me if you want an entry taken down.</p>
+  </section>
+  <section><h2>Security events</h2>
+    <p>Requests to a short list of decoy addresses can add an event category and the hour to the activity display. The application records no location for new events. An hourly cleanup removes events older than 24 hours. If the cleanup is delayed, old entries can remain in storage until it runs again.</p>
+  </section>
+  <footer class="paper-links"><a href={"mailto:"+profile.email}>{profile.email}</a><a href="/">Back to portfolio</a></footer>
+</main>
+</Base>

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
-import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
+import { refreshIfDue } from "../lib/refresh.ts";
 
 /**
  * Live presence: Discord status and activity, and what he is listening to.
@@ -132,6 +132,7 @@ async function getJson<T>(url: string, ms = 2500): Promise<T | null> {
     const res = await fetch(url, {
       headers: { "user-agent": "allabadi-portfolio", accept: "application/json" },
       signal: AbortSignal.timeout(ms),
+      redirect: "error",
     });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
@@ -150,18 +151,21 @@ export async function loadPresence(env: Env): Promise<Presence> {
         )
       : null,
   ]);
+  if (env.DISCORD_USER_ID && (!lanyard?.success || !STATUSES.has(lanyard.data?.discord_status ?? ""))) {
+    return hidden();
+  }
   return shapePresence(lanyard?.success ? lanyard.data : null, lastfm?.recenttracks?.track?.[0] ?? null);
 }
 
 const FRESH_MS = 20_000;
+const hidden = (): Presence => ({ status: "hidden", doing: null, listening: null, at: new Date().toISOString() });
 
-/** Upstreams are called at most once per 20 seconds, whatever the traffic. */
 export const presence = new Hono<AppEnv>().get("/", async (c) => {
-  const snap = await readSnapshot<Presence>(c.env.DB, "presence");
-  let value = snap?.value;
-  if (!snap || Date.now() - snap.updatedAt > FRESH_MS) {
-    value = await loadPresence(c.env);
-    c.executionCtx.waitUntil(writeSnapshot(c.env.DB, "presence", value));
-  }
-  return c.json(value, 200, { "cache-control": "public, max-age=20" });
+  const env = c.env;
+  const enabled = env.DISCORD_USER_ID || (env.LASTFM_USER && env.LASTFM_API_KEY);
+  // No configured feed means zero D1 reads or writes. Never replay stale personal activity.
+  const value = enabled
+    ? await refreshIfDue(env.DB, "presence:v2", FRESH_MS, () => loadPresence(env), hidden()).catch(hidden)
+    : hidden();
+  return c.json(value, 200, { "cache-control": "private, no-store" });
 });

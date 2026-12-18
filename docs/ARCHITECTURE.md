@@ -1,104 +1,128 @@
-# Architecture
+# Mahmoud Allabadi · Portfolio architecture
 
-The portfolio is one Cloudflare Worker that serves a static Astro site and a small API from the same origin.
-Everything runs on free tiers. When a free limit is reached, requests fail; nothing is ever billed,
-because no payment method is on file.
+The [v16 handoff](handoff/V16.md) covers the interactive panels, route map, offline build and local checks. The diagram shows where a visitor request can go. Each reader page has its own URL and works with scripts disabled.
 
-```
- visitor ──HTTPS──▶ Cloudflare edge ──▶ Worker "allabadi"
-                                         ├─ static assets (apps/web/dist)   ← Astro build, _headers CSP
-                                         ├─ /api/*  (Hono, apps/api)
-                                         │    ├─ session   Turnstile → signed 30 min cookie
-                                         │    ├─ ask       AI guide (Workers AI, free) ──▶ fly_to actions
-                                         │    ├─ sky       GitHub repos, allow-listed, snapshot hourly (D1)
-                                         │    ├─ presence  Discord (Lanyard) + Last.fm, snapshot 20 s (D1)
-                                         │    ├─ training  HTB + THM stats, snapshot hourly (D1), cron-only upstream
-                                         │    ├─ ctf       hashed flags → hall of fame (D1)
-                                         │    ├─ attacks   honeypot probes → attack map (D1)
-                                         │    └─ security/score  grades our own headers
-                                         ├─ honeypot paths (/.env, /wp-login.php …) → attack map
-                                         ├─ Rate Limiting bindings  per-IP limits (probes, sessions, questions)
-                                         ├─ Durable Object "Limiter"  per-session limit and the daily AI budget
-                                         └─ cron (hourly)  refresh sky and training, prune old events
+```mermaid
+flowchart TD
+  Visit[Visitor] --> Static[Static assets]
+  Static --> Text[English and Arabic pages]
+  Static --> Home[Interactive home]
+  Home --> Scene[3D or still artwork]
+  Home --> Local[Local guide]
+  Home -->|Visible chapter| Read[Public API]
+  Local -->|Explicit opt-in| Session[Verified session]
+  Session -->|Allowed request| Model[Optional provider]
+  Read --> Data[(D1 snapshots)]
+  Jobs[Scheduled refresh] --> Data
+  Session --> Limits[Rate limits and counters]
 ```
 
-## Repository
+## What ships
 
-| Path               | What it is                                                                                               |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `apps/web`         | Astro 7 static site. The 3D scene is the design artifact, imported as-is by `scripts/import-legacy.mjs`. |
-| `apps/api`         | The Worker: Hono routes, the `Limiter` Durable Object, D1 migrations, tests that run inside workerd.     |
-| `packages/content` | The single source of truth about Mahmoud: profile, projects, repo allow-list, the guide's fact sheet.    |
-| `infra/tofu`       | OpenTofu for what Wrangler does not own: Turnstile widget, and DNS/TLS/WAF once a domain exists.         |
-| `apps/e2e`         | Playwright smoke tests against the real Worker under `wrangler dev --local` (no account needed).         |
-| `.github`          | CI, security scans, deploys, Dependabot.                                                                 |
+The interactive portfolio, the English text profile, the Arabic profile, privacy information, error page and write-up index are static Astro outputs. The main site works before optional activity feeds arrive. All public HTML and the CV are usable without a database session. The text routes contain no executable JavaScript.
 
-## Decisions
+The full project also includes the original Hono API, Cloudflare Worker, D1 database migrations, rate limits and scheduled tasks. Production services were not connected or changed in this release. The downloadable HTML is a separate offline edition with local project navigation, both profiles, a local guide, the 3D artwork, embedded fonts and the original PDF.
 
-| Choice                                   | Why                                                                                                                                                                                                       |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cloudflare Workers + static assets**   | Free tier covers 100k API requests a day and unlimited static requests. No servers, global edge, no card needed. One deploy unit, same origin, so no CORS and `connect-src 'self'`.                       |
-| **Astro (static)**                       | Real HTML for search engines, content collections for write-ups, i18n routing for Arabic, zero JS unless a page asks for it. The 3D scene (three.js) loads lazily, only with WebGL and without Save-Data. |
-| **Hono**                                 | Tiny, typed router built for Workers; first-class middleware for headers, body limits, validation.                                                                                                        |
-| **D1 (SQLite)**                          | Hall of fame, attack events and snapshots of upstream APIs. Free: 5 GB, 100k writes a day. Plain SQL migrations, no ORM.                                                                                  |
-| **Durable Object limiter**               | Exact per-session and global daily AI counters. SQLite-backed DOs are on the free plan. Per-IP limits use the Rate Limiting binding instead (no storage, no cost).                                        |
-| **Workers AI (`gemma-4-26b-a4b-it`)**    | Free 10,000 neurons a day, about 35 per question, so the guide is capped at 250 questions a day. Swap to Claude by setting `AI_PROVIDER=anthropic` and an API key (paid).                                 |
-| **Deterministic camera actions**         | The server picks where the camera flies by matching the question to known places. Works with any model, costs nothing, and prompt injection can only ever reach a known place.                            |
-| **pnpm + Turborepo**                     | Fast installs, strict dependency isolation, cached builds.                                                                                                                                                |
-| **Biome**                                | One fast tool for lint and format.                                                                                                                                                                        |
-| **OpenTofu with encrypted state in git** | Infra as code with no paid state backend. AES-GCM state encryption, passphrase in GitHub secrets.                                                                                                         |
+## Measured changes
 
-## Security
+The v16 build produces 17 pages. The table uses decimal bytes. The two gzip figures compress each file independently at level 9. Direct home resources exclude images, fonts, deferred imports, API responses and connection overhead.
 
-- **CSP** on every page, no inline scripts (CI fails the build if one appears), no `eval`, `frame-ancestors 'none'`,
-  `object-src 'none'`, `base-uri 'none'`. The API sends `default-src 'none'`.
-- **HSTS** two years with preload, `nosniff`, strict referrer policy, permissions policy switching off camera, mic,
-  geolocation, payment and USB, `Cross-Origin-Opener-Policy: same-origin`. The site grades itself live at
-  `/api/security/score` (A+ today).
-- **AI guide**: the browser sends only the visitor's words; the prompt and facts live on the server, so the endpoint
-  is not an open model proxy. Turnstile before a session, HMAC-signed `__Host-` cookie (`HttpOnly`, `Secure`,
-  `SameSite=Strict`), 10 questions a minute per IP, 6 per session, 250 a day overall. Input limited to 10
-  turns of 1,200 characters. Output goes into the page with `textContent` only.
-- **Upstreams**: third-party APIs (GitHub, Lanyard, Last.fm, HTB, THM) are read into D1 `snapshots` and served from
-  there, so a visitor can never make us hammer them, and the last good value survives an outage. HTB and THM are
-  only ever called by the cron. (The Workers Cache API does nothing on `workers.dev`, so it is not used.)
-- **Writes**: every non-GET API call must carry our own `Origin` and a JSON body under 16 KB.
-- **CTF**: flags are stored only as SHA-256 hashes in a Worker secret, compared in constant time.
-- **Privacy**: no IP address is stored anywhere. Limiter keys are HMACs of the IP; attack events keep country,
-  network and whole-degree coordinates only. Analytics are Cloudflare Web Analytics (cookieless).
-- **GitHub sky** shows only allow-listed repos; private ones expose dates, size and language, never a link.
-- **Presence** passes through an allow-listed shape only: no user ids, no custom status text, no raw activities,
-  art only from Spotify and Last.fm CDNs. A `hide` switch in Lanyard KV turns it off from Discord instantly.
-- **Secrets** live only in Worker secrets and GitHub environment secrets, never in the repo. Gitleaks scans the
-  full history on every push.
-- **Supply chain**: exact version pins, pnpm refuses packages younger than 3 days and any release whose
-  provenance got weaker (this already blocked one package during setup), install scripts denied except for the
-  toolchain, Dependabot with a 7-day cooldown, every GitHub Action pinned to a commit SHA, `harden-runner`,
-  zizmor audits the workflows, CodeQL and OpenSSF Scorecard when the repo is public.
-- **Deploys**: production only from `main` after lint, typecheck, tests, build, a check of the built pages
-  (brand head tags, no inline scripts, clean sitemap) and a browser smoke test against the real Worker
-  (zero CSP violations, the no-WebGL fallback, API shapes, the A+ header grade) all pass. Production refuses
-  Turnstile's always-pass test key. Infra plans run read-only; only the manual apply job can push state; pull requests get a
-  preview version that takes no live traffic; forks never see secrets.
+| Resource                                               |       v16 | Build limit | Remaining |
+| ------------------------------------------------------ | --------: | ----------: | --------: |
+| Production output                                      | 1,965,216 |   2,200,000 |   234,784 |
+| JavaScript, gzip                                       |   249,663 |     280,000 |    30,337 |
+| Home HTML and directly linked scripts and styles, gzip |    45,676 |      48,000 |     2,324 |
 
-## Free-tier budget
+The importer extracts the signature path into one lazy image for the contact section and CV. Only one copy is needed per page load. A new panel can reuse the existing typography, project marks and actions. Check the direct cost of changes with `pnpm run check:dist`.
 
-| Service                               | Free allowance                                 | Our use                                                                                       |
-| ------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Workers requests                      | 100,000 a day                                  | API calls and honeypots only; static pages are free and unlimited                             |
-| Workers AI                            | 10,000 neurons a day                           | capped at 250 questions                                                                       |
-| D1                                    | 5 GB, 5M reads and 100k writes a day           | under 5,000 writes a day (presence snapshot at most every 20 s, probes 1 a minute per source) |
-| Durable Objects                       | 100,000 requests a day                         | 3 to 4 per AI question                                                                        |
-| Turnstile, Web Analytics, workers.dev | free                                           |                                                                                               |
-| GitHub Actions                        | free on public repos (2,000 min/month private) | about 3 minutes per push                                                                      |
+The clearest savings came from serving one verified PDF for every download, removing the client PDF generator and related chunks from production, limiting fonts to the Latin faces actually used and loading the activity module after the first render. Arabic uses the device's system typeface. These results describe file sizes. They do not establish a particular loading time, frame rate, or maximum concurrent audience.
 
-Paid upgrades, all optional and off by default: a custom domain (about $10 to $15 a year at cost through
-Cloudflare Registrar), Claude for the guide (pay per use), Workers Paid ($5 a month) for higher limits.
+The CI build fails over 2,200,000 total bytes, 280,000 compressed JavaScript bytes or 48,000 compressed direct home bytes. When adding a project or an asset, inspect the generated files before changing a budget. Avoid compressing images that would make a CV or diagram harder to read.
 
-## Roadmap hooks already in place
+## Request and data paths
 
-- **Live GitHub sky**: `/api/sky`. **Attack map**: `/api/attacks`. **Security badge**: `/api/security/score`.
-- **CTF hall of fame**: `/api/ctf/submit`, `/api/ctf/hall`. **Presence**: `/api/presence`.
-- **HTB and TryHackMe stats**: `/api/training` ([setup](training.md)).
-- **Write-ups library**: `apps/web/src/content/writeups/*.md`. **Arabic**: `/ar/` with right-to-left layout.
-- **Voice entrance**: needs `microphone=(self)` in the permissions policy when built.
+| Visitor action                       | Work performed                                                                     | Dependency and behavior on failure                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Visit the main page                  | Static HTML, local fonts, styling and content controls. The scene loads separately | WebGL unavailable or Data Saver enabled displays local artwork              |
+| Open the CV directly                 | The document loads without starting WebGL or the live features                     | The PDF also has its own direct link                                        |
+| Open the English or Arabic text page | HTML and CSS provide project summaries, experience, contact and CV                 | No API, model or script required to read the profile                        |
+| Open About, Repositories or Contact  | The browser loads extra metadata once when a section becomes visible               | The built-in profile stays available on errors                              |
+| Read the repository section          | The Worker joins stored metadata to the current approved project list              | A cold database uses the approved list. No visitor-triggered GitHub request |
+| See live presence                    | Disabled feeds skip storage. Configured feeds can refresh through a shared lease   | Errors hide activity. Older snapshots never replace newer ones              |
+| Open the profile guide               | The browser checks feature availability. Local answers are the default             | Online requests require explicit opt-in and a verified session              |
+| View public challenge results        | The first 100 rows are ordered by solve time                                       | The public response exposes a nickname, challenge number and date           |
+| Read the activity panel              | Up to 300 recent decoy events                                                      | New rows contain category and UTC hour. Display arcs are illustrative       |
+| Download the offline file            | Local scripts and styles are authorized by content hashes                          | No API connection. External destinations still require a browser connection |
+
+## Security and privacy boundaries
+
+### Browser and static pages
+
+The hosted policy starts with a deny-by-default content policy. First-party scripts and a verification script are allowed. An online verification frame is allowed only from the challenge origin. The host blocks embedding, inline script attributes and object content. Browser camera, microphone, location, display capture and several hardware APIs are disabled. The site sends no referring page URL. Fonts and artwork are served locally, and the page no longer requests track artwork from outside CDNs. The built-in header score checks selected response headers only. It is not an independent security assessment.
+
+Hashed bundles have a long immutable cache lifetime. The mutable meadow backgrounds use a one-day browser lifetime. The CV is private and must revalidate. Verification responses, questions, writes, presence and errors use no-store. Cache directives do not guarantee a CDN cache hit. Every public JSON read omits session cookies, refuses redirects, shares simultaneous requests for the same path, and ends after 4.5 seconds. When no API is available, navigation, projects and the PDF still function.
+
+### API and model
+
+Only GET, HEAD and POST enter the API. The write path checks the origin, browser request context when present, JSON media type and a 16 KiB body limit. Route schemas limit strings, conversation turns and extra properties. Errors return short codes. The application does not log the submitted content, raw provider errors or request URLs. Automatic Worker invocation logs and traces are disabled in the release config. Cloudflare or third-party service operations may process network metadata separately.
+
+Public origins need the configured HTTPS origin and real challenge credentials. The Worker checks the verification result, host and action before issuing a secure, HTTP-only, strict same-site signed cookie. It lasts 30 minutes. A session is renewed on demand. The UI keeps local questions out of the online conversation. Enabling the online guide starts a new conversation. The browser sends at most nine recent turns and trims whole pairs to stay within the byte limit. The server checks the turn order, owns the instructions, and bounds the model stream. Online AI is optional. The production preflight permits the free provider or off.
+
+Session and challenge throttles bound repeated work. A Durable Object maintains a session or daily counter. Rejected attempts do not rewrite the counter and cleanup alarms are set once per window. The provider deadline is 20 seconds. The daily question cap is a request limit, not a guarantee of provider availability or token consumption. The API can be disabled independently while the local guide remains usable.
+
+### Storage and retention
+
+| Data                                | Retained by the application                             | Removal or refresh                                                                                     |
+| ----------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Profile, projects, CV               | Committed content approved for this portfolio           | Update the source and rebuild                                                                          |
+| Chat transcript                     | Current browser view. No application transcript table   | Close or reload the page. Provider policies apply if online AI is enabled                              |
+| Session                             | Signed random identifier and expiry in a browser cookie | 30 minutes or clear site cookies                                                                       |
+| Rate limiting                       | Rotating keyed digest and temporary window counts       | IP-derived key changes daily. Counter cleanup runs by alarm                                            |
+| Activity                            | New decoy records use category and UTC hour             | Hourly task removes data more than 24 hours old. A delayed task can extend retention                   |
+| Challenges                          | Nickname, challenge number and internal solve time      | Retained until removed. Old country columns are excluded from reads, new entries omit country          |
+| Presence                            | Approved status and track fields for an enabled feed    | 20-second freshness. Stale activity is hidden on refresh failure. Hourly cleanup removes obsolete rows |
+| Training and repository information | Last good public summaries                              | Hourly scheduled refresh. Current allow-list is reapplied on read                                      |
+
+No remote data was removed. If upgrading an existing deployment, the new code hides old location fields on reads. Previously recorded values, provider logs or backups require a separate retention review. The activity display is a capped sample. It is unsuitable for incident statistics or an exact count of traffic.
+
+## Scaling and failure handling
+
+1. Static delivery absorbs ordinary profile, CV and project visits. Keep all customer-independent content there. No account is necessary for reading.
+2. The initial interactive screen schedules metadata after rendering. The code sky and training queries are deferred until the corresponding sections approach. Moving between the CV and the scene does not start duplicate feeds.
+3. Light devices can skip animation. The renderer waits for changes during reduced motion and wakes on focus, movement, navigation or a view change. It suspends under dialogs and in still, hidden or CV views. It limits idle rendering and clamps pixel density on wide displays.
+4. The hourly job refreshes repository and training snapshots independently of visitors. Refresh failures do not prevent the retention task. Provider requests have short deadlines and reject redirects.
+5. A conditional database write coordinates the optional presence refresh across Worker instances. A 20-second lease expires automatically after a crash. Followers receive a hidden status during a refresh instead of starting more upstream requests. The timestamp guard rejects older writes. A test with 12 concurrent readers observed one loader call. Twenty simultaneous reads through the public browser client shared one pending request.
+6. Rate bindings limit source activity and event writes at each edge location. They are approximate, not a global spending cap. The central daily counter is used for AI. The most likely constraints at higher traffic are D1 reads for public feeds, per-location write bursts and provider quotas. Keep the optional feeds disabled when unnecessary.
+
+### How to evaluate a future traffic increase
+
+Record request counts, error rates and latency by route class without storing full URLs, body content or personal identifiers. Compare p50 and p95 for static routes, the data endpoints and the online guide separately. Track database rows read and written, the age of the last successful snapshots and failed scheduled jobs. Review production browser measurements on real phones and slow connections before making a capacity promise. Local tests exercise behavior and concurrency. They cannot establish global throughput.
+
+If the API slows down, check which endpoint is consuming work. Stop optional model calls first if they account for the increase. Keep the text routes and CV available. If snapshots are stale, check the scheduler and provider configuration before shortening intervals. Revisit caching only for public fields. Do not cache activity, signed sessions, private replies or error payloads in shared storage.
+
+## Test results
+
+| Check                                        | Observed result                                                                                                            |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Build, lint, type checks and automated tasks | 10 of 10 tasks completed                                                                                                   |
+| Unit and integration tests                   | 64 passed, including 31 Worker tests, 25 web tests and eight content and brand tests                                       |
+| Local Chromium browser tests                 | 31 passed serially with no retries                                                                                         |
+| Layout checks                                | Offline home at 320, 360, 390, 430, 768, 1024 and 1440 px. Static pages at 320, 390, 768 and 1440 px with scripts disabled |
+| Guide                                        | Simulated provider verified opt-in, exclusion of earlier local questions and recovery from an incomplete stream            |
+| Download                                     | Offline CV matched the original PDF byte for byte                                                                          |
+| Release preflight                            | Correctly blocked the default test widget and absent production origin                                                     |
+| Public deployment                            | No changes made                                                                                                            |
+
+The browser runs used a local Chrome installation, software WebGL rendering and emulated screen sizes. They do not certify real devices, independent accessibility conformance, live provider accounts, production load or external security. A fresh online package installation was not exercised. The build used the available local dependencies. No third-party systems were scanned. No remote DNS, TLS, WAF, hosting or account changes were made.
+
+## Verification and release
+
+Read the [release notes](handoff/V16.md) and [deployment checklist](setup.md). Run the build, browser and offline checks before publishing. Migration 0003 adds the refresh lease table. To roll back, restore the previous Worker and matching static assets together. Leave live data intact.
+
+### Reference documentation
+
+- [Workers asset response headers](https://developers.cloudflare.com/workers/static-assets/headers/)
+- [Server-side Turnstile validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+- [Rate limiting and location scope](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+- [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+- [HTTP caching directives](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)

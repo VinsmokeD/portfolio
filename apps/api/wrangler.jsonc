@@ -30,7 +30,11 @@
       "/server-status"
     ]
   },
-  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 },
+    "traces": { "enabled": false }
+  },
   "vars": {
     "SITE_URL": "https://allabadi.workers.dev",
     // workers-ai (free, default) | anthropic (needs ANTHROPIC_API_KEY, paid) | off
@@ -57,6 +61,7 @@
   // Per-IP limits use the Workers Rate Limiting binding (no storage, no Durable Object quota),
   // so bot floods on honeypots or the session endpoint can't drain anything else.
   "ratelimits": [
+    { "name": "EVENT_RL", "namespace_id": "1004", "simple": { "limit": 20, "period": 60 } },
     { "name": "PROBE_RL", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
     { "name": "SESSION_RL", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
     { "name": "ASK_RL", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } }

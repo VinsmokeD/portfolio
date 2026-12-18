@@ -1,11 +1,13 @@
 # Security headers for every static page (Workers static assets apply this file).
-# Scripts only from this origin plus Cloudflare Turnstile and Web Analytics: no inline script, no eval.
+# Scripts only from this origin plus Cloudflare Turnstile: no inline script, no eval.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob: https://i.scdn.co https://lastfm.freetls.fastly.net; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src-attr 'none'; style-src-attr 'none'; manifest-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=(), browsing-topics=(), serial=(), hid=(), accelerometer=(), gyroscope=(), magnetometer=()
+  X-Frame-Options: DENY
+  X-Permitted-Cross-Domain-Policies: none
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
 
@@ -21,3 +23,17 @@
 /icons/*
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
+
+# Unversioned artwork and documents have separate freshness requirements.
+/meadow*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+
+/signature.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+
+/cv.pdf
+  Cache-Control: private, no-cache
+  X-Robots-Tag: noindex, noarchive
+
+/404.html
+  X-Robots-Tag: noindex

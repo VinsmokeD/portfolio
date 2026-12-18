@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Smoke tests against the real Worker (wrangler dev serves the built site, its _headers CSP and the API).
 // Build the site first: pnpm turbo run build --filter=@allabadi/web
-const port = 8787;
+const port = Number(process.env.PORTFOLIO_TEST_PORT || 8787);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid test server port");
 
 export default defineConfig({
   testDir: "tests",

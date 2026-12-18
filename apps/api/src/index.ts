@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppEnv, Env } from "./env.ts";
+import { requestPolicy } from "./lib/policy.ts";
 import { ask } from "./routes/ask.ts";
 import { attacks, pruneAttacks, recordProbe } from "./routes/attacks.ts";
 import { ctf } from "./routes/ctf.ts";
@@ -20,17 +21,10 @@ export const api = new Hono<AppEnv>()
       contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
       strictTransportSecurity: "max-age=63072000; includeSubDomains; preload",
       crossOriginResourcePolicy: "same-origin",
-      referrerPolicy: "strict-origin-when-cross-origin",
+      referrerPolicy: "no-referrer",
     }),
   )
-  // State-changing requests must come from our own pages, whatever their content type.
-  .use(async (c, next) => {
-    if (c.req.method !== "GET" && c.req.method !== "HEAD") {
-      if (c.req.header("origin") !== new URL(c.req.url).origin) return c.json({ error: "forbidden_origin" }, 403);
-      if (!c.req.header("content-type")?.startsWith("application/json")) return c.json({ error: "json_only" }, 415);
-    }
-    await next();
-  })
+  .use(requestPolicy)
   .use(bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: "too_large" }, 413) }))
   .get("/health", (c) => c.json({ ok: true }))
   .route("/session", session)
@@ -43,7 +37,9 @@ export const api = new Hono<AppEnv>()
   .route("/training", training)
   .notFound((c) => c.json({ error: "not_found" }, 404))
   .onError((err, c) => {
-    console.error(err);
+    if ("status" in err && err.status === 400) return c.json({ error: "invalid_request" }, 400);
+    // Do not log exception messages, request bodies, URLs, credentials or user data.
+    console.error("api_internal_error");
     return c.json({ error: "internal" }, 500);
   });
 
@@ -57,6 +53,17 @@ export default {
     return recordProbe(req, env, ctx);
   },
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([refreshSky(env), refreshTraining(env), pruneAttacks(env)]));
+    const jobs = { sky: refreshSky, training: refreshTraining, retention: pruneAttacks };
+    ctx.waitUntil(
+      Promise.all(
+        Object.entries(jobs).map(async ([name, run]) => {
+          try {
+            await run(env);
+          } catch {
+            console.error("scheduled_job_failed", name);
+          }
+        }),
+      ),
+    );
   },
 } satisfies ExportedHandler<Env>;

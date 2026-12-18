@@ -1,0 +1,8 @@
+---
+import Project from "../../layouts/Project.astro";
+import { projectPaths } from "../../projects.ts";
+export function getStaticPaths() {
+  return projectPaths();
+}
+---
+<Project lang="en" index={Astro.props.index} />

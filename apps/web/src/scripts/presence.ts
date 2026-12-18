@@ -1,3 +1,4 @@
+import { fetchJson } from "./publicData.ts";
 /**
  * Live presence line in #contact backed by GET /api/presence.
  * Hidden or offline-with-no-activity renders nothing, respecting Lanyard's hide kill-switch.
@@ -34,7 +35,7 @@ export interface PresenceView {
 const ART_OK = /^https:\/\/(i\.scdn\.co|lastfm\.freetls\.fastly\.net)\//;
 const TRACK_URL_OK = /^https:\/\/(open\.spotify\.com\/track\/|www\.last\.fm\/)/;
 const clean = (s: string | null | undefined, max = 80): string | null => {
-  if (!s) return null;
+  if (typeof s !== "string" || !s) return null;
   const v = s.replace(/[\u0000-\u001f\u007f]/g, "").trim();
   return v ? v.slice(0, max) : null;
 };
@@ -53,7 +54,8 @@ const SOURCE_LABEL: Record<PresenceTrack["source"], string> = {
 };
 
 export function presentState(p: PresencePayload | null): PresenceView | null {
-  if (!p || p.status === "hidden") return null;
+  if (!p || !Object.hasOwn(STATUS_LABEL, p.status)) return null;
+  if (p.status === "hidden") return null;
   const doing = clean(p.doing, 70);
   const title = clean(p.listening?.title, 70);
   const artist = clean(p.listening?.artist, 70);
@@ -111,18 +113,6 @@ function mountPresence(view: PresenceView | null): void {
     sep.textContent = "·";
     line.append(sep);
 
-    if (view.track.art) {
-      const img = document.createElement("img");
-      img.className = "p-art";
-      img.src = view.track.art;
-      img.alt = "";
-      img.width = 20;
-      img.height = 20;
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      line.append(img);
-    }
-
     if (view.track.url) {
       const a = document.createElement("a");
       a.className = "p-track";
@@ -152,27 +142,35 @@ function mountPresence(view: PresenceView | null): void {
 async function fetchAndRender(): Promise<void> {
   lastFetchedAt = Date.now();
   try {
-    const res = await fetch("/api/presence", { headers: { accept: "application/json" } });
-    if (!res.ok) return;
-    const body = (await res.json()) as PresencePayload;
+    const body = await fetchJson<PresencePayload>("/api/presence");
+    if (!body || document.hidden) return mountPresence(null);
     mountPresence(presentState(body));
   } catch {
-    // Offline or no API: stay silent.
+    mountPresence(null);
   }
 }
 
+// A hidden tab cannot keep displaying an indefinitely stale activity. Refresh only
+// on return to a visible contact section. Never start a background polling loop.
 export async function renderPresence(): Promise<void> {
+  if (visBound) return;
+  visBound = true;
+  const contact = document.getElementById("contact");
+  const visible = () => {
+    if (!contact || document.hidden || document.body.classList.contains("flat")) return false;
+    const box = contact.getBoundingClientRect();
+    return box.top < innerHeight && box.bottom > 0;
+  };
+  const refresh = () => {
+    if (visible() && Date.now() - lastFetchedAt >= 20000) void fetchAndRender();
+  };
+  const watch = "IntersectionObserver" in window ? new IntersectionObserver(refresh) : null;
+  if (contact) watch?.observe(contact);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      mountPresence(null);
+      lastFetchedAt = 0;
+    } else refresh();
+  });
   await fetchAndRender();
-  if (!visBound) {
-    visBound = true;
-    document.addEventListener("visibilitychange", () => {
-      if (
-        document.visibilityState === "visible" &&
-        !document.body.classList.contains("flat") &&
-        Date.now() - lastFetchedAt >= 60_000
-      ) {
-        void fetchAndRender();
-      }
-    });
-  }
 }

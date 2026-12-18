@@ -1,5 +1,6 @@
+import { fetchJson } from "./publicData.ts";
 /**
- * The HTB / TryHackMe proof strip: two quiet pills under the intro line and a line in the CV.
+ * The HTB / TryHackMe proof strip: profile links below the example and a line in the CV.
  * Real numbers only. A platform with no numbers is left out, and with none at all nothing renders,
  * so the plain profile links in the contact section stay the fallback.
  */
@@ -68,22 +69,21 @@ function pill(item: ProofItem): HTMLAnchorElement {
 export async function renderProof(): Promise<void> {
   let items: ProofItem[] = [];
   try {
-    const res = await fetch("/api/training", { headers: { accept: "application/json" } });
-    if (!res.ok) return;
-    const body = (await res.json()) as { profiles?: TrainingProfile[] };
+    const body = await fetchJson<{ profiles?: TrainingProfile[] }>("/api/training");
+    if (!body) return;
     items = proofItems(Array.isArray(body.profiles) ? body.profiles : []);
   } catch {
     return;
   }
   if (!items.length) return;
 
-  const avail = document.querySelector(".avail");
-  if (avail && !document.querySelector(".proof")) {
+  const pair = document.querySelector("#practicePair");
+  if (pair && !document.querySelector(".proof")) {
     const strip = document.createElement("p");
     strip.className = "proof";
     strip.setAttribute("aria-label", "Practice lab stats");
     strip.append(...items.map(pill));
-    avail.after(strip);
+    pair.after(strip);
   }
 
   const sub = document.querySelector("#cv .sub");

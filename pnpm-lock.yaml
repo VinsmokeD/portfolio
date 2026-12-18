@@ -188,6 +188,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       lefthook:
         specifier: 2.2.4
         version: 2.2.4

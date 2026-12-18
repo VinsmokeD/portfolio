@@ -1,3 +1,4 @@
+import { fetchJson } from "./publicData.ts";
 /**
  * Live security telemetry bar in #contact (#tod), accessible native <dialog> panels,
  * and shell extensions for /api/security/score, /api/attacks, and /api/ctf/{hall,submit}.
@@ -151,15 +152,6 @@ function fmtUtcDate(iso: string): string {
 
 /* ---------- API fetchers ---------- */
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, { headers: { accept: "application/json" } });
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
 type SubmitResult = { ok: true; flag: number } | { ok: false; error?: string };
 
 async function postCtf(handle: string, flag: string): Promise<Response> {
@@ -167,6 +159,8 @@ async function postCtf(handle: string, flag: string): Promise<Response> {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ handle, flag }),
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
   });
 }
 
@@ -467,7 +461,7 @@ function renderAttacksDialog(): void {
   const sub = document.createElement("p");
   sub.className = "live-sub";
   sub.textContent =
-    "Automated requests to honeypot paths (/.env, /wp-login.php, /.git) in the last 24 hours. No IP addresses are stored.";
+    "Up to 300 recent requests grouped by category in the last 24 hours. Times are rounded to the hour.";
   body.append(sub);
 
   const cv = document.createElement("canvas");
@@ -573,6 +567,8 @@ function renderCtfDialog(): void {
   hIn.setAttribute("aria-label", "Handle");
 
   const fIn = document.createElement("input");
+  hIn.setAttribute("aria-label", "Public nickname");
+  fIn.setAttribute("aria-label", "Challenge answer");
   fIn.type = "text";
   fIn.name = "flag";
   fIn.placeholder = "flag{...}";
@@ -590,7 +586,15 @@ function renderCtfDialog(): void {
   msg.setAttribute("aria-live", "polite");
 
   form.append(hIn, fIn, btn);
-  body.append(form, msg);
+  const notice = document.createElement("p");
+  notice.className = "ctf-notice";
+  notice.textContent = "A correct answer publishes your handle, challenge number and date. Use a nickname. ";
+  const policy = document.createElement("a");
+  policy.href = "/privacy/";
+  policy.textContent = "Privacy";
+  notice.append(policy);
+  msg.setAttribute("role", "status");
+  body.append(notice, form, msg);
 
   const h3 = document.createElement("h3");
   h3.className = "live-h3";
@@ -719,7 +723,7 @@ function renderBar(): void {
 /* ---------- terminal commands ---------- */
 
 const CTF_NOTE = [
-  "CTF verification is live on this host.",
+  "Correct answers publish the nickname, challenge number and date. Use a nickname. See /privacy/.",
   "Flags live only as SHA-256 hashes on the server — reading the source will not reveal them.",
   "Commands:",
   "  ctf                      this note (or: ctf open)",
@@ -730,7 +734,7 @@ const CTF_NOTE = [
   "  presence                 check live Discord / listening status",
 ].join("\n");
 
-function registerTerminalExtras(): void {
+export function registerTerminalExtras(): void {
   if (termRegistered || !window.__term) return;
   termRegistered = true;
   const T = window.__term;
@@ -879,7 +883,6 @@ function registerTerminalExtras(): void {
 }
 
 export async function renderTelemetry(): Promise<void> {
-  registerTerminalExtras();
   const [scoreRes, attacksRes, hallRes] = await Promise.allSettled([
     fetchJson<ScorePayload>("/api/security/score"),
     fetchJson<{ events?: AttackEvent[] }>("/api/attacks"),

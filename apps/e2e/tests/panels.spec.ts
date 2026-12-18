@@ -54,9 +54,29 @@ test.describe("Portfolio panels", () => {
     }
   });
 
+  test("the phone menu keeps the guide accessible without covering project links", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menu = page.locator("#menuBtn");
+    await menu.click();
+    await page.locator('#mobileMenu a[href="#work"]').click();
+    await expect(page.locator("#askBtn")).toBeHidden();
+    const archive = page.locator(".indexFoot a");
+    await archive.click();
+    await expect(page).toHaveURL(/#archive$/);
+    await menu.click();
+    await expect(page.locator("#mobileMenu #sndBtn")).toBeVisible();
+    await page.locator("#menuAsk").click();
+    await expect(page.locator("#ask")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await page.locator("#contact").scrollIntoViewIfNeeded();
+    const signature = page.locator("#contact img.sig");
+    await expect.poll(() => signature.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
+
   test("panels fit phone and desktop widths", async ({ page }) => {
-    const panels = page.locator(".practice, .indexPanel, .step .card, #archive .wrap, #sky .card");
-    await expect(panels).toHaveCount(9);
+    const panels = page.locator(".practice, .indexPanel, .step .card, #archive .wrap, #sky .card, #contact > div");
+    await expect(panels).toHaveCount(10);
     for (const width of [320, 390, 560, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => document.fonts.ready);
@@ -69,4 +89,33 @@ test.describe("Portfolio panels", () => {
       expect(columns).toBe(width <= 560 ? 1 : 2);
     }
   });
+});
+
+test("verified practice stats stay visible across example changes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/training", (route) =>
+    route.fulfill({
+      json: {
+        profiles: [
+          {
+            platform: "tryhackme",
+            handle: "fixture",
+            url: "https://tryhackme.com/p/fixture",
+            solved: 2,
+            points: null,
+            rank: null,
+            topPercent: null,
+            badges: null,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/#about");
+  const stats = page.locator("#practicePair + .proof");
+  await expect(stats.getByRole("link", { name: "TryHackMe: 2 rooms" })).toBeVisible();
+  await page.locator('#about [data-example="owasp"]').click();
+  await expect(page.locator("#about .proof")).toHaveCount(1);
+  await expect(stats).toBeVisible();
+  await expect(page.locator("#cv .cvproof")).toHaveText("TryHackMe: 2 rooms");
 });

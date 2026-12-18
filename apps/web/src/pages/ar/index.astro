@@ -1,13 +1,4 @@
 ---
-import { profile } from "@allabadi/content";
-import Base from "../../layouts/Base.astro";
-import "../../styles/pages.css";
+import Profile from "../../layouts/Profile.astro";
 ---
-<Base lang="ar" title={`${profile.nameAr}: مهندس أمن سيبراني`} description="مهندس أمن سيبراني ومطوّر من الأردن.">
-  <main class="page">
-    <a class="back" href="/">English</a>
-    <h1>{profile.nameAr}</h1>
-    <p class="lede">مهندس أمن سيبراني ومطوّر برمجيات من الأردن، خريج الجامعة الأردنية.</p>
-    <p class="muted">النسخة العربية الكاملة قيد الإعداد. تواصل معي على <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
-  </main>
-</Base>
+<Profile lang="ar" />
