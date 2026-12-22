@@ -8,17 +8,17 @@ the right. Next steps are in `docs/PLAN.md`.
 
 ## Map
 
-| Path                              | What it is                                                                                                                                                 |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/content/src/profile.ts` | Every fact about Mahmoud. The site, the CV, the search data and the AI guide are all built from it.                                                        |
-| `packages/range`                  | The maze, the detection rules, the scan and prompt-attack demos. Runs in the browser and in the Worker, so they always agree.                              |
-| `packages/brand`                  | The colours of both themes, the mark (drawn from the maze), the signature, the icon generator.                                                             |
-| `apps/web`                        | Astro static site. `src/assets/pictures` holds the pictures, `src/components` the sections, `src/scripts` the demos and the rest.                           |
-| `apps/api`                        | One Cloudflare Worker (Hono): AI guide, maze results, bot probes, repos, presence, HTB and THM stats, header grade.                                        |
-| `apps/e2e`                        | Playwright tests against the real Worker, run locally with no account.                                                                                     |
-| `infra/tofu`                      | OpenTofu: Turnstile now; DNS, TLS and WAF once a domain exists.                                                                                            |
-| `design/brand`                    | The original brand book and generators (tokens v4). History: the site now uses `packages/brand`.                                                           |
-| `docs`                            | `PLAN.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `CONTENT_GUIDE.md`, `setup.md`, `presence.md`, `training.md`, `review/`.                                     |
+| Path                              | What it is                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/content/src/profile.ts` | Every fact about Mahmoud. The site, the CV, the search data and the AI guide are all built from it.                               |
+| `packages/range`                  | The maze, the detection rules, the scan and prompt-attack demos. Runs in the browser and in the Worker, so they always agree.     |
+| `packages/brand`                  | The colours of both themes, the mark (drawn from the maze), the signature, the icon generator.                                    |
+| `apps/web`                        | Astro static site. `src/assets/pictures` holds the pictures, `src/components` the sections, `src/scripts` the demos and the rest. |
+| `apps/api`                        | One Cloudflare Worker (Hono): AI guide, maze results, bot probes, repos, presence, HTB and THM stats, header grade.               |
+| `apps/e2e`                        | Playwright tests against the real Worker, run locally with no account.                                                            |
+| `infra/tofu`                      | OpenTofu: Turnstile now; DNS, TLS and WAF once a domain exists.                                                                   |
+| `design/brand`                    | The original brand book and generators (tokens v4). History: the site now uses `packages/brand`.                                  |
+| `docs`                            | `PLAN.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `CONTENT_GUIDE.md`, `setup.md`, `presence.md`, `training.md`, `review/`.            |
 
 ## What Mahmoud has asked for, always
 

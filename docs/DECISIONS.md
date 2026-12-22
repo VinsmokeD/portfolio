@@ -38,14 +38,14 @@ same worlds had to be drawn 60 times a second. He saw about 2 pictures a second 
 visitor without a strong graphics card: most recruiters open a link on an office laptop. So the looks he chose stay, and
 the way they are made changes.
 
-| Decided                                                            | Why                                                                                                                                       |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Every picture is path-traced once, at full size                    | Minutes for one picture instead of a sixtieth of a second. Real light, real blur, no rough edges, and the same on every device.           |
-| No 3D library, no live worlds                                      | Nothing that can stutter. The scripts of the home page went from about 200 KB to under 9 KB.                                              |
-| Movement only as a layer on top of the finished picture            | It can only add. Where it is not perfectly smooth, the still picture stays.                                                               |
-| One layout and one pair of typefaces for both themes               | "Clean" for him means one design. Now only the colours and the pictures change with the theme.                                            |
-| A real object for each project                                     | It says at a glance what the project is about, and it gives five projects one style.                                                      |
-| Fewer parts: the separate statement and the painted walls are gone | Every part that stays has a job.                                                                                                          |
+| Decided                                                            | Why                                                                                                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Every picture is path-traced once, at full size                    | Minutes for one picture instead of a sixtieth of a second. Real light, real blur, no rough edges, and the same on every device. |
+| No 3D library, no live worlds                                      | Nothing that can stutter. The scripts of the home page went from about 200 KB to under 9 KB.                                    |
+| Movement only as a layer on top of the finished picture            | It can only add. Where it is not perfectly smooth, the still picture stays.                                                     |
+| One layout and one pair of typefaces for both themes               | "Clean" for him means one design. Now only the colours and the pictures change with the theme.                                  |
+| A real object for each project                                     | It says at a glance what the project is about, and it gives five projects one style.                                            |
+| Fewer parts: the separate statement and the painted walls are gone | Every part that stays has a job.                                                                                                |
 
 The person stands on MakeHuman's free body (CC0) with our own coat and hair. The clouds of both skies come from a small
 renderer written for them, everything else from Blender. No paid tools and no AI image generation.

@@ -39,17 +39,17 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 
 ## Decisions
 
-| Choice                                          | Why                                                                                                                                                                   |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cloudflare Workers with static assets           | 100k API requests a day free, static pages unlimited, no card. One address, so no CORS and `connect-src 'self'`.                                                      |
-| Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                       |
+| Choice                                          | Why                                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers with static assets           | 100k API requests a day free, static pages unlimited, no card. One address, so no CORS and `connect-src 'self'`.                                                          |
+| Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                           |
 | Path-traced pictures instead of live 3D         | Live 3D of this quality needs a strong graphics card. On his computer it ran at about 2 pictures a second. A picture looks better, loads faster and is smooth everywhere. |
-| Hono, Zod                                       | Small typed router and input checks.                                                                                                                                  |
-| D1 (SQLite)                                     | Maze totals, probe counts and copies of upstream data. Plain SQL migrations.                                                                                          |
-| Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                     |
-| Workers AI, `gemma-4-26b-a4b-it`                | 10,000 free neurons a day. A question costs about 20 to 35 (roughly 2,000 tokens in at 9,091 neurons per million, 100 to 300 out at 27,273), so 250 a day is the cap. |
-| The guide's place on the page is chosen by code | The question is matched to known places, so a trick prompt can never send a visitor anywhere else.                                                                    |
-| OpenTofu with encrypted state in git            | Infrastructure as code with no paid place to keep state.                                                                                                              |
+| Hono, Zod                                       | Small typed router and input checks.                                                                                                                                      |
+| D1 (SQLite)                                     | Maze totals, probe counts and copies of upstream data. Plain SQL migrations.                                                                                              |
+| Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                         |
+| Workers AI, `gemma-4-26b-a4b-it`                | 10,000 free neurons a day. A question costs about 20 to 35 (roughly 2,000 tokens in at 9,091 neurons per million, 100 to 300 out at 27,273), so 250 a day is the cap.     |
+| The guide's place on the page is chosen by code | The question is matched to known places, so a trick prompt can never send a visitor anywhere else.                                                                        |
+| OpenTofu with encrypted state in git            | Infrastructure as code with no paid place to keep state.                                                                                                                  |
 
 ## Security
 
