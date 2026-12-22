@@ -77,6 +77,18 @@ test("changing the theme keeps the visitor at the same part", async ({ page }) =
   await expect(page.locator("#background")).toBeInViewport({ ratio: 0.3 });
 });
 
+test("a link still arrives when the theme changes on the way", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  // Pressed from inside the page, so the switch surely comes while the page is still gliding.
+  await page.evaluate(() => {
+    addEventListener("scroll", () => document.querySelector<HTMLElement>("[data-switch]")?.click(), { once: true });
+    document.querySelector<HTMLElement>('a[href="#background"]')?.click();
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#background")).toBeInViewport({ ratio: 0.3 });
+});
+
 test("the CV is a page and a PDF", async ({ page, request }) => {
   await page.goto("/cv/");
   await expect(page.locator("h1")).toContainText("Allabadi");

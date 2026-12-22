@@ -39,6 +39,31 @@ export function later(work: () => void) {
   else addEventListener("load", () => idle(work), { once: true });
 }
 
+let gliding = false;
+let moved = 0;
+
+/** Follows the scrolling. Runs once on every page. */
+export function follow() {
+  addEventListener(
+    "scroll",
+    () => {
+      gliding = true;
+      moved = performance.now();
+    },
+    { passive: true },
+  );
+  addEventListener("scrollend", () => {
+    gliding = false;
+  });
+}
+
+/** Waits until the page stands still. A link glides to its part, and a new layout on the way would stop it there. */
+export async function rest() {
+  // After a busy moment the next frame first brings in the scrolling. Not every browser says when it ends.
+  do await new Promise(requestAnimationFrame);
+  while (gliding && performance.now() - moved < 1000);
+}
+
 /** Changes the layout of the page, and stays at the part that the visitor is reading. */
 export function keepPlace(change: () => void) {
   const middle = innerHeight / 2;

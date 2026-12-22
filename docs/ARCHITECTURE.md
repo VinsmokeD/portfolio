@@ -37,7 +37,8 @@ past a free limit requests fail, and nothing is billed, because no payment metho
   the lowest is too slow it stops, and the still pictures come back for the rest of the visit. At most three pictures
   wait for the graphics card (`backlog.ts`), because a browser may go on taking pictures that the card cannot finish.
 - **The page leads.** Each world reads where the sections are and ties its camera to them (`path.ts`). It stops drawing
-  when the tab is hidden, or when nothing moves because motion is paused or reduced.
+  when the tab is hidden, or when nothing moves because motion is paused or reduced. A world or a theme changes the
+  height of the page, so it comes in only when the page stands still, and it keeps the visitor's place.
 - **Still pictures only**: without WebGL 2, on a software GPU, with Save-Data, without JavaScript, and in windows too low
   for the words. `pnpm stills` makes them from the same code at the highest quality.
 - **The demos run the real thing.** `packages/range` holds a small detection engine and its rules. The Parallax demo

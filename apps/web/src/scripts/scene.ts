@@ -3,7 +3,7 @@
  * comes after the page itself is done, and only to devices that can draw it. Everyone else keeps the still pictures.
  */
 import type { Place, Side, World } from "../scene/world.ts";
-import { keepPlace, need } from "./dom.ts";
+import { keepPlace, need, rest } from "./dom.ts";
 
 const WORLDS = {
   "home-dark": async (place: Place) => (await import("../scene/storm/index.ts")).storm(place),
@@ -80,7 +80,8 @@ async function start(stage: HTMLElement) {
   stage.append(canvas);
 
   /** The first good picture is there: the page changes over to the world. */
-  const shown = () => {
+  const shown = async () => {
+    await rest();
     if (left.aborted || !made) return;
     const { engine, layout } = made;
     keepPlace(() => root.classList.add("live"));
@@ -117,9 +118,10 @@ async function start(stage: HTMLElement) {
         else if (++losses < 3) setTimeout(() => here === leave && void start(stage), 1000);
       },
     });
-    left.throwIfAborted();
     const { engine, layout, compile } = made;
     await document.fonts.ready;
+    await rest();
+    left.throwIfAborted();
     // The world measures the page as it will be once it is live. Nothing of that is painted yet.
     const y = scrollY;
     root.classList.add("live");
