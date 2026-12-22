@@ -63,8 +63,10 @@ test("changing the theme changes the world", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/?scene=on");
   await live(page);
+  // The new world can be there before the click returns. So look for the old canvas to go, not for a moment without one.
+  const storm = await page.locator(".stage canvas").elementHandle();
   await page.getByRole("button", { name: "Use the light theme" }).click();
-  await still(page);
+  await expect.poll(() => storm?.evaluate((canvas) => canvas.isConnected)).toBe(false);
   await live(page);
   await expect(page.locator(".stage canvas")).toHaveCount(1);
 });
