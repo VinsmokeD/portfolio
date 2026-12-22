@@ -19,7 +19,8 @@ Updated 22 Dec 2026.
 5. **Two write-ups** in his own words. Three drafts are ready to fill in.
 6. **Going live** (free): a Cloudflare account and token, the secrets, and optionally his Discord id and Last.fm name.
    Steps: `docs/setup.md` or the skill `go-live`.
-7. **GitHub settings**: protect `main` (require the checks to pass), and choose a licence or keep all rights reserved.
+7. **GitHub settings**: run `node scripts/github-settings.mjs --apply` once on his PC. It protects `main` and turns on the
+   security alerts. The licence is chosen (22 Dec 2026): MIT for the code, everything personal reserved (`NOTICE.md`).
 
 `docs/CONTENT_GUIDE.md` shows where each answer goes.
 
