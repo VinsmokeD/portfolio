@@ -7,7 +7,7 @@ locals {
   hostnames    = local.has_domain ? [var.domain, local.workers_host] : [local.workers_host]
 }
 
-# Bot check for the AI guide and the CTF. Free. Works on workers.dev and on a custom domain.
+# Bot check for the AI guide. Free. Works on workers.dev and on a custom domain.
 resource "cloudflare_turnstile_widget" "site" {
   account_id = var.account_id
   name       = "${var.worker_name} portfolio"

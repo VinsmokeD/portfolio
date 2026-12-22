@@ -19,8 +19,6 @@ import { claimSnapshot, readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 export interface Track {
   title: string;
   artist: string;
-  album: string | null;
-  art: string | null;
   url: string | null;
   source: "spotify" | "apple-music" | "last.fm";
 }
@@ -45,8 +43,6 @@ interface LanyardData {
   spotify?: {
     song: string;
     artist: string;
-    album: string;
-    album_art_url: string | null;
     track_id: string | null;
   } | null;
   kv?: Record<string, string>;
@@ -54,8 +50,6 @@ interface LanyardData {
 interface LastFmTrack {
   name: string;
   artist: { "#text": string };
-  album?: { "#text": string };
-  image?: { "#text": string; size: string }[];
   url?: string;
   "@attr"?: { nowplaying?: string };
 }
@@ -65,18 +59,8 @@ const STATUSES = new Set(["online", "idle", "dnd", "offline"]);
 const VERB: Record<number, string> = { 0: "Playing", 3: "Watching", 5: "Competing in" };
 // Rich-presence apps whose details are safe to show as "what he's doing".
 const CODING_APPS = new Set(["Visual Studio Code", "Code", "Cursor", "Zed", "Neovim", "JetBrains IDE"]);
-const ART_HOSTS = new Set(["i.scdn.co", "lastfm.freetls.fastly.net"]);
 
 const clip = (s: string | null | undefined, n = 80) => (s ? s.replace(/[\u0000-\u001f]/g, "").slice(0, n) : null);
-function safeArt(u: string | null | undefined): string | null {
-  if (!u) return null;
-  try {
-    const url = new URL(u);
-    return url.protocol === "https:" && ART_HOSTS.has(url.hostname) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Pure: turns raw upstream payloads into the public shape. Tested without network. */
 export function shapePresence(lanyard: LanyardData | null, lastfm: LastFmTrack | null, now = new Date()): Presence {
@@ -105,20 +89,15 @@ export function shapePresence(lanyard: LanyardData | null, lastfm: LastFmTrack |
     listening = {
       title: clip(s.song) ?? "",
       artist: clip(s.artist?.replaceAll(";", ",")) ?? "",
-      album: clip(s.album),
-      art: safeArt(s.album_art_url),
       url:
         s.track_id && /^[A-Za-z0-9]{10,40}$/.test(s.track_id) ? `https://open.spotify.com/track/${s.track_id}` : null,
       source: "spotify",
     };
   } else if (lastfm?.["@attr"]?.nowplaying === "true") {
-    const art = lastfm.image?.find((i) => i.size === "large")?.["#text"];
     const url = lastfm.url?.startsWith("https://www.last.fm/") ? lastfm.url : null;
     listening = {
       title: clip(lastfm.name) ?? "",
       artist: clip(lastfm.artist["#text"]) ?? "",
-      album: clip(lastfm.album?.["#text"]),
-      art: safeArt(art),
       url,
       // Spotify plays already arrive through Discord, so a live Last.fm play is most likely Apple Music.
       source: "apple-music",

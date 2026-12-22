@@ -1,113 +1,98 @@
 # Architecture
 
-The portfolio is one Cloudflare Worker that serves a static Astro site and a small API from the same origin.
-Everything runs on free tiers. When a free limit is reached, requests fail; nothing is ever billed,
-because no payment method is on file.
+One Cloudflare Worker serves a static Astro site and a small API from the same address. Everything is on free tiers:
+past a free limit requests fail, and nothing is billed, because no payment method is on file.
 
 ```
- visitor ──HTTPS──▶ Cloudflare edge ──▶ Worker "allabadi"
-                                         ├─ static assets (apps/web/dist)   ← Astro build, _headers CSP
-                                         ├─ /api/*  (Hono, apps/api)
-                                         │    ├─ session   Turnstile → signed 30 min cookie
-                                         │    ├─ ask       AI guide (Workers AI, free) ──▶ fly_to actions
-                                         │    ├─ sky       GitHub repos, allow-listed, snapshot hourly (D1)
-                                         │    ├─ presence  Discord (Lanyard) + Last.fm, snapshot 20 s (D1)
-                                         │    ├─ training  HTB + THM stats, snapshot hourly (D1), cron-only upstream
-                                         │    ├─ ctf       hashed flags → hall of fame (D1)
-                                         │    ├─ attacks   honeypot probes → attack map (D1)
-                                         │    └─ security/score  grades our own headers
-                                         ├─ honeypot paths (/.env, /wp-login.php …) → attack map
-                                         ├─ Rate Limiting bindings  per-IP limits (probes, sessions, questions)
-                                         ├─ Durable Object "Limiter"  per-session limit and the daily AI budget
-                                         └─ cron (hourly)  refresh sky and training, prune old events
+ visitor ─HTTPS─▶ Cloudflare edge ─▶ Worker "allabadi"
+                                      ├─ static pages (apps/web/dist), headers from _headers
+                                      ├─ /api/session          Turnstile check, then a signed 30 minute cookie
+                                      ├─ /api/ask              AI guide (Workers AI), streamed
+                                      ├─ /api/runs             maze results: replays the moves, keeps the score
+                                      ├─ /api/probes           what bots looked for on this site, last 30 days
+                                      ├─ /api/repos            GitHub activity, allow-listed repositories only
+                                      ├─ /api/presence         Discord (Lanyard) and Last.fm
+                                      ├─ /api/training         Hack The Box and TryHackMe
+                                      ├─ /api/security/score   grades the site's own headers
+                                      ├─ /.env, /wp-login.php … counted as bot probes, answered 404
+                                      └─ hourly cron           refreshes repos and training, drops old probes
 ```
 
-## Repository
+## The page
 
-| Path               | What it is                                                                                               |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `apps/web`         | Astro 7 static site. The 3D scene is the design artifact, imported as-is by `scripts/import-legacy.mjs`. |
-| `apps/api`         | The Worker: Hono routes, the `Limiter` Durable Object, D1 migrations, tests that run inside workerd.     |
-| `packages/content` | The single source of truth about Mahmoud: profile, projects, repo allow-list, the guide's fact sheet.    |
-| `infra/tofu`       | OpenTofu for what Wrangler does not own: Turnstile widget, and DNS/TLS/WAF once a domain exists.         |
-| `apps/e2e`         | Playwright smoke tests against the real Worker under `wrangler dev --local` (no account needed).         |
-| `.github`          | CI, security scans, deploys, Dependabot.                                                                 |
+- **The scene** (`apps/web/src/scene`) is the logo as a real object: about 27 KB of our own WebGL2 code for the whole
+  home page, no 3D library. `lattice.ts` turns the maze into turned wood and bone, `renderer.ts` draws it with soft
+  shadows, a mirror floor and light in the air, `views.ts` holds the four camera positions (hero, the two sides, the maze,
+  the shadow on the floor) and `stage.ts` moves between them with the page.
+- It draws **only when something moves**, steps its quality down when frames are slow, and stops when the tab is hidden.
+- **Without WebGL, on a software GPU, with Save-Data or without JavaScript** the page shows still pictures of the same
+  scene (`pnpm stills` makes them). With reduced motion the camera cuts instead of travelling.
+- **The demos run the real thing.** `packages/range` holds a small detection engine and its rules. The Parallax demo
+  runs them over a password spray you control, the SUPERNOVA demo scans a made-up network, and the OWASP demo passes
+  prompts through real guards. No server is involved, and nothing typed there leaves the browser.
+- **The maze is scored by the server.** The browser sends the moves, never a score. The Worker replays them with the same
+  code and rules, so a made-up result is refused.
 
 ## Decisions
 
-| Choice                                   | Why                                                                                                                                                                                                       |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cloudflare Workers + static assets**   | Free tier covers 100k API requests a day and unlimited static requests. No servers, global edge, no card needed. One deploy unit, same origin, so no CORS and `connect-src 'self'`.                       |
-| **Astro (static)**                       | Real HTML for search engines, content collections for write-ups, i18n routing for Arabic, zero JS unless a page asks for it. The 3D scene (three.js) loads lazily, only with WebGL and without Save-Data. |
-| **Hono**                                 | Tiny, typed router built for Workers; first-class middleware for headers, body limits, validation.                                                                                                        |
-| **D1 (SQLite)**                          | Hall of fame, attack events and snapshots of upstream APIs. Free: 5 GB, 100k writes a day. Plain SQL migrations, no ORM.                                                                                  |
-| **Durable Object limiter**               | Exact per-session and global daily AI counters. SQLite-backed DOs are on the free plan. Per-IP limits use the Rate Limiting binding instead (no storage, no cost).                                        |
-| **Workers AI (`gemma-4-26b-a4b-it`)**    | Free 10,000 neurons a day, about 35 per question, so the guide is capped at 250 questions a day. Swap to Claude by setting `AI_PROVIDER=anthropic` and an API key (paid).                                 |
-| **Deterministic camera actions**         | The server picks where the camera flies by matching the question to known places. Works with any model, costs nothing, and prompt injection can only ever reach a known place.                            |
-| **pnpm + Turborepo**                     | Fast installs, strict dependency isolation, cached builds.                                                                                                                                                |
-| **Biome**                                | One fast tool for lint and format.                                                                                                                                                                        |
-| **OpenTofu with encrypted state in git** | Infra as code with no paid state backend. AES-GCM state encryption, passphrase in GitHub secrets.                                                                                                         |
+| Choice                                          | Why                                                                                                                                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers with static assets           | 100k API requests a day free, static pages unlimited, no card. One address, so no CORS and `connect-src 'self'`.                                                      |
+| Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                       |
+| Our own WebGL2 instead of three.js              | One object and four camera positions do not need an engine. The page went from about 246 KB of JavaScript to 27 KB (gzipped).                                         |
+| Hono, Zod                                       | Small typed router and input checks.                                                                                                                                  |
+| D1 (SQLite)                                     | Maze runs, probe counts and copies of upstream data. Plain SQL migrations.                                                                                            |
+| Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                     |
+| Workers AI, `gemma-4-26b-a4b-it`                | 10,000 free neurons a day. A question costs about 20 to 35 (roughly 2,000 tokens in at 9,091 neurons per million, 100 to 300 out at 27,273), so 250 a day is the cap. |
+| The guide's place on the page is chosen by code | The question is matched to known places, so a trick prompt can never send a visitor anywhere else.                                                                    |
+| OpenTofu with encrypted state in git            | Infrastructure as code with no paid place to keep state.                                                                                                              |
 
 ## Security
 
-- **CSP** on every page, no inline scripts (CI fails the build if one appears), no `eval`, `frame-ancestors 'none'`,
-  `object-src 'none'`, `base-uri 'none'`. The API sends `default-src 'none'`.
-- **HSTS** two years with preload, `nosniff`, strict referrer policy, permissions policy switching off camera, mic,
-  geolocation, payment and USB, `Cross-Origin-Opener-Policy: same-origin`. The site grades itself live at
-  `/api/security/score` (A+ today).
-- **AI guide**: the browser sends only the visitor's words; the prompt and facts live on the server, so the endpoint
-  is not an open model proxy. Turnstile before a session, HMAC-signed `__Host-` cookie (`HttpOnly`, `Secure`,
-  `SameSite=Strict`), 10 questions a minute per IP, 6 per session, 250 a day overall. Input limited to 10
-  turns of 1,200 characters. Output goes into the page with `textContent` only.
-- **Upstreams**: third-party APIs (GitHub, Lanyard, Last.fm, HTB, THM) are read into D1 `snapshots` and served from
-  there, so a visitor can never make us hammer them, and the last good value survives an outage. HTB and THM are
-  only ever called by the cron. (The Workers Cache API does nothing on `workers.dev`, so it is not used.)
-- **Writes**: every non-GET API call must carry our own `Origin` and a JSON body under 16 KB.
-- **CTF**: flags are stored only as SHA-256 hashes in a Worker secret, compared in constant time.
-- **Privacy**: no IP address is stored anywhere. Limiter keys are HMACs of the IP; attack events keep country,
-  network and whole-degree coordinates only. No analytics today. `/privacy/` says what is stored and for how long:
-  update it when anything here changes (Web Analytics beacon, `AI_PROVIDER=anthropic`, a new stored field).
-- **Turnstile**: siteverify must succeed and report this site's own hostname (test keys excepted), with a 5 s timeout.
-- **Logging**: Workers Logs keeps the API's `console.error` output (errors only, up to 7 days). Per-request
-  invocation logs are off because they would keep visitors' IP addresses. Nothing logs message text, flags or
-  secrets. Turn invocation logs on for a while (`observability.logs.invocation_logs`) when debugging.
-- **Backups**: D1 Time Travel restores the database to any minute of the last 7 days (free plan):
-  `wrangler d1 time-travel restore DB --timestamp=<ISO time>`. For a copy you keep, run
-  `pnpm --filter @allabadi/api run db:backup` (writes `apps/api/d1-backup.sql`, git-ignored). Everything else
-  (code, content, brand, infra state) is in git.
-- **GitHub sky** shows only allow-listed repos; private ones expose dates, size and language, never a link.
-- **Presence** passes through an allow-listed shape only: no user ids, no custom status text, no raw activities,
-  art only from Spotify and Last.fm CDNs. A `hide` switch in Lanyard KV turns it off from Discord instantly.
-- **Secrets** live only in Worker secrets and GitHub environment secrets, never in the repo. Gitleaks scans the
-  full history on every push.
-- **Supply chain**: exact version pins, pnpm refuses packages younger than 3 days and any release whose
-  provenance got weaker (this already blocked one package during setup), install scripts denied except for the
-  toolchain, Dependabot with a 7-day cooldown, every GitHub Action pinned to a commit SHA, `harden-runner`,
-  zizmor audits the workflows, CodeQL and OpenSSF Scorecard when the repo is public.
-- **Deploys**: production only from `main` after lint, typecheck, tests, build, a check of the built pages
-  (brand head tags, no inline scripts, clean sitemap) and a browser smoke test against the real Worker
-  (zero CSP violations, the no-WebGL fallback, API shapes, the A+ header grade) all pass. Production refuses
-  Turnstile's always-pass test key. Infra plans run read-only; only the manual apply job can push state; pull requests get a
-  preview version that takes no live traffic; forks never see secrets.
+- **CSP** on every page: scripts from this address and Turnstile only, no inline script, no inline style, no `eval`,
+  `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`. The API sends `default-src 'none'`.
+- **HSTS** two years with preload, `nosniff`, strict referrer policy, camera, microphone, location, payment and USB off,
+  same-origin opener and resource policies. `/api/security/score` grades them live.
+- **AI guide**: the browser sends only the visitor's words; the prompt and the facts stay on the server, so it cannot be
+  used as a free chatbot. Turnstile comes first, then an HMAC-signed `__Host-` cookie (`HttpOnly`, `Secure`,
+  `SameSite=Strict`). Limits: 10 questions a minute per IP, 6 a minute per session, 250 a day in all, 10 turns of 1,200 characters.
+  Answers are written to the page with `textContent`.
+- **Writes**: every non-GET call must carry this site's own `Origin` and JSON under 16 KB. Maze runs are replayed, capped
+  in length and time, limited to 6 a minute per IP, and hold no name.
+- **Turnstile**: siteverify must succeed and name this site's own hostname (test keys excepted), with a 5 s timeout.
+- **Upstreams** (GitHub, Lanyard, Last.fm, HTB, THM) are read into D1 and served from there, so a visitor cannot make us
+  hammer them, and the last good value survives an outage.
+- **Private things stay private**: repositories come from an allow-list, and private ones show dates, size and language,
+  never a link. Presence passes an allow-listed shape only, and a switch in Discord turns it off at once.
+- **Secrets** live in Worker secrets and GitHub environment secrets. Gitleaks scans the full history on every push.
+- **Supply chain**: exact version pins, no package younger than 3 days, none whose provenance got weaker, install scripts
+  denied except for the toolchain, every GitHub Action pinned to a commit, `harden-runner`, zizmor, CodeQL, Scorecard,
+  Dependabot with a 7 day cooldown.
+- **Deploys** happen only from `main`, after every check and the browser tests against the real Worker. Production refuses
+  Turnstile's always-pass test key. Infrastructure plans are read-only; applying is a manual job. Forks never see secrets.
+
+## Privacy
+
+No analytics and no third-party requests except the Turnstile check before the first question. No IP address is stored:
+limiter keys are HMACs, probes keep the time, the path type and the country for 30 days. Worker request logs are off
+because they would keep addresses; error logs last 7 days. `/privacy/` says all of this to visitors, so change it with
+the code.
+
+## Backups
+
+D1 Time Travel restores any minute of the last 7 days:
+`wrangler d1 time-travel restore DB --timestamp=<ISO time>`. For a copy to keep, run
+`pnpm --filter @allabadi/api run db:backup`. Everything else is in git.
 
 ## Free-tier budget
 
-| Service                               | Free allowance                                 | Our use                                                                                       |
-| ------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Workers requests                      | 100,000 a day                                  | API calls and honeypots only; static pages are free and unlimited                             |
-| Workers AI                            | 10,000 neurons a day                           | capped at 250 questions                                                                       |
-| D1                                    | 5 GB, 5M reads and 100k writes a day           | under 10,000 writes a day (presence refresh at most every 20 s, probes 1 a minute per source) |
-| Durable Objects                       | 100,000 requests a day                         | 3 to 4 per AI question                                                                        |
-| Turnstile, Web Analytics, workers.dev | free                                           |                                                                                               |
-| GitHub Actions                        | free on public repos (2,000 min/month private) | about 3 minutes per push                                                                      |
+| Service                | Free allowance                       | Our use                                          |
+| ---------------------- | ------------------------------------ | ------------------------------------------------ |
+| Workers requests       | 100,000 a day                        | API calls and probes only; static pages are free |
+| Workers AI             | 10,000 neurons a day                 | up to 250 questions                              |
+| D1                     | 5 GB, 5M reads and 100k writes a day | under 10,000 writes a day                        |
+| Durable Objects        | 100,000 requests a day               | 3 to 4 per question                              |
+| Turnstile, workers.dev | free                                 |                                                  |
+| GitHub Actions         | free on public repositories          | a few minutes per push                           |
 
-Paid upgrades, all optional and off by default: a custom domain (about $10 to $15 a year at cost through
-Cloudflare Registrar), Claude for the guide (pay per use), Workers Paid ($5 a month) for higher limits.
-
-## Roadmap hooks already in place
-
-- **Live GitHub sky**: `/api/sky`. **Attack map**: `/api/attacks`. **Security badge**: `/api/security/score`.
-- **CTF hall of fame**: `/api/ctf/submit`, `/api/ctf/hall`. **Presence**: `/api/presence`.
-- **HTB and TryHackMe stats**: `/api/training` ([setup](training.md)).
-- **Write-ups library**: `apps/web/src/content/writeups/*.md`. **Arabic**: `/ar/` with right-to-left layout.
-- **Voice entrance**: needs `microphone=(self)` in the permissions policy when built.
+Optional and off: a custom domain (about $10 to $15 a year) and Workers Paid.

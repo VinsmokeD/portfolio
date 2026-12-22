@@ -1,5 +1,5 @@
 ---
-import { profile, SECURITY } from "@allabadi/content";
+import { isSecurity, profile } from "@allabadi/content";
 import Foot from "../components/Foot.astro";
 import Mark from "../components/Mark.astro";
 import Top from "../components/Top.astro";
@@ -48,7 +48,7 @@ const more = p.projects.filter((x) => x.small);
           work.map((x) => (
             <article>
               <div class="line"><h3>{x.name}</h3><p class="quiet">{x.role}</p></div>
-              <p>{x.line} {SECURITY.includes(x.id) && x.details}</p>
+              <p>{x.line} {isSecurity(x.id) && x.details}</p>
               <p class="quiet">{x.stack.join(", ")}</p>
               {x.myPart && <p>My part: {x.myPart}</p>}
               {x.result && <p>Result: {x.result}</p>}

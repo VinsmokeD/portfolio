@@ -79,7 +79,7 @@ export function viewFor(name: ViewName, a: number): View {
       return {
         ...ROOM,
         through: 1,
-        lights: [{ pos: [0, 60, 40], color: [6.5, 6.2, 5.6], size: 0.5, reach: 90 }, dark],
+        lights: [{ pos: [0, 60, 40], color: [8.6, 6.4, 4.1], size: 0.5, reach: 90 }, dark],
         eye: tall ? [0, 40, -5] : [0, 27, -3],
         target: tall ? [0, 0, -9] : [0, 0, -8.5],
         fov: tall ? 0.8 : 0.76,

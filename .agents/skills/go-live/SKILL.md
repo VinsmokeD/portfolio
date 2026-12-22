@@ -8,10 +8,9 @@ description: Put the portfolio online for free on Cloudflare Workers through Git
 Full reference: `docs/setup.md`, `docs/presence.md`, `docs/training.md`. Rules: zero cost, no card, secrets never in
 chat or files. Ask Mahmoud before each step marked (Mahmoud) and before the first deploy.
 
-## 0. Code on GitHub
-- The empty public repo https://github.com/VinsmokeD/portfolio exists. If `git remote -v` shows nothing:
-  `git remote add origin https://github.com/VinsmokeD/portfolio.git` then `git push -u origin main` (with his OK).
-- (Mahmoud) Repo Settings > Code security: turn on secret scanning and push protection (free on public repos).
+## 0. GitHub (Mahmoud)
+- Repository settings > Advanced Security: secret scanning and push protection on (free on public repositories).
+- Settings > Branches: protect `main` and require the checks to pass.
 
 ## 1. Cloudflare (Mahmoud)
 - Free account at https://dash.cloudflare.com/sign-up. No card. Note the Account ID.
@@ -22,7 +21,6 @@ In `apps/api`, after `pnpm wrangler login`:
 ```sh
 openssl rand -base64 48 | pnpm wrangler secret put SESSION_SECRET
 pnpm wrangler secret put TURNSTILE_SECRET      # from the Turnstile widget (dashboard or `tofu output -raw turnstile_secret`)
-pnpm wrangler secret put CTF_FLAG_SHA256       # sha256 of each real flag, comma separated
 pnpm wrangler secret put LASTFM_API_KEY        # optional, Apple Music via Last.fm
 pnpm wrangler secret put HTB_APP_TOKEN         # optional, Hack The Box stats
 ```
@@ -45,5 +43,5 @@ For infra: `CLOUDFLARE_INFRA_TOKEN`, `TOFU_STATE_PASSPHRASE`. After this, pushes
 Join the Lanyard Discord server, connect Spotify in Discord, set `DISCORD_USER_ID`. Last.fm account + free scrobbler
 for Apple Music. Hide switch: `.set hide true` in the Lanyard server.
 
-## Never
-Buy a domain, switch on Workers Paid or the Anthropic provider, or add a card without Mahmoud asking.
+## Leave alone
+Buy a domain, switch on Workers Paid or add a card unless Mahmoud asks: he wants no running cost.

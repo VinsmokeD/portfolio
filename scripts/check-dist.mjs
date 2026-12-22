@@ -35,7 +35,8 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
     const [path = "", id] = href.split("#");
     const target = !path ? f : path.endsWith("/") ? join(dist, path, "index.html") : join(dist, path);
     if (path && !served.has(target.slice(dist.length))) fail.push(`${f} links to ${path}, which does not exist`);
-    else if (id && !readFileSync(target, "utf8").includes(` id="${id}"`)) fail.push(`${f} links to ${href}, but nothing has that id`);
+    else if (id && !readFileSync(target, "utf8").includes(` id="${id}"`))
+      fail.push(`${f} links to ${href}, but nothing has that id`);
   }
   // JSON-LD is data, not script, and the CSP does not run it.
   const inline = page.match(/<script(?![^>]*\b(src=|type="application\/ld\+json"))[^>]*>/g);

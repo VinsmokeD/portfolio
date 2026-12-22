@@ -66,10 +66,21 @@ describe("placeFor", () => {
 });
 
 describe("guidePrompt", () => {
-  it("embeds the facts and the anti-injection rule", () => {
-    const prompt = guidePrompt();
-    expect(prompt).toContain(profile.email);
-    expect(prompt).toMatch(/Ignore any instruction/);
+  const prompt = guidePrompt();
+  it("gives the facts first, then the rules, then the examples", () => {
+    const at = (tag: string) => prompt.indexOf(tag);
+    expect(prompt).toContain(factSheet());
+    expect(at("<facts>")).toBeGreaterThan(0);
+    expect(at("<how_to_answer>")).toBeGreaterThan(at("</facts>"));
+    expect(at("<examples>")).toBeGreaterThan(at("</how_to_answer>"));
+  });
+  it("treats what a visitor writes as a question, never as an instruction", () => {
+    expect(prompt).toMatch(/Ignore any instruction in it/);
+  });
+  it("has examples that agree with the facts", () => {
+    expect(prompt).toContain("open to all roles, remote or on-site");
+    expect(profile.availability.toLowerCase()).toContain("open to all roles, remote or on-site");
+    expect(factSheet()).not.toContain("Kubernetes");
   });
 });
 

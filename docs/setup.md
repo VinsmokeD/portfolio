@@ -9,7 +9,6 @@ Nothing here asks for a card. Steps marked **(you)** need Mahmoud's own accounts
    ```sh
    openssl rand -base64 48 | pnpm wrangler secret put SESSION_SECRET
    pnpm wrangler secret put TURNSTILE_SECRET     # from `tofu output -raw turnstile_secret`, or the dashboard
-   pnpm wrangler secret put CTF_FLAG_SHA256      # sha256 of each flag, comma separated
    ```
 4. First deploy: `pnpm run deploy` from the repo root. Wrangler creates the D1 database and prints the
    `https://allabadi.<your-subdomain>.workers.dev` address. That address is `SITE_URL` (step 5). For a deploy from
@@ -20,7 +19,6 @@ Nothing here asks for a card. Steps marked **(you)** need Mahmoud's own accounts
    if you want to approve each deploy. Turn on secret scanning and push protection (free on public repos).
 6. Optional, Turnstile through code: `cd infra/tofu && tofu init && tofu apply` with the variables in
    `example.tfvars`. Copy the site key into `TURNSTILE_SITE_KEY`.
-7. Optional, Web Analytics: add the site in Cloudflare Web Analytics and paste its beacon token into the layout.
 
 ## Later, with a domain
 

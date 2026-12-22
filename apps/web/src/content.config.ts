@@ -9,7 +9,7 @@ const writeups = defineCollection({
     summary: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
-    kind: z.enum(["ctf", "research", "lab", "note"]),
+    kind: z.enum(["walkthrough", "research", "lab", "note"]),
     draft: z.boolean().default(false),
   }),
 });

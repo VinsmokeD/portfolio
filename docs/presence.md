@@ -12,7 +12,7 @@
    in `apps/api/wrangler.jsonc`.
 
 What is shown: online, idle, do not disturb or offline; "Writing code" when VS Code or another editor shares its
-presence, or "Playing <game>"; the Spotify track, artist and album art. Never your custom status text, server
+presence, or "Playing <game>"; the Spotify track and artist. Never your custom status text, server
 names, or what file you are editing.
 
 **Go dark instantly:** in the Lanyard server, send `.set hide true`. Send `.del hide` to come back.

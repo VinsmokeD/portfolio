@@ -275,12 +275,29 @@ vec3 ground(vec3 p, vec3 d, float dist) {
   return col;
 }
 
+// The moon's disc, and thin high cloud that brightens near it. Both take their color from the sky, so they go out with it.
+vec3 heavens(vec3 d) {
+  vec3 c = sky(d);
+  float a = max(dot(d, normalize(uLightPos[0])), 0.0);
+  if (d.y > 0.004) {
+    vec2 q = d.xz / (d.y + 0.16);
+    vec2 warp = noise(q * 0.021).rg - 0.5;
+    float big = noise(q * vec2(0.035, 0.06) + warp * 0.16).r;
+    float fine = noise(q * vec2(0.13, 0.24) + warp * 0.5).g;
+    float veil = smoothstep(0.44, 0.86, big * 0.72 + fine * 0.34) * smoothstep(0.02, 0.2, d.y);
+    vec3 lit = mix(uSkyLow, uSkyMid, 0.45) * 0.55 + uSunGlow * (pow(a, 9.0) * 0.34 + pow(a, 60.0) * 0.4);
+    c = mix(c, lit, veil * 0.62);
+  }
+  float disc = smoothstep(0.99972, 0.99982, a);
+  return mix(c, uSunGlow * (1.5 + 0.7 * noise(d.xy * 1.9).r), disc);
+}
+
 void main() {
   vec3 d = rayAt(vUv);
   vec3 eye = uEye;
   if (uMirror > 0.5) { eye.y = -eye.y; d.y = -d.y; }
   vec3 col;
-  vec3 s = sky(d);
+  vec3 s = heavens(d);
   float tz = -eye.z / d.z;
   float ty = -eye.y / d.y;
   vec3 q = eye + d * tz;

@@ -4,7 +4,7 @@ title: "Hack The Box machine walkthrough"
 summary: "Draft template: end-to-end enumeration, exploitation, privilege escalation, and defender takeaways on a retired HTB box."
 date: 2026-12-08
 tags: [htb, enumeration, privilege-escalation]
-kind: ctf
+kind: walkthrough
 draft: true
 ---
 

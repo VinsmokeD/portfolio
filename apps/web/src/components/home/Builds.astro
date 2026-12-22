@@ -1,7 +1,7 @@
 ---
-import { profile, SECURITY } from "@allabadi/content";
+import { isSecurity, profile } from "@allabadi/content";
 
-const builds = profile.projects.filter((p) => !(SECURITY as readonly string[]).includes(p.id));
+const builds = profile.projects.filter((p) => !isSecurity(p.id));
 ---
 <section class="solid builds" id="builds" aria-labelledby="builds-title">
   <div class="wrap">
