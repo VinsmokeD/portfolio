@@ -17,8 +17,10 @@ interface Props {
   description: string;
   lang?: "en" | "ar";
   path?: string;
-  /** Home pages only: the English and Arabic pages are translations of each other, and describe him to search engines. */
+  /** Home pages only: the English and Arabic pages are translations of each other. */
   alternates?: boolean;
+  /** What the page is about, in the words of schema.org, for search engines. */
+  about?: { "@type": string; [property: string]: unknown };
   /** Keep the page out of search results (404, empty lists). */
   noindex?: boolean;
   /** The still picture at the top of the page, fetched early. */
@@ -30,26 +32,13 @@ const {
   lang = "en",
   path = Astro.url.pathname,
   alternates = false,
+  about,
   noindex = false,
   first,
 } = Astro.props;
 const site = Astro.site ?? new URL("https://allabadi.workers.dev");
 const canonical = new URL(path, site).href;
-const person = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: profile.name,
-    alternateName: [profile.fullName, profile.nameAr],
-    description: `${profile.headline}. ${profile.positioning}`,
-    url: site.href,
-    sameAs: Object.values(profile.links),
-    alumniOf: { "@type": "CollegeOrUniversity", name: "University of Jordan" },
-    knowsAbout: profile.skills.slice(0, 2).flatMap((g) => g.items),
-    knowsLanguage: profile.languages,
-  },
-};
+const data = JSON.stringify({ "@context": "https://schema.org", ...about }).replaceAll("<", "\\u003c");
 /** Which files a theme needs early. scripts/theme.js copies the one for the visitor's theme into `media`. */
 const only = (name: string, media = "all") =>
   Object.fromEntries(THEMES.map((t) => [`data-${t}`, t === name ? media : "not all"]));
@@ -104,7 +93,7 @@ const sky = first === "home" ? "#4aa5f2" : color.light.ground;
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/icons/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={alternates ? "profile" : "website"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -116,7 +105,7 @@ const sky = first === "home" ? "#4aa5f2" : color.light.ground;
     <meta property="og:image:alt" content={`${profile.name}. ${profile.headline}.`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL("/og.jpg", site).href} />
-    {alternates && <script type="application/ld+json" set:html={JSON.stringify(person).replaceAll("<", "\\u003c")} />}
+    {about && <script type="application/ld+json" set:html={data} />}
   </head>
   <body>
     <slot />

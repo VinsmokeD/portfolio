@@ -153,7 +153,7 @@ const FINISH = /* glsl */ `
 
 export async function storm(place: Place): Promise<World> {
   const { canvas, signal, quality } = place;
-  const stops = upright() ? TALL : WIDE;
+  let stops = upright() ? TALL : WIDE;
   const light = lights();
   const text = { shade: uniform(1), side: uniform(0) };
   const engine = new Engine({
@@ -289,6 +289,7 @@ export async function storm(place: Place): Promise<World> {
     engine,
     compile: () => engine.compile([shadows, sun], ...cloud.passes.map((p) => [p.scene] as const)),
     layout() {
+      stops = upright() ? TALL : WIDE;
       const screen = innerHeight;
       const [work, about, background, contact] = [top("#work"), top("#about"), top("#background"), top("#contact")];
       points = track([

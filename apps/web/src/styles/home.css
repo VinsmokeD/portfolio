@@ -5,7 +5,7 @@
  */
 .hero {
   position: relative;
-  min-height: 100svh;
+  min-height: max(100svh, var(--stage));
 }
 .hero h1 {
   display: flex;
@@ -135,8 +135,16 @@ main .still img {
 
 /* ------------------------------------------------------------------ dark: the storm */
 :root[data-theme="dark"] {
+  /* The cloud is bright, so it is a little darker and softer right behind the small text. */
+  --dusk: rgb(10 16 24 / 0.6);
+  --halo: 0 0 0.3em rgb(10 16 24 / 0.75), 0 0 1.2em rgb(10 16 24 / 0.85);
+
   & .stage .still img {
     mask-image: linear-gradient(#000 72%, transparent);
+  }
+  & .hero {
+    background: radial-gradient(min(56vw, 56rem) max(25svh, 13rem) at 50% max(34svh, 14rem), var(--dusk), transparent)
+      no-repeat;
   }
   & .hero .pane {
     display: grid;
@@ -160,9 +168,7 @@ main .still img {
   & .intro {
     margin-top: 0.5rem;
     font-size: clamp(1.02rem, 1.2vw, 1.2rem);
-    text-shadow:
-      0 0 0.35em rgb(10 16 24 / 0.65),
-      0 0 1.3em rgb(10 16 24 / 0.85);
+    text-shadow: var(--halo);
   }
   & .intro span {
     display: block;
@@ -206,14 +212,23 @@ main .still img {
     min-height: min(92svh, 56rem);
     margin-top: clamp(4rem, 14vh, 9rem);
     padding-inline: max(var(--edge), (100% - 70rem) / 2);
+    overflow: clip;
   }
   & .about .still img {
     object-position: 78% 50%;
     mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
   }
   & .statement {
+    position: relative;
     max-width: 15ch;
     font-size: clamp(2.5rem, 5.6vw, 5.6rem);
+  }
+  & .statement::before {
+    position: absolute;
+    z-index: -1;
+    inset: -60% -45%;
+    background: radial-gradient(closest-side, var(--dusk) 50%, transparent);
+    content: "";
   }
   & .background {
     padding-top: clamp(3rem, 9vh, 6rem);
@@ -236,7 +251,15 @@ main .still img {
     padding: clamp(6rem, 15svh, 10rem) var(--edge) 2rem;
     color: var(--ink);
     text-align: center;
-    text-shadow: 0 0 1.2em rgb(10 16 24 / 0.7);
+    text-shadow: var(--halo);
+  }
+  & .reach::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(min(56vw, 42rem) max(26svh, 13rem) at 50% max(44svh, 17rem), var(--dusk), transparent)
+      no-repeat;
+    content: "";
   }
   & .reach h2 {
     font-size: clamp(3rem, min(7.4vw, 14svh), 7.6rem);
@@ -254,7 +277,9 @@ main .still img {
     align-items: end;
     justify-content: space-between;
     padding-inline-end: 3rem;
+    background: linear-gradient(transparent, var(--dusk));
     color: var(--ink);
+    text-shadow: var(--halo);
   }
   & .signature {
     margin-bottom: 1.4rem;
@@ -299,8 +324,9 @@ main .still img {
     font: 600 clamp(1.15rem, 1.75vw, 1.9rem) / 1.25 var(--body);
     letter-spacing: 0;
   }
+  /* The tree starts at the middle of the window. */
   & .intro p {
-    max-width: 26rem;
+    max-width: clamp(16rem, 40vw, 26rem);
     color: var(--accent);
     font-weight: 600;
   }
@@ -392,8 +418,10 @@ main .still img {
     min-height: min(100svh, 62rem);
     padding: clamp(7rem, 17svh, 10rem) var(--edge) 4rem;
   }
+  /* The leaves start at 0.56 of the picture. Here that is always right of the words. */
   & .about .still img {
-    object-position: 100% 100%;
+    --tall: min(100svh, 62rem);
+    object-position: min(0px, max(100vw - 1.778 * var(--tall), 48vw - 0.996 * var(--tall))) 100%;
   }
   & .statement {
     max-width: 14.5ch;
@@ -438,6 +466,9 @@ main .still img {
   }
   & .contact :is(.mail, .links a, .signature) {
     color: var(--accent);
+  }
+  & .end .foot {
+    color: var(--ink);
   }
 }
 
@@ -567,6 +598,7 @@ main .still img {
       font-size: clamp(1.05rem, 4.4vw, 1.9rem);
     }
     & .intro p {
+      max-width: 26rem;
       font-size: 0.97rem;
       line-height: 1.5;
     }
@@ -648,6 +680,34 @@ main .still img {
     }
     & .reach h2 {
       font-size: min(6.4vw, 11.5svh);
+    }
+  }
+}
+/* Phones held sideways, and pages at 200% or more: no 3D here (scripts/scene.ts), so the walls grow with their words. */
+@media (max-height: 34rem) {
+  :root[data-theme="light"]:not(.live) {
+    --stage: 28rem;
+
+    & .job .pane {
+      height: auto;
+      min-height: 100svh;
+    }
+    & .job .say {
+      max-height: none;
+    }
+  }
+}
+/* The words get the plain part of the picture where there is no room beside the tree. */
+@media (max-width: 47.5rem) and (min-aspect-ratio: 4 / 5) {
+  :root[data-theme="light"] {
+    & :is(.stage, .job) .still img {
+      object-position: 20% 42%;
+    }
+    & .contact .still img {
+      object-position: 0 100%;
+    }
+    & .job .say {
+      width: min(35rem, 62vw);
     }
   }
 }

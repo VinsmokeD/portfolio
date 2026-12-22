@@ -4,6 +4,7 @@
  * storm, in the light one they are painted on the walls of a street (styles/home.css, scene/).
  */
 import "../styles/home.css";
+import { profile } from "@allabadi/content";
 import About from "../components/home/About.astro";
 import Ask from "../components/home/Ask.astro";
 import Background from "../components/home/Background.astro";
@@ -21,8 +22,22 @@ interface Props {
   description: string;
 }
 const { lang, title, description } = Astro.props;
+const about = {
+  "@type": "ProfilePage",
+  mainEntity: {
+    "@type": "Person",
+    name: profile.name,
+    alternateName: [profile.fullName, profile.nameAr],
+    description: `${profile.headline}. ${profile.positioning}`,
+    url: Astro.site?.href,
+    sameAs: Object.values(profile.links),
+    alumniOf: { "@type": "CollegeOrUniversity", name: "University of Jordan" },
+    knowsAbout: profile.skills.slice(0, 2).flatMap((g) => g.items),
+    knowsLanguage: profile.languages,
+  },
+};
 ---
-<Base alternates first="home" lang={lang} title={title} description={description}>
+<Base alternates about={about} first="home" lang={lang} title={title} description={description}>
   <Stage world="home" pause={words[lang].pause} />
   <Top home lang={lang} />
   <main id="main">

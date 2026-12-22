@@ -24,8 +24,16 @@ const find = (wanted: string) => {
 };
 const p = find(id);
 const others = SECURITY.filter((x) => x !== id).map(find);
+const code = p.public ? `${profile.links.github}/${p.repo}` : undefined;
+const about = {
+  "@type": "SoftwareSourceCode",
+  name: p.name,
+  description: p.line,
+  codeRepository: code,
+  contributor: { "@type": "Person", name: profile.name, url: Astro.site?.href },
+};
 ---
-<Base first="work" title={`${p.name}: ${profile.name}`} description={`${p.line} ${p.role}`}>
+<Base about={about} first="work" title={`${p.name}: ${profile.name}`} description={`${p.line} ${p.role}`}>
   <Stage world="work" pause={words.en.pause} />
   <Top />
   <main class="project" id="main">
@@ -36,7 +44,7 @@ const others = SECURITY.filter((x) => x !== id).map(find);
         <p>{p.role}</p>
         <div class="buttons">
           <a class="button main" href="#sides">Try the demo</a>
-          {p.public && <a class="button" href={`${profile.links.github}/${p.repo}`}>See the code</a>}
+          {code && <a class="button" href={code}>See the code</a>}
         </div>
       </div>
     </section>

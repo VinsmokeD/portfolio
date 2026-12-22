@@ -314,7 +314,7 @@ export async function day(place: Place): Promise<World> {
     for (let i = 1; i < stops.length; i++) stops[i] = Math.max(stops[i] ?? 0, (stops[i - 1] ?? 0) + 1);
 
     // The page hangs its words on the walls. CSS needs to know where a wall starts and ends on the screen.
-    const place = (element: HTMLElement | null, at: Rest | undefined, high: number) => {
+    const hang = (element: HTMLElement | null, at: Rest | undefined, high: number) => {
       if (!element || !at) return;
       element.style.transform = "none";
       element.style.setProperty("--above", `${height / 2 - (high - at.z) * scale(at)}px`);
@@ -324,11 +324,11 @@ export async function day(place: Place): Promise<World> {
       panes.push({ element, rest: at });
     };
     panes = [];
-    place(one(".hero .pane"), home, homeHeight);
+    hang(one(".hero .pane"), home, homeHeight);
     // The walls are not equally high. The words start at the same height on all of them.
     const lowest = Math.min(...styles.map((style) => style.height)) * taller;
     jobs.forEach((job, i) => {
-      place(job.querySelector<HTMLElement>(".pane"), works[i], lowest);
+      hang(job.querySelector<HTMLElement>(".pane"), works[i], lowest);
     });
 
     // Then the words are painted where they are.

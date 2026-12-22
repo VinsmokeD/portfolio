@@ -14,14 +14,14 @@
 /* The rope takes the lower half of the first screen, so the words stay above it. */
 .first {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(27rem, 40%));
   align-content: start;
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
-  min-height: 100svh;
+  min-height: max(100svh, var(--stage));
   padding: clamp(6.4rem, 15svh, 9.5rem) var(--side) 3rem;
 }
 .first h1 {
-  font-size: clamp(3.2rem, min(8.4vw, 16svh), 9rem);
+  font-size: clamp(min(3.2rem, 15vw), min(8.4vw, 16svh), 9rem);
 }
 .first .say {
   padding-top: 0.8rem;
@@ -362,6 +362,7 @@ main .still img {
 
 @media (max-width: 60rem) {
   /* One column, with the rope as a strip along its left edge. */
+  .first,
   .sides {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -394,7 +395,7 @@ main .still img {
     align-content: space-between;
   }
   .first h1 {
-    font-size: clamp(3rem, 15vw, 7rem);
+    font-size: min(15vw, 7rem);
   }
 }
 @media (max-width: 30rem) {

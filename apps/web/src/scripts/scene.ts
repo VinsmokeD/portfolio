@@ -11,6 +11,11 @@ const WORLDS = {
   "work-dark": async (place: Place) => (await import("../scene/rope/index.ts")).rope(place, false),
   "work-light": async (place: Place) => (await import("../scene/rope/index.ts")).rope(place, true),
 };
+/**
+ * In a live world the words must fit into the window. Phones held sideways and strongly zoomed pages have no room for
+ * that. They keep the still pictures, and the page grows with its words.
+ */
+const ROOM = "(min-height: 34rem), (max-aspect-ratio: 4/5) and (min-height: 28rem)";
 /** ?scene=on draws the world without a graphics card, small and slow. The browser tests use it. */
 const forced = () => new URLSearchParams(location.search).get("scene") === "on";
 
@@ -143,13 +148,16 @@ async function start(stage: HTMLElement) {
   }
 }
 
-/** Starts the world of this page and theme, and changes it with the theme. */
+/** Starts the world of this page and theme. It changes with the theme, and stops while the window is too small. */
 export function loadScene() {
   const stage = document.querySelector<HTMLElement>(".stage");
   if (!stage || !wanted()) return;
-  document.documentElement.addEventListener("theme", () => {
-    leave.abort();
-    void start(stage);
-  });
-  void start(stage);
+  const room = matchMedia(ROOM);
+  const change = () => {
+    keepPlace(() => leave.abort());
+    if (room.matches) void start(stage);
+  };
+  document.documentElement.addEventListener("theme", change);
+  room.addEventListener("change", change);
+  change();
 }

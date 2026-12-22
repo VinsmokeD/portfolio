@@ -26,7 +26,7 @@ const hosts = [...new Set(findings.map((f) => f.host))].slice(0, HOSTS);
     <div class="scroller" tabindex="0" role="region" aria-label="Findings">
       <table>
         <caption>What the scan reports</caption>
-        <thead><tr><th scope="col">Service</th><th scope="col">Finding</th><th scope="col">Sure?</th></tr></thead>
+        <thead><tr><th scope="col">Service</th><th scope="col">Finding</th><th scope="col">Confidence</th></tr></thead>
         <tbody>
           {
             findings.map((f) => (

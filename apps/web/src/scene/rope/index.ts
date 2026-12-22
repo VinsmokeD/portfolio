@@ -410,8 +410,13 @@ export async function rope(place: Place, bright: boolean, view?: Stop): Promise<
       sun: [0.34, -0.9, 0.08],
       sway: 0.4,
     };
+    // In a low window the words above need more than their half of the screen, and push the rope down.
+    const words = (document.querySelector(".first .say")?.getBoundingClientRect().bottom ?? 0) + scrollY;
+    const lower = clamp(words / screen - 0.44, 0, 0.14) * 2.4;
     stops = [
-      tall ? { ...ACROSS, pos: [-0.9, -5.4, 1.2], aim: [0.02, 0, -0.05], fov: 44, focus: 5.4 } : ACROSS,
+      tall
+        ? { ...ACROSS, pos: [-0.9, -5.4, 1.2], aim: [0.02, 0, -0.05], fov: 44, focus: 5.4 }
+        : { ...ACROSS, aim: [0.02, 0, 0.5 + lower] },
       down,
       { ...down, at: 2, along: 7, laid: 14 },
       beside ? NEAR : { ...down, at: 3, along: 8.6, laid: 18 },

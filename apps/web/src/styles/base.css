@@ -16,6 +16,8 @@
     --tight: -0.012em;
     --lines: 1.02;
     --edge: clamp(1.25rem, 4vw, 4rem);
+    /* The first picture is at least this tall, and so is the part of the page in front of it. */
+    --stage: 40rem;
     /* What the bar, the menu and quiet buttons are made of. The world shows through a little. */
     --glass: color-mix(in srgb, var(--ground) 74%, transparent);
     --rim: color-mix(in srgb, var(--ink) 20%, transparent);
@@ -421,7 +423,7 @@
     z-index: -1;
     inset: 0 0 auto;
     height: 100svh;
-    min-height: 40rem;
+    min-height: var(--stage);
     overflow: hidden;
   }
   .stage :is(img, canvas) {
@@ -441,10 +443,12 @@
     opacity: 0;
     transition: opacity 900ms;
   }
+  .live {
+    --stage: 0px;
+  }
   .live .stage {
     position: fixed;
     height: 100lvh;
-    min-height: 0;
   }
   .live .stage canvas {
     opacity: 1;

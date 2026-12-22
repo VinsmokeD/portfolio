@@ -69,6 +69,21 @@ test("changing the theme changes the world", async ({ page }) => {
   await expect(page.locator(".stage canvas")).toHaveCount(1);
 });
 
+test("a window that is too low for the world gets the pictures, and every word and button", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/?scene=on");
+  await live(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await still(page);
+  await expect(page.locator(".stage canvas")).toHaveCount(0);
+  const hero = await page.locator("#top").boundingBox();
+  const button = await page.locator("#top").getByRole("link", { name: "Get in touch" }).boundingBox();
+  expect(hero && button && button.y + button.height).toBeLessThan(hero ? hero.y + hero.height : 0);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await live(page);
+});
+
 test("the motion can be paused", async ({ page }) => {
   test.slow();
   await page.goto("/work/owasp/?scene=on");
