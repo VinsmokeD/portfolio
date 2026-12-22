@@ -1,5 +1,5 @@
 name: Something is broken
-description: A page, a demo, the maze or the 3D scene does not work.
+description: A page, a demo or the maze does not work.
 labels: [bug]
 body:
   - type: textarea

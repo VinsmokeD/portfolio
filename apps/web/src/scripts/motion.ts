@@ -93,6 +93,10 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
   });
   if (!gl) return null;
   const end = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  if (!forced && SOFTWARE.test(card(gl))) {
+    end();
+    return null;
+  }
 
   const load = async (url: string) => createImageBitmap(await (await fetch(url)).blob());
   const [full, sky, map] = await Promise.all([
@@ -224,6 +228,14 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
   watch.observe(scene);
   sized.observe(scene);
   return stop;
+}
+
+/** The names of drawing in software, which would take the time that the rest of the page needs. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+function card(gl: WebGL2RenderingContext) {
+  const names = gl.getExtension("WEBGL_debug_renderer_info");
+  return String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 }
 
 function link(gl: WebGL2RenderingContext) {

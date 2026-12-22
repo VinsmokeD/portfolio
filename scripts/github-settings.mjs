@@ -38,7 +38,7 @@ const steps = [
     () =>
       gh("PATCH", REPO, {
         description:
-          "Portfolio of Mahmoud Allabadi: offensive security and detection engineering. Real-time 3D worlds, attack and detection demos you can run, and a logo that is a maze.",
+          "Portfolio of Mahmoud Allabadi: offensive security and detection engineering. Attack and detection demos you can run, and a logo that is a maze.",
         has_wiki: false,
         allow_auto_merge: true,
         allow_update_branch: true,

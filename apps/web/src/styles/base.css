@@ -491,8 +491,13 @@
     position: absolute;
     z-index: -1;
     inset: auto 0 0;
-    height: 16%;
-    background: linear-gradient(transparent, var(--ground));
+    height: 11%;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--ground) 8%, transparent) 25%,
+      color-mix(in srgb, var(--ground) 62%, transparent) 68%,
+      var(--ground)
+    );
     content: "";
   }
   .words {
@@ -500,6 +505,9 @@
     justify-items: center;
     padding: clamp(6.2rem, 15svh, 10rem) 1.25rem 3rem;
     text-align: center;
+  }
+  .words p {
+    text-shadow: 0 0 0.9em rgb(4 10 24 / 0.55);
   }
   .words .buttons {
     justify-content: center;

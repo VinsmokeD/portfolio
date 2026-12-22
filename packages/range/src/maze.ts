@@ -1,7 +1,7 @@
 /**
  * The Screen, his logo, as data: a 15 by 15 maze whose strongest walls spell M.
- * Exported once from design/brand/src/mark.py (seed 4). The 3D scene builds its wood from this,
- * the maze on the page is played on it, and the API replays runs against it.
+ * Exported once from design/brand/src/mark.py (seed 4). The mark is drawn from this, the maze on the
+ * page is played on it, and the API replays runs against it.
  */
 export type Cell = readonly [x: number, y: number];
 /** "v" stands on the left side of cell (x, y); "h" lies along its top side. y counts down from the top. */

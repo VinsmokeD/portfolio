@@ -8,13 +8,12 @@
 
 Mahmoud Allabadi's portfolio: offensive security and detection engineering.
 
-The home page stands in a real-time 3D world. In the dark theme it is a storm over a field of poppies, in the light theme
-a sunny street with one painted wall for each project. Every security project has a page where you can run an attack on the
-left and watch the detection on the right, with a rope of red and blue threads between them. The logo is a maze, and you can
-play it.
+In the dark theme the home page opens on a person in a field of poppies under a turning storm, in the light theme on an
+orange tree by the sea. Both themes share the same words and layout. Every security project has a page where you can run an
+attack on the left and watch the detection on the right. The logo is a maze, and you can play it.
 
-The worlds are three.js with their own shaders, the pages are static, and the small API runs on one Cloudflare Worker.
-Everything runs on free tiers.
+The pictures were made for this site in Blender and with our own cloud renderer. The pages are static and carry very little
+script, so they are smooth on any device. The small API runs on one Cloudflare Worker. Everything runs on free tiers.
 
 ```sh
 pnpm install          # Node 26, pnpm 12

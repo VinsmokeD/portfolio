@@ -20,29 +20,17 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 
 ## The page
 
-- **HTML first.** Every page is complete without the 3D: words, pictures and at most 9 KB of script (gzipped). A small
-  script in the head sets the theme before anything is painted.
-- **Three worlds** (`apps/web/src/scene`): `storm` and `day` behind the home page in the dark and the light theme, `rope`
-  behind the project pages in both. They are built on three.js with our own shaders. A world is loaded after the page is
-  done, compiled in the background, and fades in over the still picture of the same view.
-
-  | World   | What is drawn                                                                                                            | Loaded with it, besides about 140 KB of shared script    |
-  | ------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-  | `storm` | a cloud marched as a volume and averaged over frames, thousands of grass blades and poppies, a person with coat and hair | 15 KB of script, 1.1 MB of shapes and volumes            |
-  | `day`   | sun with soft shadows, plaster and stone with depth, trees with leaves that let light through, words as paint            | 15 KB of script, 520 KB of shapes and textures           |
-  | `rope`  | 168 threads of fibre laid into one rope, loose fibres, lamps or sun with shadows                                         | 7 KB of script, and 260 KB of plaster in the light theme |
-
-- **The engine** (`engine.ts`) draws in light values without a limit, with up to 4 samples a pixel, then adds blur by distance,
-  a small glow and a tone curve. It measures its own speed and moves between five levels of quality (`tuner.ts`). If even
-  the lowest is too slow it stops, and the still pictures come back for the rest of the visit. At most three pictures
-  wait for the graphics card (`backlog.ts`), because a browser may go on taking pictures that the card cannot finish.
-- **The page leads.** Each world reads where the sections are and ties its camera to them (`path.ts`). It stops drawing
-  when the tab is hidden, or when nothing moves because motion is paused or reduced.
-- **The visitor keeps the place** (`scripts/dom.ts`). A world and a theme both change the height of the page. A world waits
-  until the page stands still. A theme changes at once. Both leave the visitor at the part they are reading, or take them
-  to the part of the link they just pressed.
-- **Still pictures only**: without WebGL 2, on a software GPU, with Save-Data, without JavaScript, and in windows too low
-  for the words. `pnpm stills` makes them from the same code at the highest quality.
+- **HTML first.** Every page is complete without script: words and pictures. The scripts of a page stay under 9 KB
+  (gzipped). A small one in the head sets the theme before anything is painted.
+- **Pictures, not live 3D** (`apps/web/src/pictures.ts`, `components/Picture.astro`). Each picture is path-traced once, in
+  a dark and a light version, and saved as 10-bit AVIF in several widths, so that every screen gets a sharp file and no
+  larger one than it needs. The big ones also have an upright version for phones. The browser fetches only the version of
+  the visitor's theme. A theme switch fetches and decodes the other one first, so it never shows a gap.
+- **A little movement on top** (`scripts/motion.ts`). Where the graphics card has time to spare, one WebGL picture lies over
+  the first still one: the storm turns and the wind goes through the flowers. It needs two small files, one with the sky
+  alone and one that says what is near and what moves. It measures its speed before it is shown and while it runs. If it
+  is too slow it goes away, and the still picture under it stays. It stops out of sight, has a pause button, and never
+  starts with reduced motion or without a graphics card.
 - **The demos run the real thing.** `packages/range` holds a small detection engine and its rules. The Parallax demo
   runs them over attacks you start and rules you tune, the SUPERNOVA demo scans a made-up network, and the OWASP demo
   passes prompts through real guards. No server is involved, and nothing typed there leaves the browser.
@@ -55,7 +43,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cloudflare Workers with static assets           | 100k API requests a day free, static pages unlimited, no card. One address, so no CORS and `connect-src 'self'`.                                                      |
 | Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                       |
-| three.js with our own shaders                   | Three worlds need instancing, volumes, shadow maps and context handling, which it does well. It loads after the page, and only where a graphics card can use it.      |
+| Path-traced pictures instead of live 3D         | Live 3D of this quality needs a strong graphics card. On his computer it ran at about 2 pictures a second. A picture looks better, loads faster and is smooth everywhere. |
 | Hono, Zod                                       | Small typed router and input checks.                                                                                                                                  |
 | D1 (SQLite)                                     | Maze totals, probe counts and copies of upstream data. Plain SQL migrations.                                                                                          |
 | Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                     |

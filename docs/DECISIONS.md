@@ -29,8 +29,28 @@ What Mahmoud asked for, approved and turned down, and what we decided, so that n
 | v17     | "I didn't like, rework again and improve all and enhance all, make it perfect" (22 Dec, on the carved screen)    | One brown object in a dark room is not what he wants |
 | v18     | "I like them all, but I want real full quality graphics and 3D full" (22 Dec, on three looks as moving pictures) | Real 3D that reacts, not a film                      |
 | v19     | "All three in one site" (22 Dec, on the same three looks in live 3D)                                             | Version 20 below                                     |
+| v20     | "It runs like 2 frames and very low textures … just keep it flawless clean aesthetic" (22 Dec, live 3D)          | Smooth and finished comes before live 3D             |
 
-## Version 20: three worlds, one site (22 Dec 2026)
+## Version 21: pictures of film quality, one clean page (22 Dec 2026)
+
+Version 20 looked good in our own still pictures, which were drawn slowly and carefully, and bad on his computer, where the
+same worlds had to be drawn 60 times a second. He saw about 2 pictures a second and rough surfaces. He is not the only
+visitor without a strong graphics card: most recruiters open a link on an office laptop. So the looks he chose stay, and
+the way they are made changes.
+
+| Decided                                                            | Why                                                                                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Every picture is path-traced once, at full size                    | Minutes for one picture instead of a sixtieth of a second. Real light, real blur, no rough edges, and the same on every device.           |
+| No 3D library, no live worlds                                      | Nothing that can stutter. The scripts of the home page went from about 200 KB to under 9 KB.                                              |
+| Movement only as a layer on top of the finished picture            | It can only add. Where it is not perfectly smooth, the still picture stays.                                                               |
+| One layout and one pair of typefaces for both themes               | "Clean" for him means one design. Now only the colours and the pictures change with the theme.                                            |
+| A real object for each project                                     | It says at a glance what the project is about, and it gives five projects one style.                                                      |
+| Fewer parts: the separate statement and the painted walls are gone | Every part that stays has a job.                                                                                                          |
+
+The person stands on MakeHuman's free body (CC0) with our own coat and hair. The storm is drawn by a small cloud renderer
+written for it, everything else in Blender. No paid tools and no AI image generation.
+
+## Version 20: three worlds, one site (22 Dec 2026, replaced by version 21)
 
 After version 17 we stopped guessing and showed him three finished directions on one link. His own reference picture and
 his version 16 share one thing: a single film-like picture that fills the screen, with a huge sky and one strong colour.
@@ -50,8 +70,8 @@ and chose to keep all three: Storm as the dark theme, Daylight as the light them
 | Low windows keep the pictures                                                 | On a phone held sideways or at 200% zoom the words do not fit beside a wall. The page then grows with its words.                                     |
 | The carved screen, its room and its sky are gone                              | He did not like them. The maze stays, on its own page.                                                                                               |
 
-Made without paid tools: the cloud, the plants, the street and the rope are our own, drawn with code and Blender. The
-person stands on MakeHuman's free body (CC0) with a coat and hair made for this site.
+What still holds from it: the choice of the three looks, pages for the security projects, and attack on the left with
+detection on the right. The live worlds, their engine and three.js are gone.
 
 ## Version 17: the logo becomes the site (22 Dec 2026, replaced by version 20)
 
