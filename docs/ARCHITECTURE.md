@@ -34,7 +34,8 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 
 - **The engine** (`engine.ts`) draws in light values without a limit, with up to 4 samples a pixel, then adds blur by distance,
   a small glow and a tone curve. It measures its own speed and moves between five levels of quality (`tuner.ts`). If even
-  the lowest is too slow it stops, and the still pictures come back for the rest of the visit.
+  the lowest is too slow it stops, and the still pictures come back for the rest of the visit. At most three pictures
+  wait for the graphics card (`backlog.ts`), because a browser may go on taking pictures that the card cannot finish.
 - **The page leads.** Each world reads where the sections are and ties its camera to them (`path.ts`). It stops drawing
   when the tab is hidden, or when nothing moves because motion is paused or reduced.
 - **Still pictures only**: without WebGL 2, on a software GPU, with Save-Data, without JavaScript, and in windows too low

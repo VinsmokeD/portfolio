@@ -21,6 +21,8 @@ const forced = () => new URLSearchParams(location.search).get("scene") === "on";
 
 let world: World | null = null;
 let leave = new AbortController();
+/** Done when the last world has let go of the graphics card. */
+let free: Promise<void> | undefined;
 let paused = false;
 let losses = 0;
 
@@ -72,7 +74,7 @@ async function start(stage: HTMLElement) {
     root.classList.remove("live");
     pause.hidden = true;
     canvas.remove();
-    made?.engine.dispose();
+    if (made) free = made.engine.dispose();
     world = null;
   });
   stage.append(canvas);
@@ -100,6 +102,8 @@ async function start(stage: HTMLElement) {
 
   const name = `${stage.dataset.world}-${root.dataset.theme}` as keyof typeof WORLDS;
   try {
+    await free;
+    left.throwIfAborted();
     made = await WORLDS[name]({
       canvas,
       quality: forced() ? "draft" : undefined,
