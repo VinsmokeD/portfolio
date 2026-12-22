@@ -1,13 +1,12 @@
 /** Runs on every page: the switch between the two themes, and the menu on small screens. */
-import { calm, follow, keepPlace, rest } from "./dom.ts";
+import { calm, follow, keepPlace } from "./dom.ts";
 
 const root = document.documentElement;
 follow();
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-switch]")) {
   button.hidden = false;
-  button.addEventListener("click", async () => {
-    await rest();
+  button.addEventListener("click", () => {
     const theme = root.dataset.theme === "light" ? "dark" : "light";
     // scripts/theme.js sets the colours, and scripts/scene.ts changes the world behind the page.
     const change = () => keepPlace(() => root.dispatchEvent(new CustomEvent("theme", { detail: theme })));

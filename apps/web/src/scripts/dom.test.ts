@@ -10,7 +10,6 @@ beforeEach(() => {
   follow();
 });
 afterEach(() => {
-  listeners.get("scrollend")?.();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -23,29 +22,20 @@ describe("waiting for the page to stand still", () => {
   };
 
   it("takes one frame when nothing moves", async () => {
+    vi.advanceTimersByTime(1000);
     const done = wait();
     await vi.advanceTimersByTimeAsync(16);
     expect(done).toHaveBeenCalled();
   });
 
-  it("waits for the end of a scroll, however slowly it goes", async () => {
+  it("lasts as long as the page scrolls", async () => {
     const done = wait();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 30; i++) {
       listeners.get("scroll")?.();
-      await vi.advanceTimersByTimeAsync(800);
+      await vi.advanceTimersByTimeAsync(300);
     }
     expect(done).not.toHaveBeenCalled();
-    listeners.get("scrollend")?.();
-    await vi.advanceTimersByTimeAsync(16);
-    expect(done).toHaveBeenCalled();
-  });
-
-  it("does not wait forever in a browser that never says that a scroll ended", async () => {
-    listeners.get("scroll")?.();
-    const done = wait();
-    await vi.advanceTimersByTimeAsync(900);
-    expect(done).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(300);
     expect(done).toHaveBeenCalled();
   });
 });

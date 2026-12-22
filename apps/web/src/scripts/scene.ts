@@ -123,11 +123,11 @@ async function start(stage: HTMLElement) {
     await rest();
     left.throwIfAborted();
     // The world measures the page as it will be once it is live. Nothing of that is painted yet.
-    const y = scrollY;
-    root.classList.add("live");
-    layout();
-    root.classList.remove("live");
-    scrollTo({ top: y, behavior: "instant" });
+    keepPlace(() => {
+      root.classList.add("live");
+      layout();
+      root.classList.remove("live");
+    });
     await compile();
     left.throwIfAborted();
     const hold = () => {
