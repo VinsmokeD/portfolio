@@ -6,7 +6,7 @@ description: "Read before any visual change: colours, CSS, layout, logo, 3D scen
 # Brand and look
 
 The site is one object: Mahmoud's logo, a mashrabiya screen carved in walnut with an M in bone, standing in a dark
-room at night with a clear blue sky behind it. Everything else on the page stays quiet so that the object carries it.
+stone room just after sunset, with the sea and a clear sky behind it. Everything else on the page stays quiet so that the object carries it.
 
 ## The four views (`apps/web/src/scene/views.ts`)
 
@@ -16,6 +16,18 @@ room at night with a clear blue sky behind it. Everything else on the page stays
 | `split` | security work | End on: red light on the attack side, blue on the detection side |
 | `maze` | maze | Straight on, playable |
 | `floor` | contact | From above in warm light: the shadow writes the M on the stone |
+
+## Light and materials (`shaders.ts`, asked for by him on 22 Dec 2026)
+
+- Sky: deep blue at the top, turquoise lower down, a thin gold line on a clear sea horizon. No grey, no purple. A full
+  moon, never a crescent. Thin clouds, baked once into a texture.
+- Light: cool moonlight from outside against one warm lamp inside. That contrast carries the picture.
+- Walnut is a solid with real year rings, so turned pieces show ovals and beams show long lines. The bone is let into
+  the frame as a narrow band of diamonds, as in Levantine marquetry; keep it that narrow.
+- Limestone slabs and blocks: broad, quiet differences between stones, soft sheen. No bright specks.
+- The light in the maze is a small red ember with a small glow, never pink or neon.
+- Thin parts must not sparkle: `calm()` widens the shine where a surface turns within a pixel, and desktops draw at
+  1.5 times the screen's pixels or more.
 
 ## Colours (`packages/brand/tokens.json`)
 

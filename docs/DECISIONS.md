@@ -32,7 +32,8 @@ What Mahmoud asked for, approved and turned down, and what we decided, so that n
 
 The meadow was a beautiful backdrop that said nothing about him. The logo already did: a mashrabiya screen lets you see
 out without being seen, which is what attack and detection are about, and his is also a maze with one way through. So the
-site is now that screen, carved in walnut with the M in bone, at night.
+site is now that screen, carved in walnut with the M in bone, at night. On 22 Dec he asked for better textures and colours: the sky became a
+blue hour over the sea, and wood, bone and stone became real materials instead of flat colours with noise.
 
 | Decided                                                                                                                       | Why                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |

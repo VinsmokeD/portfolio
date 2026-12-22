@@ -2,6 +2,9 @@
 export type Vec3 = [number, number, number];
 export type Mat4 = Float32Array;
 
+/** Where the moon hangs in the hero and maze views. */
+export const MOON: Vec3 = [-13, 16, -30];
+
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const smooth = (t: number) => {

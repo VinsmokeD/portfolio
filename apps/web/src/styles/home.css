@@ -37,6 +37,12 @@
   height: 100%;
   object-fit: cover;
 }
+/* The upright picture is made for a phone. On a tablet the crop has to keep the M, which is in its lower half. */
+@media (max-aspect-ratio: 9 / 10) and (min-width: 40rem) {
+  .hero .still img {
+    object-position: 50% 82%;
+  }
+}
 .scene-on .still {
   opacity: 0;
 }
@@ -755,13 +761,13 @@ input:not([type="range"], [type="radio"]) {
   }
 }
 @media (max-width: 52rem), (max-aspect-ratio: 9 / 10) {
-  /* The words sit over the dark half first, then scroll away and leave the whole screen in view. */
+  /* The words stand on the wall and the whole M below them. On a short phone the words scroll off it. */
   .hero {
-    min-height: 170svh;
+    min-height: max(100svh, 52rem);
   }
   .hero::before {
     height: 100svh;
-    background: linear-gradient(rgb(4 10 20 / 0.92) 48%, rgb(4 10 20 / 0) 84%);
+    background: linear-gradient(rgb(4 10 20 / 0.78) 20rem, rgb(4 10 20 / 0) max(33rem, 62%));
     mask-image: none;
   }
   .hero-text {
@@ -772,6 +778,9 @@ input:not([type="range"], [type="radio"]) {
   }
   .hero-text .quiet {
     color: var(--mist);
+  }
+  .hero-text .button:not(.main, :hover) {
+    background: rgb(4 10 20 / 0.7);
   }
   .hero-what {
     font-size: 1.1875rem;

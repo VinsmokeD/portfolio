@@ -1,10 +1,12 @@
 import { bead, beam, build, type Mesh, STRIDE, spindle } from "./lattice.ts";
-import { type Camera, camera, type Vec3 } from "./math.ts";
+import { type Camera, camera, MOON, type Vec3 } from "./math.ts";
 import {
   airFrag,
+  cloudFrag,
   downFrag,
   finalFrag,
   maskFrag,
+  noiseFrag,
   roomFrag,
   screenVert,
   softFrag,
@@ -38,6 +40,8 @@ export interface View {
   skyHigh: Vec3;
   skyFall: number;
   sunGlow: Vec3;
+  /** The last warm light on the horizon. */
+  dusk: Vec3;
   sunHaze: number;
   ambient: Vec3;
   bounce: Vec3;
@@ -61,6 +65,8 @@ export interface Quality {
   mirror: boolean;
   wing: number;
   sides: number;
+  /** Width of the cloud picture. */
+  sky: number;
 }
 
 interface Target {
@@ -73,6 +79,7 @@ interface Target {
 interface Program {
   use(): void;
   loc(name: string): WebGLUniformLocation | null;
+  drop(): void;
 }
 
 const LEVELS = 5;
@@ -83,6 +90,7 @@ export class Renderer {
   private readonly meshes: { kind: number; vao: WebGLVertexArrayObject; count: number; instances: number }[] = [];
   private readonly blank: WebGLVertexArrayObject;
   private readonly noise: WebGLTexture;
+  private readonly cloud: WebGLTexture;
   private readonly panel: WebGLTexture;
   private readonly wing: WebGLTexture;
   private quality: Quality;
@@ -124,7 +132,18 @@ export class Renderer {
       this.upload(1, bead(fine, Math.ceil(fine * 0.6)), wood.fineBeads),
       this.upload(2, beam(), wood.beams),
     ];
-    this.noise = this.makeNoise();
+    this.noise = this.canvasTexture(512, 512, true);
+    this.bake(noiseFrag, this.noise, 512, 512);
+    gl.bindTexture(gl.TEXTURE_2D, this.noise);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    // Clouds never move, so the sky costs one look-up a pixel however rich they are.
+    const { sky } = quality;
+    this.cloud = this.canvasTexture(sky, sky / 2, false);
+    this.bake(cloudFrag, this.cloud, sky, sky / 2, (p) => {
+      this.bind(p, "tNoise", 0, this.noise);
+      const l = Math.hypot(...MOON);
+      gl.uniform3f(p.loc("uMoon"), MOON[0] / l, MOON[1] / l, MOON[2] / l);
+    });
     // The screen seen flat on, as a stencil. Every shadow and every beam of light in the scene reads from it.
     this.panel = this.stencil(1024, [-8.53333, 8.53333, 0, 17.06667], false);
     this.wing = this.stencil(64, [8.34 + 3, 9.34 + 3, 0.6 + 7, 1.6 + 7], true);
@@ -149,6 +168,7 @@ export class Renderer {
     const seen = new Map<string, WebGLUniformLocation | null>();
     return {
       use: () => gl.useProgram(program),
+      drop: () => gl.deleteProgram(program),
       loc: (name) => {
         if (!seen.has(name)) seen.set(name, gl.getUniformLocation(program, name));
         return seen.get(name) ?? null;
@@ -238,46 +258,35 @@ export class Renderer {
     return tex;
   }
 
-  /** Four octaves of tiling value noise. Wood grain, stone, plaster and dust all read from this one texture. */
-  private makeNoise(): WebGLTexture {
+  private canvasTexture(w: number, h: number, tiles: boolean): WebGLTexture {
     const gl = this.gl;
-    const size = 256;
-    const data = new Uint8Array(size * size * 4);
-    let seed = 1234567;
-    const rnd = () => {
-      seed = (seed * 48271) % 2147483647;
-      return seed / 2147483647;
-    };
-    for (let channel = 0; channel < 4; channel++) {
-      const sum = new Float32Array(size * size);
-      let total = 0;
-      for (let cells = 8 << channel, amp = 1; cells <= 128; cells *= 2, amp *= 0.5) {
-        const lattice = Float32Array.from({ length: cells * cells }, rnd);
-        const step = size / cells;
-        for (let y = 0; y < size; y++) {
-          for (let x = 0; x < size; x++) {
-            const [gx, gy] = [x / step, y / step];
-            const [ix, iy] = [Math.floor(gx), Math.floor(gy)];
-            const [fx, fy] = [gx - ix, gy - iy];
-            const [ux, uy] = [fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)];
-            const at = (i: number, j: number) => lattice[((iy + j) % cells) * cells + ((ix + i) % cells)] as number;
-            const top = at(0, 0) * (1 - ux) + at(1, 0) * ux;
-            const low = at(0, 1) * (1 - ux) + at(1, 1) * ux;
-            sum[y * size + x] = (sum[y * size + x] as number) + (top * (1 - uy) + low * uy) * amp;
-          }
-        }
-        total += amp;
-      }
-      for (let i = 0; i < sum.length; i++) data[i * 4 + channel] = ((sum[i] as number) / total) * 255;
-    }
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    gl.texStorage2D(gl.TEXTURE_2D, tiles ? Math.log2(w) + 1 : 1, gl.RGBA16F, w, h);
+    const wrap = tiles ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, tiles ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    const aniso = tiles && gl.getExtension("EXT_texture_filter_anisotropic");
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     return tex;
+  }
+
+  /** Draws a texture once. Its program is thrown away afterwards. */
+  private bake(frag: string, tex: WebGLTexture, w: number, h: number, set?: (p: Program) => void) {
+    const gl = this.gl;
+    const p = this.compile(screenVert, frag);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    p.use();
+    set?.(p);
+    this.pass();
+    gl.deleteFramebuffer(fbo);
+    p.drop();
   }
 
   private target(w: number, h: number, mips = false): Target {
@@ -380,6 +389,7 @@ export class Renderer {
     gl.uniform3fv(p.loc("uSkyHigh"), v.skyHigh);
     gl.uniform1f(p.loc("uSkyFall"), v.skyFall);
     gl.uniform3fv(p.loc("uSunGlow"), v.sunGlow);
+    gl.uniform3fv(p.loc("uDusk"), v.dusk);
     gl.uniform3fv(p.loc("uAmbient"), v.ambient);
     gl.uniform3fv(p.loc("uBounce"), v.bounce);
     gl.uniform1f(p.loc("uSunHaze"), v.sunHaze);
@@ -421,6 +431,7 @@ export class Renderer {
     gl.uniform1f(p.loc("uFade"), 1);
     if (!mirrored && this.mirror) this.bind(p, "tMirror", 3, this.mirror.tex);
     else this.bind(p, "tMirror", 3, this.noise);
+    this.bind(p, "tCloud", 4, this.cloud);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.bindVertexArray(this.blank);
@@ -522,6 +533,7 @@ export class Renderer {
     gl.uniform1f(final.loc("uAspect"), aspect);
     const s = this.project(cam, v.run.pos);
     gl.uniform3f(final.loc("uSpot"), s[0], s[1], v.run.glow * s[2]);
+    gl.uniform1f(final.loc("uSpotOn"), s[2] > 0 ? Math.min(1, v.run.glow * 6) : 0);
     gl.uniform3fv(final.loc("uSpotCol"), v.run.glow > 0 && s[2] > 0 ? v.run.color : [0, 0, 0]);
     this.fill(null);
     this.pass();

@@ -25,17 +25,31 @@ export const cellAt = (x: number, y: number): [number, number] => [x + 0.5 - HAL
 
 type Profile = readonly (readonly [distance: number, radius: number])[];
 
-// Half a spindle, from the bead at its end to its middle. The walnut is slender, with a collar and a long belly.
+// Half a spindle, from the bead at its end to its middle, as a turner cuts it: a slim neck, a sharp disc, a hollow,
+// a small ring, then a long belly.
+const round = (from: number, to: number, low: number, high: number, steps: number): Profile =>
+  Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return [from + (to - from) * t, low + (high - low) * Math.sin(t * Math.PI)] as const;
+  });
 const SLENDER: Profile = [
+  [0, 0.05],
+  [0.12, 0.043],
+  [0.158, 0.046],
+  ...round(0.162, 0.198, 0.052, 0.086, 6),
+  [0.204, 0.048],
+  [0.225, 0.04],
+  [0.244, 0.046],
+  ...round(0.248, 0.272, 0.05, 0.066, 4),
+  ...Array.from({ length: 10 }, (_, i) => {
+    const t = i / 9;
+    return [0.279 + 0.221 * t, 0.044 + 0.054 * Math.sin((t * Math.PI) / 2) ** 0.9] as const;
+  }),
+];
+const PLAIN: Profile = [
   [0, 0.052],
-  [0.15, 0.045],
-  [0.175, 0.066],
   [0.2, 0.076],
-  [0.225, 0.066],
-  [0.25, 0.045],
-  [0.29, 0.052],
   [0.35, 0.073],
-  [0.42, 0.09],
   [0.5, 0.096],
 ];
 // The letter is nearly a solid rail, so it reads as a letter. Two fine grooves keep it turned wood.
@@ -85,7 +99,7 @@ function lathe(profile: Profile, sides: number): Mesh {
 }
 
 export function spindle(sides: number, kind: "slender" | "rail" | "fine"): Mesh {
-  const half = kind === "rail" ? RAIL : kind === "slender" ? SLENDER : SLENDER.filter((_, i) => i % 3 === 0);
+  const half = { rail: RAIL, slender: SLENDER, fine: PLAIN }[kind];
   const full = [
     ...half,
     ...[...half]

@@ -7,10 +7,10 @@ import { between, type ViewName, viewFor } from "./views.ts";
 const RED: Vec3 = [2, 0.2, 0.12];
 
 const TIERS: Quality[] = [
-  { dpr: 2, samples: 4, airScale: 0.5, airSteps: 32, mirror: true, wing: 11, sides: 14 },
-  { dpr: 1.5, samples: 4, airScale: 0.4, airSteps: 22, mirror: true, wing: 11, sides: 14 },
-  { dpr: 1.1, samples: 2, airScale: 0.33, airSteps: 14, mirror: false, wing: 11, sides: 14 },
-  { dpr: 0.8, samples: 0, airScale: 0.25, airSteps: 10, mirror: false, wing: 11, sides: 14 },
+  { dpr: 2, samples: 4, airScale: 0.5, airSteps: 28, mirror: true, wing: 11, sides: 18, sky: 2048 },
+  { dpr: 1.5, samples: 4, airScale: 0.4, airSteps: 22, mirror: true, wing: 11, sides: 14, sky: 1024 },
+  { dpr: 1.1, samples: 2, airScale: 0.33, airSteps: 14, mirror: false, wing: 11, sides: 14, sky: 1024 },
+  { dpr: 0.8, samples: 0, airScale: 0.25, airSteps: 10, mirror: false, wing: 11, sides: 14, sky: 1024 },
 ];
 
 /** A part of the page the scene shows through, and the view that belongs to it. */
@@ -111,7 +111,10 @@ export class Stage {
     if (!gl) return false;
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    if (/swiftshader|llvmpipe|software/i.test(name) && !forced) return false;
+    if (/swiftshader|llvmpipe|software/i.test(name)) {
+      if (!forced) return false;
+      this.tier = TIERS.length - 1;
+    }
     try {
       this.renderer = new Renderer(gl, this.quality());
       return true;
@@ -123,9 +126,11 @@ export class Stage {
 
   private quality(): Quality {
     const q = TIERS[this.tier] as Quality;
-    // Never more pixels than the picture needs: about 3.7 million on a big screen.
-    const most = Math.sqrt(3_700_000 / Math.max(1, this.width() * this.height()));
-    const wanted = q.dpr < 1 ? q.dpr : Math.min(q.dpr, devicePixelRatio);
+    // Never more pixels than the picture needs: about 4.2 million on a big screen.
+    const most = Math.sqrt(4_200_000 / Math.max(1, this.width() * this.height()));
+    // A plain monitor gets a picture drawn larger and scaled down, which keeps the thin turned rings clean.
+    const screen = this.tier === 0 ? Math.max(devicePixelRatio, 1.5) : devicePixelRatio;
+    const wanted = q.dpr < 1 ? q.dpr : Math.min(q.dpr, screen);
     return { ...q, dpr: Math.min(wanted, most) };
   }
 
