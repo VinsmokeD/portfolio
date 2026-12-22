@@ -119,6 +119,12 @@
 .field:active {
   cursor: grabbing;
 }
+/* On small laptops the words are taller than the maze. It then starts beside them, so that its way out is seen. */
+@media (max-height: 48rem) {
+  .field {
+    align-self: start;
+  }
+}
 .plan {
   width: 100%;
   height: 100%;

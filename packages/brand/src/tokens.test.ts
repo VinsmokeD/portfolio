@@ -32,7 +32,7 @@ describe("brand tokens", () => {
 });
 
 describe.each(THEMES)("the %s theme", (theme) => {
-  const { ground, panel, button, on, way, ...rest } = color[theme];
+  const { ground, panel, button, on, way, sky, haze, ...rest } = color[theme];
 
   it.each(["ink", "text", "quiet", "accent", "attack", "detect"] as const)("%s is readable as text", (name) => {
     expect(contrast(rest[name], ground)).toBeGreaterThan(4.5);
@@ -42,5 +42,10 @@ describe.each(THEMES)("the %s theme", (theme) => {
   it("has a readable button, and a logo that stands out", () => {
     expect(contrast(on, button)).toBeGreaterThan(4.5);
     expect(contrast(way, ground)).toBeGreaterThan(3);
+  });
+
+  it("shows the white words of a large picture before the picture is there", () => {
+    expect(contrast("#ffffff", sky)).toBeGreaterThan(4.5);
+    expect(contrast("#ffffff", haze)).toBeGreaterThan(3);
   });
 });

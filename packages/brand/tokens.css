@@ -13,6 +13,8 @@
   --button: #f5f7fa;
   --on: #070a10;
   --way: #ff5a5f;
+  --sky: #15171c;
+  --haze: #56677a;
   --display: "Libre Caslon Condensed Variable", Georgia, serif;
   --body: "Hanken Grotesk Variable", system-ui, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -34,6 +36,8 @@
   --button: #0b1a38;
   --on: #ffffff;
   --way: #e5364b;
+  --sky: #1c53a5;
+  --haze: #5289c4;
 }
 :root:lang(ar) {
   --display: "Kufam Variable", system-ui, sans-serif;

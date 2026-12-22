@@ -104,7 +104,7 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
     load(from.dataset.sky),
     load(from.dataset.map),
   ]);
-  const program = link(gl);
+  const program = await link(gl);
   if (!program) {
     end();
     return null;
@@ -238,7 +238,7 @@ function card(gl: WebGL2RenderingContext) {
   return String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 }
 
-function link(gl: WebGL2RenderingContext) {
+async function link(gl: WebGL2RenderingContext) {
   const program = gl.createProgram();
   for (const [type, text] of [
     [gl.VERTEX_SHADER, VERTEX],
@@ -251,6 +251,11 @@ function link(gl: WebGL2RenderingContext) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  // Many cards build the program beside the page. Asking for the result too early would make the page wait for it.
+  const beside = gl.getExtension("KHR_parallel_shader_compile");
+  while (beside && !gl.getProgramParameter(program, beside.COMPLETION_STATUS_KHR)) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   return program;

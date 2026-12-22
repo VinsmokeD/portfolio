@@ -17,6 +17,8 @@ export const COLORS = [
   "button",
   "on",
   "way",
+  "sky",
+  "haze",
 ] as const;
 export type ColorName = (typeof COLORS)[number];
 

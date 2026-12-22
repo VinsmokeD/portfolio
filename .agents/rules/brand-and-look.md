@@ -23,7 +23,7 @@ ten spools with the first one red (OWASP LLM Top 10), coffee cups with a stitche
 - One subject, one light, a lot of calm space. Sharp where it matters, soft in front and behind.
 - They are path-traced, never filters or stock. `apps/web/src/assets/pictures/README.md` says how to make one.
 - No line of text lies on leaves, flowers or bright cloud. Text needs 4.5:1 against what is really behind it. The words
-  never touch the person or the tree.
+  never touch the person or the tree, and both stand whole in what a browser leaves of a usual screen.
 - They must be sharp at 100%: the file is at least as wide as it is drawn.
 
 ## Layout

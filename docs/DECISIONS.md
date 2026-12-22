@@ -47,8 +47,8 @@ the way they are made changes.
 | A real object for each project                                     | It says at a glance what the project is about, and it gives five projects one style.                                                      |
 | Fewer parts: the separate statement and the painted walls are gone | Every part that stays has a job.                                                                                                          |
 
-The person stands on MakeHuman's free body (CC0) with our own coat and hair. The storm is drawn by a small cloud renderer
-written for it, everything else in Blender. No paid tools and no AI image generation.
+The person stands on MakeHuman's free body (CC0) with our own coat and hair. The clouds of both skies come from a small
+renderer written for them, everything else from Blender. No paid tools and no AI image generation.
 
 ## Version 20: three worlds, one site (22 Dec 2026, replaced by version 21)
 

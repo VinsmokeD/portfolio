@@ -7,7 +7,7 @@
 - `shape`: `wide` is 16:9. `tall` is 1:2, for phones, and only the two big ones have it.
 
 They were made for this site: scenes built in code and path-traced with Blender's Cycles on a normal processor, without
-paid tools or AI image generation. The storm comes from a small cloud renderer written for it. The person stands on
+paid tools or AI image generation. The clouds come from a small renderer written for them. The person stands on
 MakeHuman's free body (CC0). The scenes are not in this repository.
 
 To save a new one, start from a 16-bit PNG and keep the 10 bits, or the skies show bands:
