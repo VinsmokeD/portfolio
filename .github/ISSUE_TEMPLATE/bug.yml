@@ -1,0 +1,24 @@
+name: Something is broken
+description: A page, a demo, the maze or the 3D scene does not work.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      placeholder: "1. Open the maze  2. Drag the light  3. ..."
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: "Chrome on Windows 11"
+    validations:
+      required: true

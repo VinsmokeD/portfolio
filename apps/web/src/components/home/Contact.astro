@@ -1,0 +1,27 @@
+---
+import { profile } from "@allabadi/content";
+import Foot from "../Foot.astro";
+import Signature from "../Signature.astro";
+import Still from "../Still.astro";
+---
+<section class="contact window" id="contact" data-view="floor" aria-labelledby="contact-title">
+  <Still name="floor" />
+  <div class="wrap contact-text">
+    <h2 id="contact-title">Contact</h2>
+    <p>{profile.availability}</p>
+    <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+    <div class="buttons">
+      <button class="button main" type="button" data-copy={profile.email} hidden>Copy email</button>
+      <a class="button" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">Download CV</a>
+    </div>
+    <ul class="links">
+      <li><a href={profile.links.linkedin} rel="me">LinkedIn</a></li>
+      <li><a href={profile.links.github} rel="me">GitHub</a></li>
+      <li><a href={profile.links.hackthebox} rel="me">Hack The Box</a></li>
+      <li><a href={profile.links.tryhackme} rel="me">TryHackMe</a></li>
+    </ul>
+    <p class="presence" data-presence hidden></p>
+    <Signature />
+  </div>
+  <Foot />
+</section>

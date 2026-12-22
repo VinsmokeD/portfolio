@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
+import Foot from "../../components/Foot.astro";
+import Top from "../../components/Top.astro";
 import Base from "../../layouts/Base.astro";
-import "../../styles/pages.css";
 
 export async function getStaticPaths() {
   const posts = await getCollection("writeups", (p) => import.meta.env.DEV || !p.data.draft);
@@ -9,19 +10,15 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
+const day = post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 ---
 <Base title={`${post.data.title}: Mahmoud Allabadi`} description={post.data.summary}>
-  <main class="page prose">
-    <a class="back" href="/writeups/">← All write-ups</a>
+  <Top />
+  <main class="page" id="main">
     <h1>{post.data.title}</h1>
-    <p class="muted">{post.data.date.toISOString().slice(0, 10)} · {post.data.kind}</p>
-    {post.data.tags.length > 0 && (
-      <div class="tags">
-        {post.data.tags.map((t) => (
-          <span class="tag">{t}</span>
-        ))}
-      </div>
-    )}
+    <p>{post.data.summary}</p>
+    <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{day}</time></p>
     <Content />
   </main>
+  <Foot />
 </Base>

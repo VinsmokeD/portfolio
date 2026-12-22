@@ -40,8 +40,14 @@ export const profile = Profile.parse({
       summary: "OWASP Top 10 for LLM apps: research, playbooks and an offline demo lab. Splunk detection work.",
     },
   ],
-  skills:
-    "Offense: network scanning, web app testing, Active Directory abuse, LLM prompt attacks. Detection: Elasticsearch, Filebeat, Splunk, detection rules, LLM guardrails. Build: Python, TypeScript, JavaScript, FastAPI, React, PostgreSQL, Redis, Docker, Nginx.",
+  skills: [
+    { name: "Offense", items: ["Network scanning", "Web app testing", "Active Directory abuse", "LLM prompt attacks"] },
+    { name: "Detection", items: ["Elasticsearch", "Filebeat", "Splunk", "Detection rules", "LLM guardrails"] },
+    {
+      name: "Build",
+      items: ["Python", "TypeScript", "JavaScript", "FastAPI", "React", "PostgreSQL", "Redis", "Docker", "Nginx"],
+    },
+  ],
   languages: ["Arabic", "English"],
   // Add confirmed certs, CTF placings, or milestones when ready (see docs/CONTENT_GUIDE.md):
   // { name: "CompTIA Security+", issuer: "CompTIA", year: "2026", kind: "cert", code: "..." }
@@ -56,6 +62,14 @@ export const profile = Profile.parse({
       details:
         "Students attack Docker-isolated scenarios from a Kali terminal in the browser. Every command flows through Filebeat into Elasticsearch, where detection rules raise alerts for the blue team. Three scenarios: a healthcare web app pentest, an Active Directory compromise at a bank, and a phishing campaign with a full SOC response. Built over three iterations: JU-Terminal, JU-TerminalF and JUTerminal1.",
       stack: ["FastAPI", "React + Vite", "PostgreSQL", "Redis", "Elasticsearch", "Filebeat", "Nginx", "Docker"],
+      parts: [
+        { name: "Kali terminal", note: "in the browser", side: "attack" },
+        { name: "Scenario network", note: "isolated in Docker", side: "attack" },
+        { name: "Filebeat", note: "ships every log" },
+        { name: "Elasticsearch", note: "indexes the events", side: "detect" },
+        { name: "Detection rules", note: "raise alerts", side: "detect" },
+        { name: "SOC console", note: "for the blue team", side: "detect" },
+      ],
       repo: "JUTerminal1",
       public: true,
     },
@@ -68,6 +82,14 @@ export const profile = Profile.parse({
       details:
         "Finds live machines, scans ports, fingerprints services from banners and probes, checks classic misconfigurations and maps versions to known CVEs. Each finding is marked verified or probable.",
       stack: ["Python", "Sockets", "Banner grabbing", "CVE mapping", "CLI"],
+      parts: [
+        { name: "Discovery", note: "host or CIDR range", side: "attack" },
+        { name: "Port scan", note: "top 100 or a range", side: "attack" },
+        { name: "Service ID", note: "banners and probes", side: "attack" },
+        { name: "Checks", note: "FTP, SMB, RDP, headers" },
+        { name: "CVE map", note: "local list", side: "detect" },
+        { name: "Report", note: "JSON and a summary", side: "detect" },
+      ],
       repo: "mysupernove",
       public: true,
     },
@@ -79,6 +101,14 @@ export const profile = Profile.parse({
       details:
         "Research notes per risk, presentation briefs, incident playbooks, an AI bill of materials template, and an offline browser demo showing the attack, the vulnerable behaviour, the protected behaviour and which control fired.",
       stack: ["JavaScript", "Python", "Threat modelling", "Guardrails", "Playbooks"],
+      parts: [
+        { name: "Attack prompt", note: "injection, leakage", side: "attack" },
+        { name: "Input guard", note: "policy checks", side: "detect" },
+        { name: "Model", note: "answers" },
+        { name: "Tool check", note: "scoped actions", side: "detect" },
+        { name: "Output guard", note: "filters", side: "detect" },
+        { name: "Trace", note: "which control fired", side: "detect" },
+      ],
       repo: "OWASP-LLM",
       public: true,
     },
@@ -156,7 +186,7 @@ export const profile = Profile.parse({
       small: true,
     },
   ],
-  sky: [
+  repos: [
     { name: "authproj", label: "LDAP sign-in web app", public: false },
     { name: "JU-Terminal", label: "Parallax, first iteration", public: false },
     {

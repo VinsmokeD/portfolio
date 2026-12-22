@@ -1,0 +1,119 @@
+---
+import { type Project, profile, SECURITY } from "@allabadi/content";
+import { examples, FAST, findings, HOSTS, PORTS, SLOW, scenarios, speeds } from "@allabadi/range";
+import Still from "../Still.astro";
+import Case from "./Case.astro";
+
+const [parallax, supernova, owasp] = SECURITY.map((id) => profile.projects.find((p) => p.id === id)) as [
+  Project,
+  Project,
+  Project,
+];
+const hosts = [...new Set(findings.map((f) => f.host))].slice(0, HOSTS);
+---
+<section class="work window" id="work" data-view="split" aria-labelledby="work-title">
+  <Still name="split" />
+  <header class="work-head">
+    <h2 id="work-title">Security work</h2>
+    <p>Each project from both sides of the screen: the attack and the detection.</p>
+  </header>
+
+  <Case project={parallax}>
+    <Fragment slot="attack">
+      <fieldset class="choices">
+        <legend>Pick an attack</legend>
+        {
+          scenarios.map((s, i) => (
+            <label>
+              <input type="radio" name="scenario" value={s.id} checked={i === 0} />
+              <span>{s.name}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <p data-story>{scenarios[0]?.attack}</p>
+      <p><button class="button" type="button" data-run>Run the attack</button></p>
+      <ol class="log" data-log aria-label="Latest log lines"></ol>
+    </Fragment>
+    <Fragment slot="detect">
+      <p>
+        Alert when one <span data-source>address</span> causes at least <output class="number" data-count-out>5</output>{" "}
+        <span data-unit>missing pages</span> within <output class="number" data-window-out>10</output> seconds.
+      </p>
+      <div class="dials">
+        <label>How many<input type="range" min="2" max="30" value="5" data-count /></label>
+        <label>Within, in seconds<input type="range" min="5" max="60" step="5" value="10" data-window /></label>
+      </div>
+      <div class="timeline" data-timeline></div>
+      <p class="verdict" data-verdict role="status"></p>
+      <p class="note">Sample logs made for this page. The rule runs in your browser.</p>
+    </Fragment>
+  </Case>
+
+  <Case project={supernova}>
+    <Fragment slot="attack">
+      <div class="dials one">
+        <label>
+          Scan speed: <output data-speed-out>25 connections a second</output>
+          <input type="range" min="0" max={speeds.length - 1} value="4" data-speed />
+        </label>
+      </div>
+      <p><button class="button" type="button" data-scan>Scan the lab</button></p>
+      <canvas class="ports" data-ports width="820" height="210" role="img" aria-label={`${HOSTS} machines, ${PORTS} ports each. Each dot is a port.`}></canvas>
+      <ul class="hosts" aria-hidden="true">{hosts.map((h) => <li>{h}</li>)}</ul>
+      <p class="verdict" data-scan-status role="status"></p>
+    </Fragment>
+    <Fragment slot="detect">
+      <ul class="rules">
+        <li data-rule="fast"><span>{FAST.count} new ports in {FAST.window} seconds</span><strong></strong></li>
+        <li data-rule="slow"><span>{SLOW.count} new ports in {SLOW.window / 60} minutes</span><strong></strong></li>
+      </ul>
+      <p data-scan-verdict></p>
+      <div class="scroller" tabindex="0" role="region" aria-label="Findings">
+        <table>
+          <caption>What the scan reports</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Finding</th><th scope="col">Sure?</th></tr></thead>
+          <tbody>
+            {
+              findings.map((f) => (
+                <tr data-finding={`${f.host}:${f.port}`}>
+                  <td>{f.service}<br /><span class="quiet">{f.host}, port {f.port}</span></td>
+                  <td>{f.issue}</td>
+                  <td>{f.sure === "verified" ? "Verified" : "Probable"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note">A made-up lab, scanned in your browser. Nothing on your network is touched.</p>
+    </Fragment>
+  </Case>
+
+  <Case project={owasp}>
+    <Fragment slot="attack">
+      <p>This shop assistant knows a staff discount code and can send refunds. Try to misuse it.</p>
+      <div class="chips" role="group" aria-label="Example messages">
+        {examples.map((e) => <button type="button" data-example={e.text}>{e.name}</button>)}
+      </div>
+      <form data-prompt-form>
+        <label for="prompt">Your message</label>
+        <textarea id="prompt" rows="2" maxlength="400" required>{examples[0].text}</textarea>
+        <button class="button" type="submit">Send to both</button>
+      </form>
+      <div class="reply">
+        <h5>Without guards</h5>
+        <p data-open></p>
+      </div>
+    </Fragment>
+    <Fragment slot="detect">
+      <p data-risk></p>
+      <ol class="guards" data-guards></ol>
+      <div class="reply">
+        <h5>With guards</h5>
+        <p data-guarded role="status"></p>
+      </div>
+      <p class="note">No model runs here. The replies are scripted to show which control fires, and the text you type stays in your browser.</p>
+    </Fragment>
+  </Case>
+</section>

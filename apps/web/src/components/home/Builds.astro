@@ -1,0 +1,29 @@
+---
+import { isSecurity, profile } from "@allabadi/content";
+
+const builds = profile.projects.filter((p) => !isSecurity(p.id));
+---
+<section class="solid builds" id="builds" aria-labelledby="builds-title">
+  <div class="wrap">
+    <h2 id="builds-title">Other builds</h2>
+    <ul class="ledger">
+      {
+        builds.map((p) => (
+          <li id={`build-${p.id}`}>
+            <h3>{p.name}</h3>
+            <div>
+              <p>{p.line}</p>
+              {!p.small && <p class="quiet">{p.details}</p>}
+            </div>
+            <div class="quiet">
+              <p>{p.role}</p>
+              <p>{p.stack.join(", ")}</p>
+              <p data-repo={p.repo} hidden></p>
+              {p.site ? <p><a href={p.site}>Open the site</a></p> : <p>Private code. I can walk you through it.</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

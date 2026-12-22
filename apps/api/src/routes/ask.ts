@@ -27,6 +27,7 @@ const Body = z.object({
 });
 
 const SYSTEM = guidePrompt();
+const ANSWER_MS = 25_000;
 const day = () => new Date().toISOString().slice(0, 10);
 
 export const ask = new Hono<AppEnv>().post("/", zValidator("json", Body), async (c) => {
@@ -47,8 +48,10 @@ export const ask = new Hono<AppEnv>().post("/", zValidator("json", Body), async 
   const place = placeFor(question);
 
   return streamSSE(c, async (sse) => {
-    if (place && PLACES[place]) await sse.writeSSE({ event: "action", data: JSON.stringify({ fly_to: place }) });
+    if (place && PLACES[place]) await sse.writeSSE({ event: "action", data: JSON.stringify({ go_to: PLACES[place] }) });
     const ctl = new AbortController();
+    // A stuck model must not hold the connection, or keep spending the free allowance.
+    const timer = setTimeout(() => ctl.abort(), ANSWER_MS);
     sse.onAbort(() => ctl.abort());
     try {
       for await (const t of streamAnswer(c.env, SYSTEM, messages as Turn[], ctl.signal)) {
@@ -58,6 +61,8 @@ export const ask = new Hono<AppEnv>().post("/", zValidator("json", Body), async 
     } catch (err) {
       console.error("ask failed", err);
       await sse.writeSSE({ event: "error", data: JSON.stringify({ error: "upstream" }) });
+    } finally {
+      clearTimeout(timer);
     }
   });
 });

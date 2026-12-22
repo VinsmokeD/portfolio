@@ -1,5 +1,5 @@
 """Build every brand asset into ../assets.  Run:  python3 src/build.py && node src/render.mjs
-SVGs are written here; render.mjs rasterises PNGs (icons, social) with headless Chrome; ICO via Pillow."""
+SVGs are written here; render.mjs rasterises PNGs (icons, social) with headless Chrome; icons.py packs favicon.ico."""
 import os, json, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from mark import mark_body, bbox, LARGE, SMALL, MICRO, NIGHT, ABYSS, STAR, STEEL, POPPY, MIST, WIRE, f

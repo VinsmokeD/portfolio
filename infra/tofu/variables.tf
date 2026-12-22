@@ -26,6 +26,12 @@ variable "worker_name" {
   default     = "allabadi"
 }
 
+variable "workers_subdomain" {
+  description = "Your account's workers.dev subdomain (the middle part of allabadi.<subdomain>.workers.dev). Optional."
+  type        = string
+  default     = ""
+}
+
 variable "domain" {
   description = "Custom domain already on Cloudflare, e.g. allabadi.dev. Leave empty to stay on the free workers.dev address."
   type        = string

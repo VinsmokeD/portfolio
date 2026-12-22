@@ -1,90 +1,33 @@
 ---
-import { getCollection } from "astro:content";
 import { profile } from "@allabadi/content";
-import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import Ask from "../components/home/Ask.astro";
+import Background from "../components/home/Background.astro";
+import Builds from "../components/home/Builds.astro";
+import Contact from "../components/home/Contact.astro";
+import Hero from "../components/home/Hero.astro";
+import Maze from "../components/home/Maze.astro";
+import Work from "../components/home/Work.astro";
+import Top from "../components/Top.astro";
 import Base from "../layouts/Base.astro";
-import body from "../legacy/body.html?raw";
-import "../legacy/legacy.css";
-import "../styles/platform.css";
-
-// Only link Write-ups in the main nav once at least two real write-ups are published (draft: false).
-const writeupsReady = (await getCollection("writeups", (p) => !p.data.draft)).length >= 2;
+import "../styles/home.css";
 ---
 <Base
-  title={`${profile.name}: ${profile.headline.toLowerCase()}`}
-  description={`${profile.headline}, from Jordan. ${profile.positioning} A cyber range, an LLM security lab and more, told as a 3D night scene.`}
+  alternates
+  title={`${profile.name}: ${profile.headline}`}
+  description={`${profile.headline}, based in ${profile.based}. ${profile.positioning}`}
 >
-  <link slot="head" rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
-  {writeupsReady && <meta slot="head" name="x-writeups" content="ready" />}
-  <Fragment set:html={body} />
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <Top home />
+  <main id="main">
+    <Hero />
+    <Work />
+    <Builds />
+    <Maze />
+    <Background />
+    <Contact />
+  </main>
+  <Ask />
   <script>
-    // Capabilities first, then the content layer. The WebGL scene (three.js, the heavy part)
-    // loads only when the device can draw it and the visitor has not asked to save data.
-    import "../scripts/platform.ts";
-    import "../legacy/content.js";
-    import { renderPresence } from "../scripts/presence.ts";
-    import { renderProof } from "../scripts/proof.ts";
-    import { syncLiveSky } from "../scripts/sky.ts";
-    import { renderTelemetry } from "../scripts/telemetry.ts";
-
-    void renderProof();
-
-    if (document.querySelector('meta[name="x-writeups"][content="ready"]')) {
-      const reposLink = document.querySelector('.nav a[href="#sky"]');
-      if (reposLink && !document.querySelector('.nav a[href="/writeups/"]')) {
-        const a = document.createElement("a");
-        a.className = "l";
-        a.href = "/writeups/";
-        a.textContent = "Write-ups";
-        reposLink.after(a);
-      }
-    }
-
-    let liveStarted = false;
-    const startLive = () => {
-      if (liveStarted) return;
-      liveStarted = true;
-      void syncLiveSky();
-      void renderPresence();
-      void renderTelemetry();
-    };
-
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const gl = (() => {
-      try {
-        const c = document.createElement("canvas");
-        return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
-      } catch {
-        return false;
-      }
-    })();
-
-    const loadScene = () => {
-      import("../legacy/scene.js").catch(() => {
-        document.documentElement.classList.add("no-gl");
-        document.body.classList.add("ready");
-      });
-    };
-
-    if (document.body.classList.contains("flat")) {
-      document.body.classList.add("ready");
-      const mo = new MutationObserver(() => {
-        if (!document.body.classList.contains("flat")) {
-          mo.disconnect();
-          startLive();
-          if (gl && !saveData) loadScene();
-          else document.documentElement.classList.add("no-gl");
-        }
-      });
-      mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    } else {
-      startLive();
-      if (gl && !saveData) {
-        loadScene();
-      } else {
-        document.documentElement.classList.add("no-gl");
-        document.body.classList.add("ready");
-      }
-    }
+    import "../scripts/home.ts";
   </script>
 </Base>

@@ -1,11 +1,14 @@
 ---
+import Foot from "../components/Foot.astro";
+import Top from "../components/Top.astro";
 import Base from "../layouts/Base.astro";
-import "../styles/pages.css";
 ---
-<Base title="Lost in the dark: Mahmoud Allabadi" description="This page does not exist.">
-  <main class="page">
-    <h1>Nothing out here.</h1>
-    <p class="lede">The page you wanted drifted off. The night sky is still where you left it.</p>
-    <a class="back" href="/">Back to the site</a>
+<Base noindex title="Page not found: Mahmoud Allabadi" description="This page does not exist.">
+  <Top />
+  <main class="page" id="main">
+    <h1>Page not found</h1>
+    <p>There is nothing at this address.</p>
+    <div class="buttons"><a class="button main" href="/">Go to the home page</a></div>
   </main>
+  <Foot />
 </Base>

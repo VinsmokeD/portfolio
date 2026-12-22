@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import type { Env } from "../env.ts";
 
 export interface Turn {
@@ -8,34 +7,27 @@ export interface Turn {
 
 const MAX_OUTPUT_TOKENS = 320;
 
-/**
- * Streams the guide's answer as text chunks. Providers are swappable by the AI_PROVIDER var:
- * - workers-ai: free, inside the Workers Free daily allowance. The default.
- * - anthropic: Claude, better answers, paid per use. Only when ANTHROPIC_API_KEY is set.
- */
+/** Streams the guide's answer as text chunks from Workers AI, inside the free daily allowance. */
 export async function* streamAnswer(env: Env, system: string, turns: Turn[], signal: AbortSignal) {
-  if (env.AI_PROVIDER === "anthropic" && env.ANTHROPIC_API_KEY) {
-    yield* anthropic(env.ANTHROPIC_API_KEY, system, turns, signal);
-  } else if (env.AI_PROVIDER !== "off") {
-    yield* workersAi(env, system, turns, signal);
-  }
-}
-
-async function* workersAi(env: Env, system: string, turns: Turn[], signal: AbortSignal) {
   const stream = (await env.AI.run(
     env.AI_MODEL as Parameters<Ai["run"]>[0],
     { messages: [{ role: "system", content: system }, ...turns], stream: true, max_tokens: MAX_OUTPUT_TOKENS },
     { signal } as AiOptions,
   )) as unknown as ReadableStream<Uint8Array>;
-  yield* parseSse(stream);
+  yield* parseSse(stream, signal);
 }
 
 /** Workers AI streams server-sent events. Models emit either {response} or OpenAI-style deltas. */
-export async function* parseSse(stream: ReadableStream<Uint8Array>) {
+export async function* parseSse(stream: ReadableStream<Uint8Array>, signal?: AbortSignal) {
   const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+  // A read that waits for a quiet model does not end by itself when the signal fires, so it races the signal.
+  const stopped = new Promise<never>((_, no) => {
+    signal?.addEventListener("abort", () => no(signal.reason), { once: true });
+  });
+  stopped.catch(() => {});
   let buf = "";
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await Promise.race([reader.read(), stopped]);
     if (done) break;
     buf += value;
     let nl = buf.indexOf("\n");
@@ -55,27 +47,4 @@ export async function* parseSse(stream: ReadableStream<Uint8Array>) {
       }
     }
   }
-}
-
-async function* anthropic(apiKey: string, system: string, turns: Turn[], signal: AbortSignal) {
-  const client = new Anthropic({ apiKey });
-  const stream = client.beta.messages.stream(
-    {
-      model: "claude-opus-5-5",
-      // On a policy decline, the API re-runs the request on a fallback model it picks.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      max_tokens: 1024,
-      output_config: { effort: "low" },
-      // The fact sheet is the same for every visitor, so cache it.
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      messages: turns,
-    },
-    { signal },
-  );
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
-  }
-  const final = await stream.finalMessage();
-  if (final.stop_reason === "refusal") yield " I can't help with that one. You can email him directly.";
 }

@@ -16,8 +16,6 @@ describe("shapePresence", () => {
         spotify: {
           song: "Song",
           artist: "A; B",
-          album: "LP",
-          album_art_url: "https://i.scdn.co/image/abc",
           track_id: "4uLU6hMCjMI75M1A2tKUQC",
         },
       },
@@ -38,17 +36,16 @@ describe("shapePresence", () => {
       {
         name: "Track",
         artist: { "#text": "Artist" },
-        image: [{ size: "large", "#text": "https://lastfm.freetls.fastly.net/i/u/174s/x.png" }],
         url: "https://www.last.fm/music/Artist/_/Track",
         "@attr": { nowplaying: "true" },
       },
       now,
     );
     expect(p.listening?.source).toBe("apple-music");
-    expect(p.listening?.art).toContain("lastfm.freetls.fastly.net");
+    expect(p.listening?.url).toBe("https://www.last.fm/music/Artist/_/Track");
   });
 
-  it("ignores finished scrobbles, unknown art hosts and junk statuses", () => {
+  it("ignores finished scrobbles, odd links and junk statuses", () => {
     const p = shapePresence(
       {
         discord_status: "hacked",
@@ -56,8 +53,6 @@ describe("shapePresence", () => {
         spotify: {
           song: "x",
           artist: "y",
-          album: "z",
-          album_art_url: "https://evil.example/a.png",
           track_id: "../../x",
         },
       },
@@ -65,7 +60,6 @@ describe("shapePresence", () => {
       now,
     );
     expect(p.status).toBe("offline");
-    expect(p.listening?.art).toBeNull();
     expect(p.listening?.url).toBeNull();
   });
 

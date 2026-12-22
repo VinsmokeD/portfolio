@@ -1,0 +1,10 @@
+---
+import signature from "@allabadi/brand/signature.svg?raw";
+import { profile } from "@allabadi/content";
+
+const box = /viewBox="([^"]+)"/.exec(signature)?.[1];
+const shape = /\sd="([^"]+)"/.exec(signature)?.[1];
+---
+<svg class="signature" viewBox={box} role="img" aria-label={profile.nameAr} lang="ar">
+  <path d={shape} fill="currentColor"></path>
+</svg>

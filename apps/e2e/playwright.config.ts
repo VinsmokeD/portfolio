@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Smoke tests against the real Worker (wrangler dev serves the built site, its _headers CSP and the API).
+// Browser tests against the real Worker (wrangler dev serves the built site, its _headers CSP and the API).
 // Build the site first: pnpm turbo run build --filter=@allabadi/web
 const port = 8787;
 
@@ -27,7 +27,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm --dir ../api exec wrangler d1 migrations apply DB --local && pnpm --dir ../api exec wrangler dev --local --port ${port} --ip 127.0.0.1`,
+    command: `pnpm --dir ../api exec wrangler d1 migrations apply DB --local && pnpm --dir ../api exec wrangler dev --local --port ${port} --ip 127.0.0.1 --var SESSION_SECRET:only-for-these-tests-0123456789abcdef`,
     url: `http://localhost:${port}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

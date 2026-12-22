@@ -3,12 +3,12 @@ import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppEnv, Env } from "./env.ts";
 import { ask } from "./routes/ask.ts";
-import { attacks, pruneAttacks, recordProbe } from "./routes/attacks.ts";
-import { ctf } from "./routes/ctf.ts";
 import { presence } from "./routes/presence.ts";
+import { probes, pruneProbes, recordProbe } from "./routes/probes.ts";
+import { refreshRepos, repos } from "./routes/repos.ts";
+import { runs } from "./routes/runs.ts";
 import { score } from "./routes/score.ts";
 import { session } from "./routes/session.ts";
-import { refreshSky, sky } from "./routes/sky.ts";
 import { refreshTraining, training } from "./routes/training.ts";
 
 export { Limiter } from "./do/limiter.ts";
@@ -23,6 +23,11 @@ export const api = new Hono<AppEnv>()
       referrerPolicy: "strict-origin-when-cross-origin",
     }),
   )
+  // Nothing here belongs in a cache unless its route says for how long.
+  .use(async (c, next) => {
+    await next();
+    if (!c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
+  })
   // State-changing requests must come from our own pages, whatever their content type.
   .use(async (c, next) => {
     if (c.req.method !== "GET" && c.req.method !== "HEAD") {
@@ -35,9 +40,9 @@ export const api = new Hono<AppEnv>()
   .get("/health", (c) => c.json({ ok: true }))
   .route("/session", session)
   .route("/ask", ask)
-  .route("/sky", sky)
-  .route("/ctf", ctf)
-  .route("/attacks", attacks)
+  .route("/repos", repos)
+  .route("/runs", runs)
+  .route("/probes", probes)
   .route("/security/score", score)
   .route("/presence", presence)
   .route("/training", training)
@@ -57,6 +62,6 @@ export default {
     return recordProbe(req, env, ctx);
   },
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([refreshSky(env), refreshTraining(env), pruneAttacks(env)]));
+    ctx.waitUntil(Promise.allSettled([refreshRepos(env), refreshTraining(env), pruneProbes(env)]));
   },
 } satisfies ExportedHandler<Env>;

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env.ts";
-import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
+import { claimSnapshot, readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 
 /**
  * Live presence: Discord status and activity, and what he is listening to.
@@ -19,8 +19,6 @@ import { readSnapshot, writeSnapshot } from "../lib/snapshot.ts";
 export interface Track {
   title: string;
   artist: string;
-  album: string | null;
-  art: string | null;
   url: string | null;
   source: "spotify" | "apple-music" | "last.fm";
 }
@@ -45,8 +43,6 @@ interface LanyardData {
   spotify?: {
     song: string;
     artist: string;
-    album: string;
-    album_art_url: string | null;
     track_id: string | null;
   } | null;
   kv?: Record<string, string>;
@@ -54,8 +50,6 @@ interface LanyardData {
 interface LastFmTrack {
   name: string;
   artist: { "#text": string };
-  album?: { "#text": string };
-  image?: { "#text": string; size: string }[];
   url?: string;
   "@attr"?: { nowplaying?: string };
 }
@@ -65,18 +59,8 @@ const STATUSES = new Set(["online", "idle", "dnd", "offline"]);
 const VERB: Record<number, string> = { 0: "Playing", 3: "Watching", 5: "Competing in" };
 // Rich-presence apps whose details are safe to show as "what he's doing".
 const CODING_APPS = new Set(["Visual Studio Code", "Code", "Cursor", "Zed", "Neovim", "JetBrains IDE"]);
-const ART_HOSTS = new Set(["i.scdn.co", "lastfm.freetls.fastly.net"]);
 
 const clip = (s: string | null | undefined, n = 80) => (s ? s.replace(/[\u0000-\u001f]/g, "").slice(0, n) : null);
-function safeArt(u: string | null | undefined): string | null {
-  if (!u) return null;
-  try {
-    const url = new URL(u);
-    return url.protocol === "https:" && ART_HOSTS.has(url.hostname) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Pure: turns raw upstream payloads into the public shape. Tested without network. */
 export function shapePresence(lanyard: LanyardData | null, lastfm: LastFmTrack | null, now = new Date()): Presence {
@@ -105,20 +89,15 @@ export function shapePresence(lanyard: LanyardData | null, lastfm: LastFmTrack |
     listening = {
       title: clip(s.song) ?? "",
       artist: clip(s.artist?.replaceAll(";", ",")) ?? "",
-      album: clip(s.album),
-      art: safeArt(s.album_art_url),
       url:
         s.track_id && /^[A-Za-z0-9]{10,40}$/.test(s.track_id) ? `https://open.spotify.com/track/${s.track_id}` : null,
       source: "spotify",
     };
   } else if (lastfm?.["@attr"]?.nowplaying === "true") {
-    const art = lastfm.image?.find((i) => i.size === "large")?.["#text"];
     const url = lastfm.url?.startsWith("https://www.last.fm/") ? lastfm.url : null;
     listening = {
       title: clip(lastfm.name) ?? "",
       artist: clip(lastfm.artist["#text"]) ?? "",
-      album: clip(lastfm.album?.["#text"]),
-      art: safeArt(art),
       url,
       // Spotify plays already arrive through Discord, so a live Last.fm play is most likely Apple Music.
       source: "apple-music",
@@ -154,14 +133,30 @@ export async function loadPresence(env: Env): Promise<Presence> {
 }
 
 const FRESH_MS = 20_000;
+// Older than this, a snapshot may show music that stopped long ago: fetch before answering.
+const MAX_STALE_MS = 120_000;
 
-/** Upstreams are called at most once per 20 seconds, whatever the traffic. */
+/**
+ * Upstreams are called about once per 20 seconds, whatever the traffic. A snapshot up to two minutes old is
+ * served at once and refreshed in the background by the one request that claims it, so requests in the
+ * meantime don't all call Lanyard and Last.fm too. Anything older is fetched before answering.
+ */
 export const presence = new Hono<AppEnv>().get("/", async (c) => {
   const snap = await readSnapshot<Presence>(c.env.DB, "presence");
-  let value = snap?.value;
-  if (!snap || Date.now() - snap.updatedAt > FRESH_MS) {
-    value = await loadPresence(c.env);
+  if (!snap || Date.now() - snap.updatedAt > MAX_STALE_MS) {
+    const value = await loadPresence(c.env);
     c.executionCtx.waitUntil(writeSnapshot(c.env.DB, "presence", value));
+    return c.json(value, 200, { "cache-control": "public, max-age=20" });
   }
-  return c.json(value, 200, { "cache-control": "public, max-age=20" });
+  if (Date.now() - snap.updatedAt > FRESH_MS) {
+    c.executionCtx.waitUntil(
+      (async () => {
+        // Only the request that wins the claim calls upstream; it never writes back an old value.
+        if (await claimSnapshot(c.env.DB, "presence", snap.updatedAt)) {
+          await writeSnapshot(c.env.DB, "presence", await loadPresence(c.env));
+        }
+      })(),
+    );
+  }
+  return c.json(snap.value, 200, { "cache-control": "public, max-age=20" });
 });

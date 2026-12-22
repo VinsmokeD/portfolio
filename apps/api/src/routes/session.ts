@@ -13,7 +13,8 @@ export const session = new Hono<AppEnv>()
     if (!(await c.env.SESSION_RL.limit({ key: await ipBucket(c.env.SESSION_SECRET, ipRaw) })).success) {
       return c.json({ error: "rate_limited" }, 429);
     }
-    if (!(await verifyTurnstile(c.env.TURNSTILE_SECRET, c.req.valid("json").token, ipRaw))) {
+    const hostname = new URL(c.req.url).hostname;
+    if (!(await verifyTurnstile(c.env.TURNSTILE_SECRET, c.req.valid("json").token, { ip: ipRaw, hostname }))) {
       return c.json({ error: "challenge_failed" }, 403);
     }
     await issueSession(c);

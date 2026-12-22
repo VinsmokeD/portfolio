@@ -1,0 +1,52 @@
+---
+import { patrol } from "@allabadi/range";
+import { bars, letter, route, SIZE, type Wall } from "@allabadi/range/maze";
+
+// The same maze as a drawing. It is what devices without the scene play on.
+const line = ({ dir, x, y }: Wall) => (dir === "v" ? `M${x} ${y}v1` : `M${x} ${y}h1`);
+const frame = `M0 1V${SIZE}H7M8 ${SIZE}H${SIZE}V0H0`;
+---
+<section class="maze window" id="maze" data-view="maze" aria-labelledby="maze-title">
+  <div class="wrap maze-stage">
+    <div class="panel maze-intro">
+      <h2 id="maze-title">Get through the screen</h2>
+      <p>The screen is a maze with one way out. Lead the light from the top left corner to the gap at the bottom.</p>
+      <p>Two detection rules watch your moves.</p>
+      <ul class="rules">
+        <li data-watch="walls">
+          <span>{patrol.walls.count} walls hit in {patrol.walls.window} seconds</span>
+          <meter min="0" max={patrol.walls.count} value="0" aria-label="Walls hit"></meter>
+        </li>
+        <li data-watch="speed">
+          <span>{patrol.speed.count} steps in {patrol.speed.window} seconds</span>
+          <meter min="0" max={patrol.speed.count} value="0" aria-label="Steps taken quickly"></meter>
+        </li>
+      </ul>
+    </div>
+    <div class="panel maze-play">
+      <p class="verdict" data-maze-status role="status">Drag the light, or use the arrows.</p>
+      <div class="maze-controls">
+        <div class="pad" role="group" aria-label="Move the light">
+          <button type="button" data-way="u" aria-label="Up"></button>
+          <button type="button" data-way="l" aria-label="Left"></button>
+          <button type="button" data-way="r" aria-label="Right"></button>
+          <button type="button" data-way="d" aria-label="Down"></button>
+        </div>
+        <div class="buttons">
+          <button class="button" type="button" data-again>Start again</button>
+          <button class="button" type="button" data-show>Show the way</button>
+        </div>
+      </div>
+      <p class="quiet" data-totals hidden></p>
+    </div>
+    <div class="field" data-field tabindex="0" role="application" aria-label="Maze. Use the arrow keys to move the light." aria-describedby="maze-title">
+      <svg class="plan" viewBox={`-0.3 -0.3 ${SIZE + 0.6} ${SIZE + 0.6}`} aria-hidden="true">
+        <path class="plan-frame" d={frame}></path>
+        <path class="plan-bars" d={bars.map(line).join("")}></path>
+        <path class="plan-letter" d={letter.map(line).join("")}></path>
+        <polyline class="plan-way" points={route.map(([x, y]) => `${x + 0.5},${y + 0.5}`).join(" ")}></polyline>
+        <circle class="plan-light" cx="0.5" cy="0.5" r="0.26" data-plan-light></circle>
+      </svg>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+{
+  "name": "@allabadi/range",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The detection engine and the maze. Shared by the site, which runs them live, and the API, which checks runs.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./maze": "./src/maze.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
+}

@@ -28,7 +28,7 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** A stable, non-reversible bucket for a client IP, so limiter keys never hold raw addresses. */
-export async function ipBucket(secret: string, ip: string | undefined): Promise<string> {
-  return (await hmacHex(secret, `ip:${ip ?? "unknown"}`)).slice(0, 32);
+/** Stands in for a client IP in limiter keys, so they never hold the address. Changes every day (UTC). */
+export async function ipBucket(secret: string, ip: string | undefined, now = new Date()): Promise<string> {
+  return (await hmacHex(secret, `ip:${now.toISOString().slice(0, 10)}:${ip ?? "unknown"}`)).slice(0, 32);
 }

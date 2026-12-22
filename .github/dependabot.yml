@@ -13,6 +13,10 @@ updates:
           ["@biomejs/*", "turbo", "typescript", "lefthook", "vitest", "@cloudflare/*", "wrangler", "@astrojs/check"]
       runtime:
         patterns: ["*"]
+    ignore:
+      # @astrojs/check accepts TypeScript 5 and 6 only. Remove this once it takes 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
@@ -27,3 +31,5 @@ updates:
     directory: /infra/tofu
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,101 @@
+---
+import { isSecurity, profile } from "@allabadi/content";
+import Foot from "../components/Foot.astro";
+import Mark from "../components/Mark.astro";
+import Top from "../components/Top.astro";
+import Base from "../layouts/Base.astro";
+import "../styles/cv.css";
+
+const p = profile;
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+const jobs = p.experience.filter((e) => !e.unconfirmed);
+const work = p.projects.filter((x) => !x.small);
+const more = p.projects.filter((x) => x.small);
+---
+<Base title={`CV: ${p.name}`} description={`CV of ${p.fullName}. ${p.headline}. ${p.availability}`}>
+  <Top />
+  <main class="cv" id="main">
+    <header>
+      <Mark />
+      <div>
+        <h1>{p.fullName}</h1>
+        <p>{p.headline}. {p.based}. {p.availability}</p>
+        <ul class="ways">
+          <li><a href={`mailto:${p.email}`}>{p.email}</a></li>
+          {[p.links.linkedin, p.links.github, p.links.tryhackme].map((url) => <li><a href={url}>{bare(url)}</a></li>)}
+          <li><a href={p.links.hackthebox}>Hack The Box profile</a></li>
+        </ul>
+      </div>
+      <a class="button main" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">Download PDF</a>
+    </header>
+    <section aria-labelledby="cv-jobs">
+      <h2 id="cv-jobs">Experience</h2>
+      <div>
+        {
+          jobs.map((e) => (
+            <article>
+              <div class="line"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
+              <p>{e.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+    <section aria-labelledby="cv-work">
+      <h2 id="cv-work">Projects</h2>
+      <div>
+        {
+          work.map((x) => (
+            <article>
+              <div class="line"><h3>{x.name}</h3><p class="quiet">{x.role}</p></div>
+              <p>{x.line} {isSecurity(x.id) && x.details}</p>
+              <p class="quiet">{x.stack.join(", ")}</p>
+              {x.myPart && <p>My part: {x.myPart}</p>}
+              {x.result && <p>Result: {x.result}</p>}
+              {x.public && <p><a href={`${p.links.github}/${x.repo}`}>{bare(`${p.links.github}/${x.repo}`)}</a></p>}
+            </article>
+          ))
+        }
+        <article>
+          <h3>Smaller projects</h3>
+          {more.map((x) => <p>{x.name}: {x.line}</p>)}
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="cv-edu">
+      <h2 id="cv-edu">Education</h2>
+      <div>
+        {
+          p.education.map((e) => (
+            <article>
+              <div class="line"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
+              <p>{e.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+    {
+      p.credentials.length > 0 && (
+        <section aria-labelledby="cv-certs">
+          <h2 id="cv-certs">Certificates</h2>
+          <div>
+            {p.credentials.map((c) => (
+              <article>
+                <div class="line"><h3>{c.name}</h3><p class="quiet">{c.issuer}, {c.year}</p></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    <section aria-labelledby="cv-skills">
+      <h2 id="cv-skills">Skills</h2>
+      <div>
+        {p.skills.map((g) => <p><strong>{g.name}:</strong> {g.items.join(", ")}</p>)}
+        <p><strong>Languages:</strong> {p.languages.join(", ")}</p>
+      </div>
+    </section>
+  </main>
+  <Foot />
+</Base>

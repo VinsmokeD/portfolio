@@ -5,5 +5,5 @@
     "types": ["astro/client"]
   },
   "include": [".astro/types.d.ts", "src", "astro.config.mjs"],
-  "exclude": ["dist", "src/legacy"]
+  "exclude": ["dist"]
 }

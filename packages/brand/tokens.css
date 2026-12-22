@@ -1,26 +1,19 @@
-/* Mahmoud Allabadi brand tokens, generated from tokens.json by src/build.py. Do not edit. */
-:root{
-  --color-night:#05070d;
-  --color-abyss:#0c1120;
-  --color-starlight:#eef1f6;
-  --color-mist:#98a2b3;
-  --color-steel:#9fb1cc;
-  --color-wire:#4a5368;
-  --color-poppy:#e5364b;
-  --color-stone:#c2ab8a;
-  --color-clay:#1a1410;
-  --color-blush:#ffb3bb;
-  --color-paper:#eef1f6;
-  --font-display:"Instrument Serif";
-  --font-text:"Instrument Sans";
-  --font-code:"JetBrains Mono";
-  --ease-cinema:cubic-bezier(.16,.8,.2,1);
-  --ease-close:cubic-bezier(.4,0,1,1);
-  --ease-focus:cubic-bezier(.2,.7,.2,1);
-  --dur-focus:220ms;
-  --dur-release:400ms;
-  --dur-bars:700ms;
-  --dur-route:1800ms;
-  --ease-route:linear;
-  --dur-hover:600ms;
+/* Generated from tokens.json by build.mjs. Do not edit. */
+:root {
+  --ink: #040a14;
+  --room: #0a1626;
+  --rail: #21364f;
+  --bone: #f2ead8;
+  --mist: #b0becf;
+  --dusk: #8296ae;
+  --attack: #ff6b57;
+  --detect: #62b8ff;
+  --walnut: #a86a3e;
+  --poppy: #e5364b;
+  --display: "Kufam Variable", "Kufam", system-ui, sans-serif;
+  --text: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --dur-quick: 160ms;
+  --dur-open: 320ms;
 }

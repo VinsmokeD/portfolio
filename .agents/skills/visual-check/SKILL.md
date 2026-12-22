@@ -1,23 +1,18 @@
 ---
 name: visual-check
-description: Open the 3D site in a real browser, capture desktop and phone screenshots of every chapter, and compare them with Mahmoud's target look. Use after any visual change and before showing him a new version.
+description: Look at the site in a real browser at desktop, tablet and phone size after a visual change, before showing Mahmoud.
 ---
 
-# Visual check against the target look
+# Visual check
 
-1. Serve the design source (the import map loads three.js from jsDelivr, so it needs a real http origin):
-   ```sh
-   npx --yes serve design/site -l 5173
-   ```
-   (or `python -m http.server 5173 -d design/site`). Open http://localhost:5173 in the browser agent.
-   For the production build instead: `pnpm dev` and http://localhost:4321.
-2. Use a real GPU browser. Headless SwiftShader renders at about 1 fps and looks worse than the real thing; if you
-   must use headless, set `navigator.hardwareConcurrency` to 8 before load and wait 20s+ per shot.
-3. Capture at 1440x900 and 390x844: hero, each project (Parallax, SUPERNOVA, OWASP lab), the code sky (repos),
-   earlier work, about, contact and the finale (the Screen carved over the horizon). Also `#cv` and a no-WebGL run.
-4. Compare the hero with `design/reference/target-look.jpg` and list concrete differences (shape, colour, contrast,
-   density, scale). Check against `.agents/rules/brand-and-look.md`: palette only, nothing banned, colours vivid not
-   faded, one consistent look across all chapters, no boxy or cartoon shapes.
-5. Check the browser console: zero errors, zero CSP violations (production build).
-6. Save captures as JPG (quality ~86) in `design/site/screens/v<N>/` with names like `hero-desktop.jpg`.
-7. When showing Mahmoud, send 2 to 4 images and one short line per change. Plain words, no design jargon.
+1. `pnpm run build`, then `pnpm --filter @allabadi/api dev` and open http://localhost:8787. This is the real page with
+   its real headers. `pnpm dev` on :4321 is quicker, but it has no API and no CSP.
+2. On a machine with no GPU the page shows its still pictures. Add `?scene=on` to force the 3D scene; it draws slowly, so
+   wait about 4 seconds after each scroll before a capture.
+3. Look at 1440 x 900, 820 x 1180, 390 x 844 and 320 px wide: the top, each project, the maze, background, contact and
+   the travel between them. Then `/cv/`, `/privacy/`, `/ar/` and a missing page.
+4. Judge it as he will: is it one coherent look, with vivid colour and real materials? Is every line of text easy to
+   read over the scene? Does anything look blocky, faded or odd? Compare with `.agents/rules/brand-and-look.md`.
+5. Use it: run each demo, drag the light through the maze, play with the keyboard, open the guide.
+6. The console should be clean, with no CSP message. `pnpm e2e` checks this too.
+7. Send Mahmoud a link to the preview and one short, plain line per change.

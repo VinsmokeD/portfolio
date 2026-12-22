@@ -1,0 +1,53 @@
+---
+import { profile } from "@allabadi/content";
+import Foot from "../components/Foot.astro";
+import Top from "../components/Top.astro";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Privacy: Mahmoud Allabadi" description="What this site stores about visitors, and for how long.">
+  <Top />
+  <main class="page" id="main">
+    <h1>Privacy</h1>
+    <p>No analytics, no ads, no tracking cookies.</p>
+
+    <h2>What is stored</h2>
+    <ul>
+      <li>
+        <strong>Hosting.</strong> The site runs on Cloudflare, which processes your IP address to send you each page.
+        This site keeps no request logs. Its own error messages are kept for up to 7 days.
+      </li>
+      <li>
+        <strong>The maze.</strong> When you get out, your moves are sent to check the result, then thrown away. Only
+        totals are kept: how many runs, how many went unseen, and the fastest time.
+      </li>
+      <li>
+        <strong>The live demos.</strong> They run in your browser. What you type into them is not sent anywhere.
+      </li>
+      <li>
+        <strong>Ask about Mahmoud.</strong> Your questions go to an AI model on Cloudflare Workers AI, which writes the
+        answer. This site does not store them. Before the first question, Cloudflare Turnstile checks that you are not
+        a bot.
+      </li>
+      <li>
+        <strong>Cookie.</strong> After that check, one cookie (<code>__Host-s</code>) remembers it for 30 minutes. It
+        holds a random id and nothing else.
+      </li>
+      <li>
+        <strong>Bots.</strong> Requests for paths that only attack tools ask for are counted for 30 days: the time, what
+        was looked for, and the country. Never the address.
+      </li>
+      <li>
+        <strong>Rate limits.</strong> A keyed hash of your IP address, not the address itself, counts requests for a
+        minute. The hash changes every day.
+      </li>
+      <li>
+        <strong>Other servers.</strong> Only the Turnstile check loads from another address
+        (challenges.cloudflare.com). Everything else comes from this site.
+      </li>
+    </ul>
+
+    <h2>Questions</h2>
+    <p>Email <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+  </main>
+  <Foot />
+</Base>

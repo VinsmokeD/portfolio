@@ -1,7 +1,8 @@
 # Security policy
 
-Found a vulnerability in this site? Thank you. Please email **mahmoudmallabadi@gmail.com** with steps to
-reproduce. I will answer within 72 hours and credit you in the hall of fame if you like.
+Found a vulnerability in this site? Please [report it privately on
+GitHub](https://github.com/VinsmokeD/portfolio/security/advisories/new) or email **mahmoudmallabadi@gmail.com**, with
+the steps to reproduce it. Please do not open a public issue for it.
 
-In scope: anything under the site's domain and this repository. Out of scope: denial of service, volumetric
-attacks, social engineering, and the hidden CTF (that one is meant to be solved, so solve it).
+In scope: anything under the site's domain, and this repository. Out of scope: denial of service, volumetric attacks
+and social engineering. Playing the maze, and trying to fool its detection rules, is welcome.

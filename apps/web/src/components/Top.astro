@@ -1,0 +1,29 @@
+---
+import { getCollection } from "astro:content";
+import { profile } from "@allabadi/content";
+import Mark from "./Mark.astro";
+
+interface Props {
+  /** The home page scrolls to its own parts; every other page links back to them. */
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const at = home ? "" : "/";
+// Write-ups join the menu once two real ones are published.
+const writeups = (await getCollection("writeups", (p) => !p.data.draft)).length >= 2;
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="home" href={home ? "#top" : "/"}><Mark />{profile.name}</a>
+  <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+  <nav class="menu" id="menu" popover aria-label="Main">
+    <a href={`${at}#work`}>Work</a>
+    <a href={`${at}#maze`}>Maze</a>
+    <a href={`${at}#background`}>Background</a>
+    <a href={`${at}#contact`}>Contact</a>
+    {writeups && <a href="/writeups/" aria-current={here.startsWith("/writeups/") ? "page" : undefined}>Write-ups</a>}
+    <a href="/cv/" aria-current={here === "/cv/" ? "page" : undefined}>CV</a>
+    {home && <button class="ask-open" type="button" data-ask>Ask about Mahmoud</button>}
+  </nav>
+</header>

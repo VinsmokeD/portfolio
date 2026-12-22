@@ -1,0 +1,48 @@
+---
+import { type Project, profile } from "@allabadi/content";
+
+/** One security project, seen from both sides of the screen. The demo fills the two slots. */
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const half = Math.ceil(p.parts.length / 2);
+const sides = [
+  { name: "attack", parts: p.parts.slice(0, half), from: 1 },
+  { name: "detect", parts: p.parts.slice(half), from: half + 1 },
+];
+---
+<article class="case" id={p.id} aria-labelledby={`${p.id}-name`} data-case={p.id}>
+  <header class="panel a">
+    <h3 id={`${p.id}-name`}>{p.name}</h3>
+    <p class="case-line">{p.line}</p>
+    <p class="quiet">{p.role}</p>
+    {p.myPart && <p><strong>My part:</strong> {p.myPart}</p>}
+    {p.result && <p><strong>Result:</strong> {p.result}</p>}
+    {p.public && <p><a href={`${profile.links.github}/${p.repo}`}>Code on GitHub</a></p>}
+  </header>
+  <div class="panel b">
+    <p>{p.details}</p>
+    <p class="quiet">Built with {p.stack.join(", ")}.</p>
+  </div>
+  <section class="panel a side attack" aria-label={`${p.name}: attack`}>
+    <h4>Attack</h4>
+    <slot name="attack" />
+  </section>
+  <section class="panel b side detect" aria-label={`${p.name}: detection`}>
+    <h4>Detection</h4>
+    <slot name="detect" />
+  </section>
+  {
+    sides.map((side) => (
+      <ol class:list={["panel", side.name === "attack" ? "a" : "b", "parts"]} start={side.from} aria-label={`How ${p.name} fits together, ${side.name === "attack" ? "first" : "second"} half`}>
+        {side.parts.map((part) => (
+          <li class={part.side}>
+            <strong>{part.name}</strong>
+            <span>{part.note}</span>
+          </li>
+        ))}
+      </ol>
+    ))
+  }
+</article>

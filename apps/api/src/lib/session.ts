@@ -25,7 +25,7 @@ export async function readSession(c: Context<AppEnv>): Promise<string | null> {
   const raw = getCookie(c, COOKIE);
   if (!raw) return null;
   const [id, exp, sig] = raw.split(".");
-  if (!id || !exp || !sig || Number(exp) * 1000 < Date.now()) return null;
+  if (!id || !exp || !sig || !/^\d{1,12}$/.test(exp) || Number(exp) * 1000 < Date.now()) return null;
   const expected = await hmacHex(c.env.SESSION_SECRET, `${id}.${exp}`);
   return safeEqual(sig, expected) ? id : null;
 }
