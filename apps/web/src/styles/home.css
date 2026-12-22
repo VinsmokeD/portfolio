@@ -82,10 +82,13 @@
 .contact h2 {
   font-size: clamp(2.9rem, min(7vw, 13svh), 7.4rem);
 }
-/* The fruit and the flowers lie lower in their picture than the tree and the person. */
+/* A low window shows the fruit at the foot of its picture, and the sky above the flowers in the other one. */
 @media (min-aspect-ratio: 16 / 9) {
-  .contact img {
+  .contact .in-light img {
     object-position: 50% 75%;
+  }
+  .contact .in-dark img {
+    object-position: 50% 0;
   }
 }
 .mail {

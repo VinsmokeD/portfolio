@@ -520,7 +520,7 @@
     text-align: center;
   }
   .words p {
-    text-shadow: 0 0 0.9em rgb(4 10 24 / 0.55);
+    text-shadow: 0 0 0.9em rgb(4 10 24 / 0.66);
   }
   .words .buttons {
     justify-content: center;
