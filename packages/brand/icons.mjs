@@ -10,11 +10,11 @@ import { MARK, markBars } from "./src/mark.ts";
 const { chromium } = createRequire(new URL("../../apps/e2e/package.json", import.meta.url))("@playwright/test");
 const out = (f) => new URL(`../../apps/web/public/${f}`, import.meta.url);
 
-/** The mark on a square of the room's blue. `size` is how much of the square's height the mark takes. */
+/** The mark on a square of the dark theme's ground. `size` is how much of the square's height the mark takes. */
 const tile = (size, radius, stroke = 3.7) => {
   const k = (64 * size) / (MARK.height - 2.4);
   const [x, y] = [32 - (13.7 + 53.8) * 0.5 * k, 32 - (MARK.y + 0.2 + 59.6 + 1.4) * 0.5 * k].map((n) => n.toFixed(2));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Mahmoud Allabadi</title><rect width="64" height="64" rx="${radius}" fill="${color.room}"/><g transform="translate(${x} ${y}) scale(${k.toFixed(4)})" fill="none"><path d="${MARK.way}" stroke="${color.poppy}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="${markBars}" stroke="${color.bone}" stroke-width="${stroke}"/></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Mahmoud Allabadi</title><rect width="64" height="64" rx="${radius}" fill="${color.dark.ground}"/><g transform="translate(${x} ${y}) scale(${k.toFixed(4)})" fill="none"><path d="${MARK.way}" stroke="${color.dark.way}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="${markBars}" stroke="${color.dark.ink}" stroke-width="${stroke}"/></g></svg>`;
 };
 
 const browser = await chromium.launch(

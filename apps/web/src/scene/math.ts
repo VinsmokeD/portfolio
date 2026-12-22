@@ -1,80 +1,54 @@
-/** The few pieces of vector maths the renderer needs. Matrices are column-major, as WebGL expects. */
-export type Vec3 = [number, number, number];
-export type Mat4 = Float32Array;
+/** The small maths the three worlds share. */
 
-/** Where the moon hangs in the hero and maze views. */
-export const MOON: Vec3 = [-13, 16, -30];
+/** Metres, z is up. */
+export type Vec3 = readonly [x: number, y: number, z: number];
 
+export const TAU = Math.PI * 2;
+export const clamp = (v: number, low = 0, high = 1) => Math.min(high, Math.max(low, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-export const smooth = (t: number) => {
-  const x = clamp(t);
-  return x * x * x * (x * (x * 6 - 15) + 10);
-};
-export const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  lerp(a[0], b[0], t),
-  lerp(a[1], b[1], t),
-  lerp(a[2], b[2], t),
-];
-
-export const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
-
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const normalize = (a: Vec3): Vec3 => {
-  const l = Math.hypot(...a) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
+/** 0 before `from`, 1 after `to`, and a soft S-curve in between. */
+export const smooth = (from: number, to: number, v: number) => {
+  const t = clamp((v - from) / (to - from));
+  return t * t * (3 - 2 * t);
 };
 
-export interface Camera {
-  viewProj: Mat4;
-  /** The same view mirrored in the floor (y = 0), for the reflection pass. */
-  mirrored: Mat4;
-  right: Vec3;
-  up: Vec3;
-  forward: Vec3;
-  tanX: number;
-  tanY: number;
+/** Reads a list that is known to be long enough. */
+export const at = (list: ArrayLike<number>, i: number) => list[i] as number;
+
+/** Random numbers that come out the same every time, so a field or a tree never changes shape (mulberry32). */
+export function random(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/** A perspective camera. `shift` slides the picture sideways or up (in half-screens) without turning the lens. */
-export function camera(
-  eye: Vec3,
-  target: Vec3,
-  fovY: number,
-  aspect: number,
-  shift: readonly [number, number] = [0, 0],
-  near = 0.1,
-  far = 400,
-): Camera {
-  const forward = normalize(sub(target, eye));
-  const right = normalize(cross(forward, [0, 1, 0]));
-  const up = cross(right, forward);
-  const tanY = Math.tan(fovY / 2);
-  const tanX = tanY * aspect;
-  const project = (flip: 1 | -1): Mat4 => {
-    // view rows, with y mirrored about the floor for the reflection
-    const r = [right[0], right[1] * flip, right[2]] as Vec3;
-    const u = [up[0], up[1] * flip, up[2]] as Vec3;
-    const f = [forward[0], forward[1] * flip, forward[2]] as Vec3;
-    const d = (v: Vec3) => -(v[0] * eye[0] + v[1] * eye[1] * flip + v[2] * eye[2]);
-    const [tr, tu, tf] = [d(r), d(u), d(f)];
-    const a = (far + near) / (far - near);
-    const b = (-2 * far * near) / (far - near);
-    const col = (i: 0 | 1 | 2) => [r[i] / tanX + f[i] * shift[0], u[i] / tanY + f[i] * shift[1], f[i] * a, f[i]];
-    return new Float32Array([
-      ...col(0),
-      ...col(1),
-      ...col(2),
-      tr / tanX + tf * shift[0],
-      tu / tanY + tf * shift[1],
-      tf * a + b,
-      tf,
-    ]);
+/** A normally distributed number, from a source of even ones. */
+export const gauss = (next: () => number) => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(TAU * next());
+
+/** Smooth two-dimensional noise (Perlin). Used for the drifts of flowers. */
+export function drifts(seed: number): (x: number, y: number) => number {
+  const next = random(seed);
+  const order = new Uint8Array(512);
+  const slopes = new Float64Array(512);
+  for (let i = 0; i < 256; i++) {
+    order[i] = order[i + 256] = (next() * 256) | 0;
+    const angle = TAU * next();
+    slopes[i * 2] = Math.cos(angle);
+    slopes[i * 2 + 1] = Math.sin(angle);
+  }
+  const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+  return (px, py) => {
+    const [cx, cy] = [Math.floor(px), Math.floor(py)];
+    const [x, y] = [px - cx, py - cy];
+    const corner = (i: number, j: number) => {
+      const s = at(order, (at(order, (cx + i) & 255) + cy + j) & 255) * 2;
+      return at(slopes, s) * (x - i) + at(slopes, s + 1) * (y - j);
+    };
+    const [u, v] = [fade(x), fade(y)];
+    return lerp(lerp(corner(0, 0), corner(1, 0), u), lerp(corner(0, 1), corner(1, 1), u), v) * 1.5;
   };
-  return { viewProj: project(1), mirrored: project(-1), right, up, forward, tanX, tanY };
 }

@@ -1,18 +1,25 @@
 ---
-import { profile } from "@allabadi/content";
-import Still from "../Still.astro";
+import { facts, halves, type Lang, words } from "../../words.ts";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { name, headline, degree, availability } = facts(lang);
+const say = words[lang];
 ---
-<section class="hero window" id="top" data-view="hero">
-  <Still name="hero" first />
-  <div class="wrap hero-text">
-    <h1>{profile.name}</h1>
-    <p class="hero-what">{profile.headline}</p>
-    <p>{profile.positioning}</p>
-    <p class="quiet">Based in {profile.based}. {profile.availability}</p>
-    <div class="buttons">
-      <a class="button main" href="#work">See the work</a>
-      <a class="button" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">Download CV</a>
+<section class="hero" id="top">
+  <div class="pane">
+    <h1>
+      <span class="who" data-paint>{name.split(" ").map((part) => <><span>{part}</span>{" "}</>)}</span>
+      <span class="what" data-paint>{halves(headline).map((part) => <><span>{part}</span>{" "}</>)}</span>
+    </h1>
+    <div class="intro">
+      <p>{degree} <span>{availability}</span></p>
+      <div class="buttons">
+        <a class="button main" href="#work">{say.see}</a>
+        <a class="button" href="#contact">{say.contact}</a>
+      </div>
     </div>
-    <p class="labs quiet" data-labs hidden></p>
   </div>
 </section>

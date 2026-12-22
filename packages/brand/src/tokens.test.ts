@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import tokens, { COLORS, color } from "./index.ts";
+import tokens, { COLORS, color, THEMES, walls } from "./index.ts";
 
 /** WCAG contrast ratio of two hex colours. */
 function contrast(a: string, b: string) {
@@ -22,12 +22,37 @@ describe("brand tokens", () => {
 
   it("keeps tokens.css in step with tokens.json", () => {
     const css = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
-    for (const c of tokens.color) expect(css).toContain(`--${c.name}: ${c.value};`);
+    const [dark = "", light = ""] = css.split(':root[data-theme="light"]');
+    for (const c of tokens.color) {
+      expect(dark).toContain(`--${c.name}: ${c.dark};`);
+      expect(light).toContain(`--${c.name}: ${c.light};`);
+    }
+    walls.forEach((w, i) => {
+      expect(css).toContain(`--wall-${i + 1}: ${w.wall};`);
+      expect(css).toContain(`--words-${i + 1}: ${w.words};`);
+      expect(css).toContain(`--lit-${i + 1}: ${w.lit};`);
+    });
     for (const [k, v] of Object.entries(tokens.motion)) expect(css).toContain(`--${k}: ${v};`);
   });
+});
 
-  it.each(["bone", "mist", "dusk", "attack", "detect"] as const)("%s is readable on the page and on panels", (name) => {
-    expect(contrast(color[name], color.ink)).toBeGreaterThan(4.5);
-    expect(contrast(color[name], color.room)).toBeGreaterThan(4.5);
+describe.each(THEMES)("the %s theme", (theme) => {
+  const { ground, panel, button, on, way, ...rest } = color[theme];
+
+  it.each(["ink", "text", "quiet", "accent", "attack", "detect"] as const)("%s is readable as text", (name) => {
+    expect(contrast(rest[name], ground)).toBeGreaterThan(4.5);
+    expect(contrast(rest[name], panel)).toBeGreaterThan(4.5);
+  });
+
+  it("has a readable button, and a logo that stands out", () => {
+    expect(contrast(on, button)).toBeGreaterThan(4.5);
+    expect(contrast(way, ground)).toBeGreaterThan(3);
+  });
+});
+
+describe("the painted walls", () => {
+  it.each(walls)("$words is readable on $wall", ({ wall, words, lit }) => {
+    expect(contrast(words, wall)).toBeGreaterThan(4.5);
+    expect(contrast(words, lit)).toBeGreaterThan(4.5);
   });
 });

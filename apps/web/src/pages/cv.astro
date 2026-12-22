@@ -34,7 +34,7 @@ const more = p.projects.filter((x) => x.small);
         {
           jobs.map((e) => (
             <article>
-              <div class="line"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
+              <div class="pair"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
               <p>{e.summary}</p>
             </article>
           ))
@@ -47,7 +47,7 @@ const more = p.projects.filter((x) => x.small);
         {
           work.map((x) => (
             <article>
-              <div class="line"><h3>{x.name}</h3><p class="quiet">{x.role}</p></div>
+              <div class="pair"><h3>{x.name}</h3><p class="quiet">{x.role}</p></div>
               <p>{x.line} {isSecurity(x.id) && x.details}</p>
               <p class="quiet">{x.stack.join(", ")}</p>
               {x.myPart && <p>My part: {x.myPart}</p>}
@@ -68,7 +68,7 @@ const more = p.projects.filter((x) => x.small);
         {
           p.education.map((e) => (
             <article>
-              <div class="line"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
+              <div class="pair"><h3>{e.title}</h3><p class="quiet">{e.where}</p></div>
               <p>{e.summary}</p>
             </article>
           ))
@@ -82,7 +82,7 @@ const more = p.projects.filter((x) => x.small);
           <div>
             {p.credentials.map((c) => (
               <article>
-                <div class="line"><h3>{c.name}</h3><p class="quiet">{c.issuer}, {c.year}</p></div>
+                <div class="pair"><h3>{c.name}</h3><p class="quiet">{c.issuer}, {c.year}</p></div>
               </article>
             ))}
           </div>

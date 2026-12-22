@@ -2,7 +2,7 @@
 // somewhere, page weight inside its budget, robots.txt and 404 right, the CV file up to date, and /writeups
 // kept out of the sitemap while every write-up is a draft.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { cvHash, HASH_FILE } from "./cv-hash.mjs";
 
@@ -81,13 +81,33 @@ try {
 if (readFileSync(HASH_FILE, "utf8").trim() !== cvHash(resolve("."), resolve(dist)))
   fail.push("cv.pdf is out of date: run `pnpm build:cv` and commit the result");
 
-// The whole point of drawing the scene by hand is that it stays light. Sizes are after gzip.
-const weigh = (ext) => files.filter((f) => f.endsWith(ext)).reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
-for (const [ext, budget] of [
-  [".js", 40_000],
-  [".css", 12_000],
-])
-  if (weigh(ext) > budget) fail.push(`${ext} files weigh ${weigh(ext)} bytes, over the budget of ${budget}`);
+// What a page costs. The first number is what every visitor pays: the page's own scripts with all they import, and its
+// styles. The 3D worlds come after that, and only to devices with a graphics card. Sizes are after gzip.
+const size = (file) => gzipSync(readFileSync(file)).length;
+const sum = (list) => [...list].reduce((n, file) => n + size(file), 0);
+const within = (what, bytes, budget) => {
+  if (bytes > budget) fail.push(`${what}: ${bytes} bytes, over the budget of ${budget}`);
+};
+/** A script and everything it imports before it runs. `import()` comes later, so it does not count. */
+function needs(file, found = new Set()) {
+  if (found.has(file)) return found;
+  found.add(file);
+  for (const [, next] of readFileSync(file, "utf8").matchAll(/\b(?:from|import)\s*["'`](\.[^"'`]+\.js)["'`]/g))
+    needs(join(dirname(file), next), found);
+  return found;
+}
+let heaviest = 0;
+for (const f of files.filter((f) => f.endsWith(".html"))) {
+  const page = readFileSync(f, "utf8");
+  const linked = (re) => [...page.matchAll(re)].map(([, path]) => join(dist, path));
+  const scripts = new Set(linked(/<script\b[^>]*\ssrc="(\/[^"]+)"/g).flatMap((entry) => [...needs(entry)]));
+  heaviest = Math.max(heaviest, sum(scripts));
+  within(`${f}, scripts`, sum(scripts), 9_000);
+  within(`${f}, styles`, sum(linked(/<link rel="stylesheet" href="(\/[^"]+)"/g)), 9_000);
+}
+within("all scripts with the 3D worlds", sum(files.filter((f) => f.endsWith(".js"))), 205_000);
+for (const f of files.filter((f) => /\.(avif|bin)$/.test(f)))
+  within(f, statSync(f).size, /-(wide|tall|small)\./.test(f) ? 125_000 : 490_000);
 
 const sitemaps = readdirSync(dist).filter((f) => /^sitemap-\d+\.xml$/.test(f));
 const writeupsLive = walk(join(dist, "writeups")).some(
@@ -101,4 +121,4 @@ if (fail.length) {
   console.error(fail.map((f) => `✗ ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ ${dist}: ${weigh(".js")} bytes of script, ${weigh(".css")} of style, links and CV good`);
+console.log(`✓ ${dist}: at most ${heaviest} bytes of script before the 3D, links and CV good`);

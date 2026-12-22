@@ -1,0 +1,14 @@
+---
+import { facts, type Lang, words } from "../../words.ts";
+import Still from "../Still.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<section class="about" id="about" aria-labelledby="about-title">
+  <Still name="about" />
+  <h2 class="away" id="about-title">{words[lang].about}</h2>
+  <p class="statement">{facts(lang).positioning}</p>
+</section>

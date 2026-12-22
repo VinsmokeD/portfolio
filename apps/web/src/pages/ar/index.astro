@@ -1,69 +1,10 @@
 ---
+import "@fontsource-variable/kufam";
 import { arabic, profile } from "@allabadi/content";
-import Mark from "../../components/Mark.astro";
-import Base from "../../layouts/Base.astro";
-
-const projects = profile.projects.filter((p) => !p.small);
+import Home from "../../layouts/Home.astro";
 ---
-<Base
+<Home
   lang="ar"
-  alternates
   title={`${profile.nameAr}: ${arabic.headline}`}
   description={`${profile.nameAr}: ${arabic.headline}. ${arabic.education}`}
->
-  <a class="skip" href="#main">انتقل إلى المحتوى</a>
-  <header class="top">
-    <a class="home" href="/ar/"><Mark />{profile.nameAr}</a>
-    <a class="button" href="/" lang="en" hreflang="en">English</a>
-  </header>
-  <main class="page" id="main">
-    <h1>{profile.nameAr}</h1>
-    <p>{arabic.headline}.</p>
-    <p>{arabic.education}</p>
-    <p>{arabic.availability}</p>
-    <div class="buttons">
-      <a class="button main" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">السيرة الذاتية بالإنجليزية (PDF)</a>
-      <a class="button" href="/" hreflang="en">الموقع الكامل بالإنجليزية</a>
-    </div>
-
-    <h2>المشاريع</h2>
-    {
-      projects.map((p) => {
-        const ar = arabic.projects[p.id];
-        return (
-          ar && (
-            <article>
-              <h3><bdi lang="en">{p.name}</bdi></h3>
-              <p><strong>{ar.line}</strong></p>
-              <p class="quiet">{ar.role}</p>
-              <p>{ar.details}</p>
-              {p.public && (
-                <p>
-                  <a href={`${profile.links.github}/${p.repo}`}>
-                    الشيفرة على GitHub<span class="away">: {p.name}</span>
-                  </a>
-                </p>
-              )}
-            </article>
-          )
-        );
-      })
-    }
-
-    <h2>التدريب</h2>
-    {
-      profile.experience.map((e, i) => (
-        <article>
-          <h3>{arabic.experience[i]?.title}</h3>
-          <p class="quiet"><bdi lang="en">{e.where}</bdi></p>
-          <p>{arabic.experience[i]?.summary}</p>
-        </article>
-      ))
-    }
-
-    <h2>للتواصل</h2>
-    <p><a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a></p>
-    <p><a href={profile.links.linkedin} lang="en" dir="ltr">LinkedIn</a></p>
-    <p><a href={profile.links.github} lang="en" dir="ltr">GitHub</a></p>
-  </main>
-</Base>
+/>

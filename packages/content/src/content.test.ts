@@ -64,9 +64,13 @@ describe("placeFor", () => {
     expect(placeFor("Tell me about the cyber range")).toBe("parallax");
     expect(placeFor("How do I email him?")).toBe("contact");
     expect(placeFor("What's the weather")).toBeNull();
-    for (const q of ["supernova", "radio", "github"]) {
-      const place = placeFor(q);
-      expect(place && PLACES[place]).toBeTruthy();
+    for (const [q, href] of [
+      ["supernova", "/work/supernova/"],
+      ["radio", "#cdr"],
+      ["github", "#builds"],
+      ["the maze", "/maze/"],
+    ] as const) {
+      expect(PLACES[placeFor(q) ?? ""]).toBe(href);
     }
   });
 });

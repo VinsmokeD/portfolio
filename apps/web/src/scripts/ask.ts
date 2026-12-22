@@ -29,9 +29,10 @@ export function ask(dialog: HTMLDialogElement) {
     return p;
   };
 
-  const link = (id: string) => {
-    if (!document.getElementById(id)) return;
-    const a = h("a", { href: `#${id}` }, id === "contact" ? "Go to contact" : "Show me on the page");
+  const link = (href: string) => {
+    const here = href.startsWith("#");
+    const say = href === "#contact" ? "Go to contact" : here ? "Show me on the page" : "Open the page";
+    const a = h("a", { href }, say);
     a.addEventListener("click", () => dialog.close());
     talk.append(h("p", {}, a));
   };
@@ -45,7 +46,7 @@ export function ask(dialog: HTMLDialogElement) {
       });
     const all = await ready;
     const found = find(all, question);
-    return { text: found?.text ?? all.unsure, at: found?.at ?? "contact" };
+    return { text: found?.text ?? all.unsure, at: found?.at ?? "#contact" };
   };
 
   const answer = async (question: string) => {
@@ -67,8 +68,8 @@ export function ask(dialog: HTMLDialogElement) {
             reply.textContent = whole;
             settle();
           },
-          place: (id) => {
-            at = id;
+          place: (href) => {
+            at = href;
           },
         });
       } catch {

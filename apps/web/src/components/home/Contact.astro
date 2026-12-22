@@ -1,27 +1,36 @@
 ---
 import { profile } from "@allabadi/content";
+import { facts, type Lang, words } from "../../words.ts";
 import Foot from "../Foot.astro";
 import Signature from "../Signature.astro";
 import Still from "../Still.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const say = words[lang];
 ---
-<section class="contact window" id="contact" data-view="floor" aria-labelledby="contact-title">
-  <Still name="floor" />
-  <div class="wrap contact-text">
-    <h2 id="contact-title">Contact</h2>
-    <p>{profile.availability}</p>
-    <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <Still name="contact" />
+  <div class="reach">
+    <h2 id="contact-title" data-paint>{say.contact}</h2>
+    <p>{facts(lang).availability}</p>
+    <p class="mail"><a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a></p>
     <div class="buttons">
-      <button class="button main" type="button" data-copy={profile.email} hidden>Copy email</button>
-      <a class="button" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">Download CV</a>
+      {lang === "en" && <button class="button main" type="button" data-copy={profile.email} hidden>Copy email</button>}
+      <a class="button" href="/cv.pdf" download="Mahmoud-Allabadi-CV.pdf">{say.getCv}</a>
     </div>
-    <ul class="links">
+    <ul class="links" lang="en">
       <li><a href={profile.links.linkedin} rel="me">LinkedIn</a></li>
       <li><a href={profile.links.github} rel="me">GitHub</a></li>
       <li><a href={profile.links.hackthebox} rel="me">Hack The Box</a></li>
       <li><a href={profile.links.tryhackme} rel="me">TryHackMe</a></li>
     </ul>
-    <p class="presence" data-presence hidden></p>
-    <Signature />
+    {lang === "en" && <p class="presence" data-presence hidden></p>}
   </div>
-  <Foot />
+  <div class="end">
+    <Signature />
+    <Foot lang={lang} />
+  </div>
 </section>

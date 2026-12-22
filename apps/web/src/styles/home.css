@@ -1,638 +1,115 @@
-/* The scene sits behind everything. Windows let it through; solid parts cover it. */
-.scene {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100lvh;
-  visibility: hidden;
-}
-.scene.on {
-  visibility: visible;
-}
-.window {
+/*
+ * The home page. Both themes read the same words. In the dark one they stand in front of a storm; in the light one they
+ * are signs on the walls of a street. `live` on the root means the 3D world is running behind the page. scene/day hangs
+ * each .pane on its wall then, and says where that wall starts and ends: --above and --below.
+ */
+.hero {
   position: relative;
+  min-height: max(100svh, var(--stage));
+}
+.hero h1 {
+  display: flex;
+  flex-direction: column;
+  letter-spacing: var(--tight);
+}
+.intro {
+  color: var(--ink);
+  font-weight: 500;
+}
+.intro .buttons {
+  margin-top: 1.5rem;
+}
+.say > * + * {
+  margin-top: 1.1rem;
+}
+.line {
+  color: var(--ink);
+}
+.say summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  list-style: none;
+}
+.say summary::-webkit-details-marker {
+  display: none;
+}
+.say details p {
+  margin-top: 0.7rem;
+}
+.about,
+.contact,
+.job {
+  position: relative;
+}
+.about,
+.contact {
   isolation: isolate;
 }
-.solid {
-  position: relative;
-  background: var(--ink);
-}
-/* These have their own room for the header, so a link to one lands on its very top. */
-.window,
-.solid {
-  scroll-margin-top: -5rem;
-}
-.still {
-  position: sticky;
-  z-index: -2;
-  top: 0;
-  height: 100lvh;
-  margin-bottom: -100lvh;
-  overflow: hidden;
-  transition: opacity 700ms;
-}
-.still img {
+main .still img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-/* The upright picture is made for a phone. On a tablet the crop has to keep the M, which is in its lower half. */
-@media (max-aspect-ratio: 9 / 10) and (min-width: 40rem) {
-  .hero .still img {
-    object-position: 50% 82%;
-  }
-}
-.scene-on .still {
-  opacity: 0;
-}
-
-.panel {
-  padding: clamp(1.25rem, 2.2vw, 2rem);
-  background: rgb(7 16 29 / 0.94);
-}
-.panel > * + * {
-  margin-top: 0.9rem;
-}
-.note {
-  color: var(--dusk);
-  font-size: 0.9375rem;
-}
-.verdict {
-  min-height: 1.6em;
-  color: var(--bone);
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- first view */
-.hero {
-  min-height: 100svh;
-  margin-top: -4.25rem;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(4 10 20 / 0.82) 12%, rgb(4 10 20 / 0) 56%);
-  mask-image: linear-gradient(#000 60%, transparent);
-}
-.hero-text {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 1.15rem;
-  min-height: 100svh;
-  padding-block: 6rem 3rem;
-}
-.hero-text > * {
-  max-width: 28rem;
-}
-.hero-text h1 {
-  max-width: 7.2em;
-}
-.hero-what {
-  color: var(--bone);
-  font-size: 1.375rem;
-  line-height: 1.35;
-}
-.hero-text .buttons {
-  margin-top: 0.85rem;
-}
-.labs a {
-  color: inherit;
-}
-
-/* ---------------------------------------------------------------- both sides of the screen */
-.work {
-  --post: clamp(3.5rem, 8vw, 8rem);
-  padding-bottom: 28svh;
-}
-.work-head,
-.case {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--post) minmax(0, 1fr);
-  width: min(88rem, 100% - 2 * clamp(1rem, 3vw, 2.5rem));
-  margin-inline: auto;
-}
-.work-head {
-  padding: 62svh 0 34svh;
-  align-items: end;
-}
-.work-head > * {
-  padding: clamp(1.25rem, 2.2vw, 2rem);
-  background: rgb(7 16 29 / 0.94);
-}
-.work-head h2 {
-  grid-column: 1;
-  align-self: stretch;
-}
-.work-head > p {
-  grid-column: 3;
-  max-width: none;
-  align-self: stretch;
-  font-size: 1.1875rem;
-}
-.case + .case {
-  margin-top: 34svh;
-}
-.case .a {
-  grid-column: 1;
-}
-.case .b {
-  grid-column: 3;
-}
-.case > .panel ~ .panel.side,
-.case > .parts {
-  border-top: 1px solid var(--rail);
-}
-.case h3 {
-  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
-}
-.case-line {
-  color: var(--bone);
-  font-size: 1.1875rem;
-  line-height: 1.45;
-}
-.side h4 {
-  font: 600 1.375rem / 1.2 var(--display);
-}
-.attack h4 {
-  color: var(--attack);
-}
-.detect h4 {
-  color: var(--detect);
-}
-.reply h5 {
-  color: var(--dusk);
-  font: 500 1rem / 1.4 var(--text);
-}
-.reply {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--rail);
-}
-.reply p {
-  min-height: 3.2em;
-  color: var(--bone);
-}
-
-.choices {
-  padding: 0;
-  border: 0;
-}
-.choices legend,
-.dials label,
-form > label {
-  margin-bottom: 0.5rem;
-  padding: 0;
-  color: var(--mist);
-}
-.choices label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  color: var(--bone);
-  cursor: pointer;
-}
-.choices input {
-  flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: var(--attack);
-}
-.log {
-  box-sizing: content-box;
-  height: calc(7 * 1.55rem);
-  overflow: hidden;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--rail);
-  background: var(--ink);
-  font: 0.8125rem / 1.55rem var(--code);
-}
-.log li {
-  overflow: hidden;
-  color: var(--dusk);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.log .hostile {
-  color: var(--attack);
-}
-.number {
-  color: var(--bone);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.dials {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.5rem 1.5rem;
-}
-.dials.one {
-  grid-template-columns: 1fr;
-}
-.dials input {
-  display: block;
-  width: 100%;
-  height: 2.25rem;
-  margin: 0;
-  cursor: pointer;
-}
-.attack .dials input {
-  accent-color: var(--attack);
-}
-.timeline svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.timeline text {
-  fill: var(--dusk);
-  font: 13px var(--text);
-}
-.timeline .lane {
-  stroke: var(--rail);
-}
-.timeline .event {
-  stroke: var(--dusk);
-  stroke-width: 2.5;
-}
-.timeline .event.hostile {
-  stroke: var(--attack);
-}
-.timeline .later {
-  opacity: 0.18;
-}
-.timeline .alert {
-  fill: var(--ink);
-  stroke: var(--detect);
-  stroke-width: 3;
-}
-.timeline .span {
-  fill: var(--detect);
-  opacity: 0.16;
-}
-
-.ports {
-  width: 100%;
-  height: auto;
-}
-.hosts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  color: var(--dusk);
-  font: 0.75rem / 1.5 var(--code);
-}
-.hosts li {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.panel > .hosts {
-  margin-top: 0.35rem;
-}
-.rules li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.15rem 1.5rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--rail);
-}
-.rules li:last-child {
-  border-bottom: 1px solid var(--rail);
-}
-.rules strong {
-  color: var(--dusk);
-  font-weight: 600;
-}
-.rules .fired strong {
-  color: var(--detect);
-}
-.scroller {
-  overflow-x: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-caption {
-  padding-bottom: 0.4rem;
-  color: var(--bone);
-  font-weight: 600;
-  text-align: left;
-}
-th {
-  color: var(--dusk);
-  font-weight: 500;
-  text-align: left;
-}
-th,
-td {
-  padding: 0.5rem 1rem 0.5rem 0;
-  border-bottom: 1px solid var(--rail);
-  vertical-align: top;
-}
-tr.waiting td {
-  opacity: 0.35;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.chips button {
-  min-height: 2.75rem;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--rail);
-  border-radius: 3px;
-  background: none;
-  color: var(--mist);
-  cursor: pointer;
-}
-.chips button:hover,
-.chips button[aria-pressed="true"] {
-  border-color: var(--mist);
-  color: var(--bone);
-}
-form {
-  display: grid;
-  gap: 0.6rem;
-  justify-items: start;
-}
-textarea,
-input:not([type="range"], [type="radio"]) {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--dusk);
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--bone);
-  resize: vertical;
-}
-.guards li {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 0.1rem 1rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--rail);
-}
-.guards li:last-child {
-  border-bottom: 1px solid var(--rail);
-}
-.guards strong {
-  color: var(--bone);
-  font-weight: 600;
-}
-.guards .fired strong {
-  color: var(--detect);
-}
-.guards .skipped * {
-  color: var(--dusk);
-  font-weight: 400;
-}
-
-.parts {
+.statement {
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: var(--weight);
+  line-height: var(--lines);
+  letter-spacing: var(--tight);
+  text-wrap: balance;
+}
+.background {
+  position: relative;
+}
+.columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.2rem clamp(2rem, 4vw, 4.5rem);
+  margin-top: 3rem;
 }
-.parts li {
-  margin: 0;
-  padding: 0.75rem 0.9rem 0 0;
-  border-top: 2px solid var(--dusk);
-  font-size: 0.9375rem;
-  line-height: 1.4;
+.columns h3 {
+  margin-bottom: 1.1rem;
 }
-.parts .attack {
-  border-color: var(--attack);
+.columns ul + h3 {
+  margin-top: 2.4rem;
 }
-.parts .detect {
-  border-color: var(--detect);
+.columns li + li {
+  margin-top: 1.2rem;
 }
-.parts strong,
-.parts span {
+.columns :is(strong, span) {
   display: block;
 }
-.parts strong {
-  color: var(--bone);
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- lists on solid ground */
-.builds,
-.background {
-  padding-block: clamp(5rem, 14vh, 9rem);
-}
-.ledger {
-  margin-top: clamp(2rem, 5vh, 3.5rem);
-}
-.ledger > * {
-  display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) 19rem;
-  gap: 0.75rem 2.5rem;
-  padding-block: 1.75rem;
-  background:
-    linear-gradient(90deg, var(--rail) 0 71%, transparent 71% 74.5%, var(--rail) 74.5%) top / 100% 1px no-repeat;
-}
-.ledger p + p {
-  margin-top: 0.5rem;
-}
-.background .ledger > * {
-  grid-template-columns: 15rem repeat(2, minmax(0, 1fr));
-}
-.background .entry:nth-of-type(odd) {
-  grid-column: 2;
-}
-.background .entry:nth-of-type(even) {
-  grid-column: 3;
-}
-.entry p {
-  margin-top: 0.25rem;
-}
-.entry h4 {
-  font-size: 1.125rem;
-}
-
-/* ---------------------------------------------------------------- the maze */
-.maze-stage {
-  display: grid;
-  grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr);
-  align-content: center;
-  gap: 0 3rem;
-  min-height: 100svh;
-  padding-block: 5.5rem 2rem;
-}
-.maze-intro {
-  align-self: end;
-}
-.maze-play {
-  align-self: start;
-  grid-column: 1;
-  padding-top: 0;
-}
-.maze h2 {
-  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
-}
-.maze meter {
-  width: 7rem;
-  height: 0.6rem;
-}
-.maze meter::-webkit-meter-optimum-value {
-  background: var(--detect);
-}
-.maze meter::-moz-meter-bar {
-  background: var(--detect);
-}
-.maze-controls {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-.maze-controls .buttons {
-  flex-direction: column;
-}
-.pad {
-  display: grid;
-  flex: none;
-  grid-template:
-    ". u ." 2.75rem
-    "l . r" 2.75rem
-    ". d ." 2.75rem / 2.75rem 2.75rem 2.75rem;
-}
-.pad button {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--dusk);
-  border-radius: 3px;
-  background: none;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.pad button:hover {
-  border-color: var(--bone);
-}
-.pad button::before {
-  content: "";
-  width: 0.6rem;
-  height: 0.6rem;
-  border: solid var(--bone);
-  border-width: 2px 0 0 2px;
-  rotate: 45deg;
-}
-.pad [data-way="u"] {
-  grid-area: u;
-}
-.pad [data-way="l"] {
-  grid-area: l;
-}
-.pad [data-way="r"] {
-  grid-area: r;
-}
-.pad [data-way="d"] {
-  grid-area: d;
-}
-.pad [data-way="l"]::before {
-  rotate: -45deg;
-}
-.pad [data-way="r"]::before {
-  rotate: 135deg;
-}
-.pad [data-way="d"]::before {
-  rotate: 225deg;
-}
-.field {
-  grid-area: 1 / 2 / 3 / 3;
-  align-self: center;
-  cursor: grab;
-}
-.field:active {
-  cursor: grabbing;
-}
-.plan {
-  width: 100%;
-  max-height: calc(100svh - 9rem);
-}
-.plan path {
-  fill: none;
-  stroke-linecap: round;
-}
-.plan-frame,
-.plan-bars {
-  stroke: var(--walnut);
-  stroke-width: 0.1;
-}
-.plan-frame {
-  stroke-width: 0.2;
-}
-.plan-letter {
-  stroke: var(--bone);
-  stroke-width: 0.2;
-}
-.plan-way {
-  display: none;
-  fill: none;
-  stroke: var(--attack);
-  stroke-width: 0.12;
-  stroke-linejoin: round;
-}
-.solved .plan-way {
-  display: block;
-}
-.plan-light {
-  fill: var(--attack);
-}
-.scene-on .plan {
-  display: none;
-}
-.scene-on .field {
-  align-self: stretch;
-}
-
-/* ---------------------------------------------------------------- contact */
-.contact {
-  display: grid;
-  min-height: 100svh;
-}
-.contact::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(4 10 20 / 0.96) 28%, rgb(4 10 20 / 0) 62%);
-}
-.contact-text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: start;
-  gap: 1.25rem;
-  padding-block: 6rem 3rem;
-}
-.contact-text > * {
-  max-width: 28rem;
+.columns span {
+  color: var(--quiet);
 }
 .mail {
-  font: 500 clamp(1rem, 0.55rem + 2.3vw, 1.5rem) / 1.3 var(--display);
+  color: var(--ink);
+  font-weight: 500;
 }
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: 0.1rem 1.6rem;
 }
 .links a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
 }
 .signature {
-  width: 13rem;
-  margin-top: 1rem;
-  color: var(--bone);
+  width: 11rem;
+  margin-inline: var(--edge);
+  color: var(--ink);
 }
 .presence {
   display: flex;
@@ -644,204 +121,593 @@ input:not([type="range"], [type="radio"]) {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--dusk);
+  background: var(--quiet);
 }
 .presence .online {
-  background: #45c483;
+  background: #2f9e67;
 }
 .presence .idle {
-  background: #e9b949;
+  background: #d99a1c;
 }
 .presence .dnd {
   background: var(--attack);
 }
 
-/* ---------------------------------------------------------------- the guide */
-.ask {
-  position: fixed;
-  inset: auto 1.25rem 1.25rem auto;
-  width: min(27rem, 100vw - 2.5rem);
-  max-height: min(40rem, 100dvh - 6rem);
-  padding: 1.25rem;
-  border: 1px solid var(--rail);
-  border-radius: 3px;
-  background: var(--room);
-  color: inherit;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.65);
-}
-.ask[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-  gap: 0.9rem;
-}
-.ask::backdrop {
-  background: rgb(4 10 20 / 0.6);
-}
-.ask header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ask h2 {
-  font-size: 1.375rem;
-}
-.talk {
-  overflow-y: auto;
-}
-.talk:empty {
-  display: none;
-}
-.talk p {
-  margin-bottom: 0.9rem;
-}
-.talk .you {
-  color: var(--bone);
-  font-weight: 600;
-}
-.ask form {
-  grid-template-columns: 1fr auto;
-}
-.ask-box:empty {
-  display: none;
+/* ------------------------------------------------------------------ dark: the storm */
+:root[data-theme="dark"] {
+  /* The cloud is bright, so it is a little darker and softer right behind the small text. */
+  --dusk: rgb(10 16 24 / 0.6);
+  --halo: 0 0 0.3em rgb(10 16 24 / 0.75), 0 0 1.2em rgb(10 16 24 / 0.85);
+
+  & .stage .still img {
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+  & .hero {
+    background: radial-gradient(min(56vw, 56rem) max(25svh, 13rem) at 50% max(34svh, 14rem), var(--dusk), transparent)
+      no-repeat;
+  }
+  & .hero .pane {
+    display: grid;
+    justify-items: center;
+    padding: clamp(6rem, 13.5svh, 9.5rem) 1.25rem 3rem;
+    text-align: center;
+  }
+  /* What he does comes first here, his name under it. */
+  & .what {
+    order: -1;
+    font-size: clamp(2.7rem, min(6.2vw, 11svh), 6.9rem);
+  }
+  & .what span {
+    display: block;
+  }
+  & .who {
+    margin-top: 1.3rem;
+    font-size: clamp(1.6rem, 2.3vw, 2.4rem);
+    line-height: 1.1;
+  }
+  & .intro {
+    margin-top: 0.5rem;
+    font-size: clamp(1.02rem, 1.2vw, 1.2rem);
+    text-shadow: var(--halo);
+  }
+  & .intro span {
+    display: block;
+  }
+  & :is(.intro, .reach) .buttons {
+    justify-content: center;
+    text-shadow: none;
+  }
+  & :is(.work, .background) {
+    width: min(70rem, 100% - 2 * var(--edge));
+    margin-inline: auto;
+  }
+  & .work {
+    padding-top: clamp(4rem, 14vh, 9rem);
+  }
+  & .job {
+    border-top: 1px solid var(--rim);
+  }
+  & .job:first-of-type {
+    margin-top: 2.2rem;
+  }
+  & .job:last-of-type {
+    border-bottom: 1px solid var(--rim);
+  }
+  & .job .pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+    padding: 2.2rem 0;
+  }
+  & .job h3 {
+    font-size: clamp(2.1rem, 3.7vw, 3.4rem);
+  }
+  & .line {
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+  & .about {
+    display: flex;
+    align-items: center;
+    min-height: min(92svh, 56rem);
+    margin-top: clamp(4rem, 14vh, 9rem);
+    padding-inline: max(var(--edge), (100% - 70rem) / 2);
+    overflow: clip;
+  }
+  & .about .still img {
+    object-position: 78% 50%;
+    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  }
+  & .statement {
+    position: relative;
+    max-width: 15ch;
+    font-size: clamp(2.5rem, 5.6vw, 5.6rem);
+  }
+  & .statement::before {
+    position: absolute;
+    z-index: -1;
+    inset: -60% -45%;
+    background: radial-gradient(closest-side, var(--dusk) 50%, transparent);
+    content: "";
+  }
+  & .background {
+    padding-top: clamp(3rem, 9vh, 6rem);
+  }
+  & .contact {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    margin-top: clamp(6rem, 24vh, 15rem);
+  }
+  & .contact .still img {
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+  & .reach {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    justify-items: center;
+    gap: 1.1rem;
+    padding: clamp(6rem, 15svh, 10rem) var(--edge) 2rem;
+    color: var(--ink);
+    text-align: center;
+    text-shadow: var(--halo);
+  }
+  & .reach::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(min(56vw, 42rem) max(26svh, 13rem) at 50% max(44svh, 17rem), var(--dusk), transparent)
+      no-repeat;
+    content: "";
+  }
+  & .reach h2 {
+    font-size: clamp(3rem, min(7.4vw, 14svh), 7.6rem);
+  }
+  & .mail {
+    font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  }
+  & .links {
+    justify-content: center;
+  }
+  /* The person stands in the middle, so the last row keeps to the two corners. */
+  & .end {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: end;
+    justify-content: space-between;
+    padding-inline-end: 3rem;
+    background: linear-gradient(transparent, var(--dusk));
+    color: var(--ink);
+    text-shadow: var(--halo);
+  }
+  & .signature {
+    margin-bottom: 1.4rem;
+  }
 }
 
-/* ---------------------------------------------------------------- narrow and upright screens */
-@media (max-width: 80rem) {
-  .hero::before {
-    background: linear-gradient(90deg, rgb(4 10 20 / 0.94) 26%, rgb(4 10 20 / 0) 66%);
+/* ------------------------------------------------------------------ light: the street */
+:root[data-theme="light"] {
+  /* Where a wall starts and ends in its picture, and the free space inside it. The world sets the first two itself. */
+  --above: 18.6svh;
+  --below: 16.8svh;
+  --air: clamp(1.2rem, 4.4svh, 3rem);
+
+  & .stage .still img {
+    object-position: 62% 42%;
   }
-  .hero-text > * {
-    max-width: 25rem;
+  & :is(.hero, .job) .pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: calc(var(--above) + var(--air)) var(--edge) calc(var(--below) + var(--air));
+  }
+  & .hero {
+    display: grid;
+    color: var(--accent);
+  }
+  & .hero h1 {
+    color: var(--accent);
+  }
+  & .who {
+    margin-left: -0.05em;
+    font-size: clamp(3.6rem, min(10.4vw, 18.5svh), 12rem);
+    line-height: 0.92;
+  }
+  & .who span {
+    display: block;
+  }
+  & .what {
+    max-width: 24ch;
+    margin-top: 1.4rem;
+    font: 600 clamp(1.15rem, 1.75vw, 1.9rem) / 1.25 var(--body);
+    letter-spacing: 0;
+  }
+  /* The tree starts at the middle of the window. */
+  & .intro p {
+    max-width: clamp(16rem, 40vw, 26rem);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  & .work > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* The five walls, in page order. scene/day paints them in the same colours. */
+  & .job {
+    --wall: var(--wall-1);
+    --words: var(--words-1);
+    --lit: var(--lit-1);
+    --above: 15.6svh;
+    --below: 12.9svh;
+    z-index: 0;
+    background: var(--wall);
+    color: var(--words);
+  }
+  & .job:nth-of-type(5n + 2) {
+    --wall: var(--wall-2);
+    --words: var(--words-2);
+    --lit: var(--lit-2);
+  }
+  & .job:nth-of-type(5n + 3) {
+    --wall: var(--wall-3);
+    --words: var(--words-3);
+    --lit: var(--lit-3);
+  }
+  & .job:nth-of-type(5n + 4) {
+    --wall: var(--wall-4);
+    --words: var(--words-4);
+    --lit: var(--lit-4);
+  }
+  & .job:nth-of-type(5n) {
+    --wall: var(--wall-5);
+    --words: var(--words-5);
+    --lit: var(--lit-5);
+  }
+  & .job .still img {
+    object-position: 62% 50%;
+  }
+  & .job .pane {
+    height: 100svh;
+  }
+  & .job :is(h3, .line, summary) {
+    color: inherit;
+  }
+  & .job h3 {
+    max-width: 7.4em;
+    font-size: clamp(3rem, min(9vw, 17svh), 10rem);
+    line-height: 0.92;
+  }
+  & .job .say {
+    width: min(35rem, 48vw);
+    max-height: 62%;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  /* Opened text can be longer than its wall. Then it scrolls, and fades where it goes on. */
+  & .job .say:has(details[open]) {
+    padding-bottom: 1.8rem;
+    mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent);
+  }
+  & .line {
+    font-size: clamp(1.25rem, 1.75vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  & .job .button {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    color: inherit;
+  }
+  & .job .button:hover {
+    background: color-mix(in srgb, var(--words) 14%, transparent);
+  }
+  & .job .button.main {
+    background: var(--words);
+    box-shadow: none;
+    color: var(--wall);
+  }
+  & .job .button.main:hover {
+    background: color-mix(in srgb, var(--words) 88%, var(--wall));
+  }
+  & .about {
+    min-height: min(100svh, 62rem);
+    padding: clamp(7rem, 17svh, 10rem) var(--edge) 4rem;
+  }
+  /* The leaves start at 0.56 of the picture. Here that is always right of the words. */
+  & .about .still img {
+    --tall: min(100svh, 62rem);
+    object-position: min(0px, max(100vw - 1.778 * var(--tall), 48vw - 0.996 * var(--tall))) 100%;
+  }
+  & .statement {
+    max-width: 14.5ch;
+    color: var(--accent);
+    font-size: clamp(2.35rem, min(5.4vw, 10svh), 6rem);
+  }
+  & .background {
+    padding: clamp(5rem, 10vw, 8rem) var(--edge);
+    background: var(--panel);
+  }
+  & .background :is(h2, h3) {
+    color: var(--accent);
+  }
+  & .contact {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--accent);
+  }
+  & .contact .still img {
+    object-position: 70% 50%;
+  }
+  & .reach {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 62rem;
+    padding: 21svh var(--edge) 1rem;
+    font-weight: 600;
+  }
+  & .reach h2 {
+    color: var(--accent);
+    font-size: clamp(3.4rem, min(9.6vw, 17svh), 10.5rem);
+  }
+  & .mail {
+    font-size: clamp(1.1rem, 1.9vw, 1.9rem);
+    font-weight: 600;
+  }
+  & .contact :is(.mail, .links a, .signature) {
+    color: var(--accent);
+  }
+  & .end .foot {
+    color: var(--ink);
   }
 }
+
+/* ------------------------------------------------------------------ the street in 3D */
+:root[data-theme="light"].live {
+  & :is(.hero, .job) .pane {
+    position: fixed;
+    inset: 0;
+    height: 100svh;
+    /* The canvas is as tall as the largest window, the pane as the smallest one. */
+    padding-bottom: calc(var(--below) + 100svh - 100lvh + var(--air));
+    will-change: transform;
+  }
+  & .job {
+    z-index: auto;
+    height: 115svh;
+    background: none;
+    /* The camera rests where a wall starts, so a link to it must stop exactly there. */
+    scroll-margin-top: -6rem;
+  }
+  & .job:last-of-type {
+    height: 100svh;
+  }
+  & .about {
+    min-height: 112svh;
+  }
+  & .background {
+    background: none;
+  }
+  & .contact {
+    height: 100svh;
+  }
+  & :is(.about, .background, .contact) {
+    z-index: 2;
+  }
+  /* The same words are now paint on the wall. They stay here for screen readers, and to be found and copied. */
+  & [data-paint] {
+    color: transparent;
+    transition: color 250ms 850ms;
+  }
+}
+/* Without a world yet, a pane is an ordinary part of the page. */
+:root:not(.live) .pane {
+  transform: none !important;
+}
+
+/* ------------------------------------------------------------------ narrow and upright screens */
 @media (max-width: 60rem) {
-  .ledger > * {
-    grid-template-columns: 12rem minmax(0, 1fr);
-  }
-  .builds .ledger > * > :last-child {
-    grid-column: 2;
-  }
-  .background .ledger > * {
-    grid-template-columns: 12rem minmax(0, 1fr);
-  }
-  .background .entry:nth-of-type(n) {
-    grid-column: 2;
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 52rem) {
-  .work-head,
-  .case {
+@media (max-width: 47.5rem) {
+  .columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .work-head {
-    padding-block: 58svh 30svh;
+  :root[data-theme="dark"] {
+    & .hero .pane {
+      padding-top: clamp(5.3rem, 12.5svh, 7.5rem);
+    }
+    & .what {
+      font-size: clamp(2.3rem, min(11.4vw, 6.4svh), 4rem);
+    }
+    & .what span {
+      display: inline;
+    }
+    & .who {
+      margin-top: 0.9rem;
+    }
+    & .intro {
+      font-size: 0.97rem;
+      line-height: 1.5;
+    }
+    & .intro .buttons {
+      margin-top: 1.1rem;
+    }
+    & .job .pane {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.7rem 0;
+    }
+    & .end {
+      justify-content: center;
+      padding: 0;
+    }
+    & .foot {
+      justify-content: center;
+    }
   }
-  .work-head > p {
-    grid-column: 1;
-    padding-top: 0;
+  .links {
+    gap: 0.1rem 0.8rem;
+    font-size: clamp(0.85rem, 4vw, 1rem);
   }
-  .case .a,
-  .case .b {
-    grid-column: 1;
-  }
-  .case > .b:not(.side, .parts) {
-    padding-top: 0;
-  }
-  .case > .parts + .parts {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .ledger > *,
-  .background .ledger > * {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .builds .ledger > * > :last-child,
-  .background .entry:nth-of-type(n) {
-    grid-column: 1;
-  }
-}
-@media (max-width: 52rem), (max-aspect-ratio: 9 / 10) {
-  /* The words stand on the wall and the whole M below them. On a short phone the words scroll off it. */
-  .hero {
-    min-height: max(100svh, 52rem);
-  }
-  .hero::before {
-    height: 100svh;
-    background: linear-gradient(rgb(4 10 20 / 0.78) 20rem, rgb(4 10 20 / 0) max(33rem, 62%));
-    mask-image: none;
-  }
-  .hero-text {
-    align-content: start;
-    gap: 0.8rem;
-    min-height: 0;
-    padding-top: 5.75rem;
-  }
-  .hero-text .quiet {
-    color: var(--mist);
-  }
-  .hero-text .button:not(.main, :hover) {
-    background: rgb(4 10 20 / 0.7);
-  }
-  .hero-what {
-    font-size: 1.1875rem;
-  }
-  .contact::before {
-    background: linear-gradient(rgb(4 10 20 / 0.94) 46%, rgb(4 10 20 / 0) 74%);
-  }
-  .contact-text {
-    align-content: start;
-    min-height: 118svh;
-  }
-  .maze-stage {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    padding-block: 5rem 0;
-  }
-  .maze-play {
-    grid-row: 2;
-    align-self: end;
-    padding-top: clamp(1rem, 2vw, 2rem);
-  }
-  .field {
-    grid-area: 2 / 1 / 3 / 2;
-    align-self: start;
-    padding-top: 5rem;
-  }
-  .scene-on .field {
-    align-self: stretch;
-  }
-  .maze-stage::after {
-    /* Room for the maze above the controls: one full window. */
-    content: "";
-    grid-area: 2 / 1 / 3 / 2;
-    z-index: -1;
-    height: 100svh;
-  }
-  .maze-play {
-    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
-    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  /* The picture needs the little room there is. */
+  .end .signature {
+    display: none;
   }
 }
-@media (max-width: 30rem) {
-  .parts {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+@media (max-aspect-ratio: 4 / 5) {
+  :root[data-theme="dark"] {
+    /* The flowers fill the middle here, so the words go above them. */
+    & .about {
+      align-items: flex-start;
+      padding-top: clamp(6.4rem, 17svh, 9rem);
+    }
+    & .about .still img {
+      object-position: 58% 50%;
+    }
   }
-  .guards li {
-    grid-template-columns: 1fr;
+  :root[data-theme="light"] {
+    --above: 14.3svh;
+    --below: 10.9svh;
+    --air: 1.1rem;
+
+    & .stage .still img {
+      object-position: 50% 75%;
+    }
+    & :is(.hero, .job) .pane {
+      justify-content: flex-start;
+      gap: 0.8rem;
+    }
+    & .who {
+      font-size: clamp(3rem, 17vw, 9rem);
+    }
+    & .what {
+      max-width: none;
+      margin-top: 0.8rem;
+      font-size: clamp(1.05rem, 4.4vw, 1.9rem);
+    }
+    & .intro p {
+      max-width: 26rem;
+      font-size: 0.97rem;
+      line-height: 1.5;
+    }
+    & .intro .buttons {
+      margin-top: 1rem;
+    }
+    & .job {
+      --above: 19.5svh;
+      --below: 10.9svh;
+    }
+    & .job .still img {
+      object-position: 50% 50%;
+    }
+    & .job h3 {
+      font-size: clamp(2.6rem, 12.5vw, 6rem);
+    }
+    & .line {
+      font-size: clamp(1.1rem, 4.6vw, 1.65rem);
+    }
+    & .say > * + * {
+      margin-top: 0.8rem;
+    }
+    & .job .say {
+      width: 100%;
+      max-height: 58%;
+    }
+    /* The tree stands behind the text here, so opened text gets a plain piece of wall. */
+    & .job .say:has(details[open]) {
+      width: calc(100% + 1.6rem);
+      max-height: 68%;
+      margin-inline: -0.8rem;
+      padding-inline: 0.8rem;
+      border-radius: 0.8rem;
+      background: var(--lit);
+    }
+    & .about {
+      background: #eceae6;
+    }
+    & .about .still img {
+      top: auto;
+      height: 62%;
+      object-position: 88% 100%;
+      mask-image: linear-gradient(transparent, #000 24%);
+    }
+    & .reach {
+      align-content: start;
+      gap: 0.7rem;
+      padding-top: calc(var(--above) + var(--air));
+    }
+    & .reach h2 {
+      font-size: clamp(2.6rem, 13.4vw, 8rem);
+    }
+    & .contact .still img {
+      object-position: 50% 75%;
+    }
   }
-  .maze-play .verdict {
-    font-size: 1rem;
+  :root[data-theme="light"].live .about {
+    background: none;
   }
 }
-@media (max-height: 46rem) and (min-width: 52.01rem) {
-  .maze-stage {
-    padding-top: 4.5rem;
+@media (max-height: 45rem) and (min-width: 47.51rem) {
+  :root[data-theme="dark"] {
+    & .hero .pane {
+      padding-top: 5.4rem;
+    }
+    & .what {
+      font-size: min(6vw, 10.2svh);
+    }
+    & .who {
+      margin-top: 0.9rem;
+      font-size: 1.5rem;
+    }
+    & .intro .buttons {
+      margin-top: 1rem;
+    }
+    & .reach {
+      gap: 0.6rem;
+      padding-top: 5.4rem;
+    }
+    & .reach h2 {
+      font-size: min(6.4vw, 11.5svh);
+    }
   }
 }
-@media (forced-colors: active) {
-  .panel,
-  .ask {
-    border: 1px solid CanvasText;
+/* Phones held sideways, and pages at 200% or more: no 3D here (scripts/scene.ts), so the walls grow with their words. */
+@media (max-height: 34rem) {
+  :root[data-theme="light"]:not(.live) {
+    --stage: 28rem;
+
+    & .job .pane {
+      height: auto;
+      min-height: 100svh;
+    }
+    & .job .say {
+      max-height: none;
+    }
+  }
+}
+/* The words get the plain part of the picture where there is no room beside the tree. */
+@media (max-width: 47.5rem) and (min-aspect-ratio: 4 / 5) {
+  :root[data-theme="light"] {
+    & :is(.stage, .job) .still img {
+      object-position: 20% 42%;
+    }
+    & .contact .still img {
+      object-position: 0 100%;
+    }
+    & .job .say {
+      width: min(35rem, 62vw);
+    }
   }
 }

@@ -1,49 +1,83 @@
 ---
+import "@fontsource-variable/familjen-grotesk";
 import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/kufam";
+import "@fontsource-variable/libre-caslon-condensed";
 import "@allabadi/brand/tokens.css";
 import "../styles/base.css";
-import { color } from "@allabadi/brand";
+import { color, THEMES } from "@allabadi/brand";
 import { profile } from "@allabadi/content";
+import light from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
 import text from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
-import display from "@fontsource-variable/kufam/files/kufam-latin-wght-normal.woff2?url";
+import dark from "@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url";
+import theme from "../scripts/theme.js?url";
+import { shapes } from "../stills.ts";
 
 interface Props {
   title: string;
   description: string;
   lang?: "en" | "ar";
   path?: string;
-  /** Home pages only: the English and Arabic pages are translations of each other, and describe him to search engines. */
+  /** Home pages only: the English and Arabic pages are translations of each other. */
   alternates?: boolean;
+  /** What the page is about, in the words of schema.org, for search engines. */
+  about?: { "@type": string; [property: string]: unknown };
   /** Keep the page out of search results (404, empty lists). */
   noindex?: boolean;
+  /** The still picture at the top of the page, fetched early. */
+  first?: string;
 }
-const { title, description, lang = "en", path = Astro.url.pathname, alternates = false, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  lang = "en",
+  path = Astro.url.pathname,
+  alternates = false,
+  about,
+  noindex = false,
+  first,
+} = Astro.props;
 const site = Astro.site ?? new URL("https://allabadi.workers.dev");
 const canonical = new URL(path, site).href;
-const person = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: profile.name,
-    alternateName: [profile.fullName, profile.nameAr],
-    description: `${profile.headline}. ${profile.positioning}`,
-    url: site.href,
-    sameAs: Object.values(profile.links),
-    alumniOf: { "@type": "CollegeOrUniversity", name: "University of Jordan" },
-    knowsAbout: profile.skills.slice(0, 2).flatMap((g) => g.items),
-    knowsLanguage: profile.languages,
-  },
-};
+const data = JSON.stringify({ "@context": "https://schema.org", ...about }).replaceAll("<", "\\u003c");
+/** Which files a theme needs early. scripts/theme.js copies the one for the visitor's theme into `media`. */
+const only = (name: string, media = "all") =>
+  Object.fromEntries(THEMES.map((t) => [`data-${t}`, t === name ? media : "not all"]));
+const display = { dark, light };
+/** The sky above the painted walls. */
+const sky = first === "home" ? "#4aa5f2" : color.light.ground;
 ---
 <!doctype html>
-<html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+<html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content={color.dark.ground} data-dark={color.dark.ground} data-light={sky} />
+    <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
+    {
+      lang === "en" &&
+        THEMES.map((t) => (
+          <link rel="preload" href={display[t]} as="font" type="font/woff2" crossorigin media="not all" {...only(t)} />
+        ))
+    }
+    {
+      first &&
+        THEMES.flatMap((t) =>
+          shapes(first, t).map(({ media, url }) => (
+            <link
+              rel="preload"
+              href={url}
+              as="image"
+              type="image/avif"
+              fetchpriority="high"
+              media="not all"
+              {...only(t, media)}
+            />
+          )),
+        )
+    }
+    <script is:inline src={theme}></script>
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     {
       alternates && (
@@ -54,15 +88,12 @@ const person = {
         </>
       )
     }
-    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/icons/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content={color.ink} />
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={alternates ? "profile" : "website"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -74,10 +105,12 @@ const person = {
     <meta property="og:image:alt" content={`${profile.name}. ${profile.headline}.`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL("/og.jpg", site).href} />
-    {alternates && <script type="application/ld+json" set:html={JSON.stringify(person).replaceAll("<", "\\u003c")} />}
-    <slot name="head" />
+    {about && <script type="application/ld+json" set:html={data} />}
   </head>
   <body>
     <slot />
+    <script>
+      import "../scripts/site.ts";
+    </script>
   </body>
 </html>

@@ -14,26 +14,53 @@ What Mahmoud asked for, approved and turned down, and what we decided, so that n
 
 ## The look
 
-| Version | What he said                                                                                                      | What it taught                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| v1      | Liked the first pass and the innovation                                                                           | Keep it cinematic and explorable                         |
-| v2      | "Still looks a bit goofy"                                                                                         | Nothing playful or cartoonish                            |
-| v3      | "Textures look like Minecraft"                                                                                    | No blocky or low-resolution surfaces                     |
-| v3      | "It doesn't need to look like the screenshot I gave you, make something better"                                   | Original work, not a copy                                |
-| v4      | "Looks Lego'd up"                                                                                                 | No boxy shapes                                           |
-| v8      | "Two very distinct themes with no inspiration"; "colours so faded, like playing a game on minimum graphics"       | One coherent look, vivid colour, high fidelity           |
-| v11     | "I don't want mountains, just a great clear horizon"                                                              | No mountains                                             |
-| v12     | "Fix the character that looks like an alien and fix the red ground"                                               | A person in the scene is hard to get right: v17 has none |
-| v14     | "OK, continue"                                                                                                    |                                                          |
-| v16     | His own panels, project pages and Arabic text on the meadow (16 to 18 Dec, branch `design/portfolio-v16`)         | His projects are worth reading in Arabic too             |
-| v17     | "Rework and redesign, enhance fully on all aspects and make it original, new and next gen on all levels" (22 Dec) | The redesign below                                       |
+| Version | What he said                                                                                                     | What it taught                                       |
+| ------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| v1      | Liked the first pass and the innovation                                                                          | Keep it cinematic and explorable                     |
+| v2      | "Still looks a bit goofy"                                                                                        | Nothing playful or cartoonish                        |
+| v3      | "Textures look like Minecraft"                                                                                   | No blocky or low-resolution surfaces                 |
+| v3      | "It doesn't need to look like the screenshot I gave you, make something better"                                  | Original work, not a copy                            |
+| v4      | "Looks Lego'd up"                                                                                                | No boxy shapes                                       |
+| v8      | "Two very distinct themes with no inspiration"; "colours so faded, like playing a game on minimum graphics"      | One coherent look, vivid colour, high fidelity       |
+| v11     | "I don't want mountains, just a great clear horizon"                                                             | No mountains                                         |
+| v12     | "Fix the character that looks like an alien and fix the red ground"                                              | A person must be built on a real body, and look calm |
+| v14     | "OK, continue"                                                                                                   |                                                      |
+| v16     | His own panels, project pages and Arabic text on the meadow (16 to 18 Dec, branch `design/portfolio-v16`)        | His projects are worth reading in Arabic too         |
+| v17     | "I didn't like, rework again and improve all and enhance all, make it perfect" (22 Dec, on the carved screen)    | One brown object in a dark room is not what he wants |
+| v18     | "I like them all, but I want real full quality graphics and 3D full" (22 Dec, on three looks as moving pictures) | Real 3D that reacts, not a film                      |
+| v19     | "All three in one site" (22 Dec, on the same three looks in live 3D)                                             | Version 20 below                                     |
 
-## Version 17: the logo becomes the site (22 Dec 2026)
+## Version 20: three worlds, one site (22 Dec 2026)
+
+After version 17 we stopped guessing and showed him three finished directions on one link. His own reference picture and
+his version 16 share one thing: a single film-like picture that fills the screen, with a huge sky and one strong colour.
+All three looks do that, each with an idea about him. He liked all of them, first as moving pictures and then in live 3D,
+and chose to keep all three: Storm as the dark theme, Daylight as the light theme, the rope on the project pages.
+
+| Decided                                                                       | Why                                                                                                                                                  |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The themes share every word, the order, the bar and the buttons               | In version 8 two unrelated themes fell apart. Here it is one page in two kinds of light.                                                             |
+| The first visit follows the visitor's system setting, and a switch changes it | Nobody has to choose, and both looks are one press away.                                                                                             |
+| Each security project has a page of its own                                   | The demo gets room, the rope can stand between attack and detection, and a project can be shared as a link.                                          |
+| Attack on the left in red, detection on the right in blue                     | Kept from version 17. It shows the pairing that makes him different.                                                                                 |
+| In the street, headings are paint on the wall and the HTML lies under it      | They catch light and shadow like the wall does, and screen readers, search and copying still work.                                                   |
+| three.js for buffers and loading, our own shaders for everything that is seen | Three worlds need instancing, volumes and shadow maps. The library is free, well tested and only loaded where a graphics card can use it.            |
+| Still pictures first, the live world fades in                                 | The page is complete at once. Phones on slow lines, old machines and visitors without WebGL see the same picture.                                    |
+| The engine picks the quality by measuring its own speed                       | A name of a graphics card says little. Five levels, from 2 pixels for each CSS pixel down to 0.7, and back to the pictures if even that is too slow. |
+| Low windows keep the pictures                                                 | On a phone held sideways or at 200% zoom the words do not fit beside a wall. The page then grows with its words.                                     |
+| The carved screen, its room and its sky are gone                              | He did not like them. The maze stays, on its own page.                                                                                               |
+
+Made without paid tools: the cloud, the plants, the street and the rope are our own, drawn with code and Blender. The
+person stands on MakeHuman's free body (CC0) with a coat and hair made for this site.
+
+## Version 17: the logo becomes the site (22 Dec 2026, replaced by version 20)
+
+What still holds from it: the working demos, the playable maze, the printed CV and the smaller API. The carved screen and
+the WebGL2 renderer written for it are gone.
 
 The meadow was a beautiful backdrop that said nothing about him. The logo already did: a mashrabiya screen lets you see
 out without being seen, which is what attack and detection are about, and his is also a maze with one way through. So the
-site is now that screen, carved in walnut with the M in bone, at night. On 22 Dec he asked for better textures and colours: the sky became a
-blue hour over the sea, and wood, bone and stone became real materials instead of flat colours with noise.
+site became that screen, carved in walnut with the M in bone, at night.
 
 | Decided                                                                                                                       | Why                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |

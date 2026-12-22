@@ -8,8 +8,9 @@ description: "Read before writing or changing any visible text, the CV, the AI g
 ## Style
 
 Mahmoud: "remove any unnecessary text or phrases, keep it clear and clean, no distraction and philosophizing." Write
-short, direct lines. A heading says what the section is ("Security work", "Background", "Contact"). A button says what
-happens ("Download CV", "Start again"). If a line only sets a mood, cut it.
+short, direct lines. A heading says what the section is ("Work", "Background", "Get in touch"). A button says what
+happens ("Download CV", "Start again"). If a line only sets a mood, cut it. The home page's own words are in
+`apps/web/src/words.ts`, in both languages.
 
 ## Facts
 

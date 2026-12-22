@@ -1,0 +1,39 @@
+/* Fields, choices and results, for the guide, the demos and the maze. */
+.box {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--quiet);
+  border-radius: 0.8rem;
+  background: var(--ground);
+  color: var(--ink);
+}
+.box::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chips button {
+  min-height: 2.75rem;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--quiet);
+  border-radius: 99px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.chips button:hover,
+.chips button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+.verdict {
+  min-height: 1.6em;
+  color: var(--ink);
+  font-weight: 600;
+}

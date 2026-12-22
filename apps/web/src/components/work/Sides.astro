@@ -1,0 +1,17 @@
+---
+/** Both sides of one project, with the rope between them. The demo fills the two slots. */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+<section class="sides" id="sides" aria-label={`Try ${name}`}>
+  <div class="side" data-side="attack">
+    <h2>Attack</h2>
+    <slot name="attack" />
+  </div>
+  <div class="side" data-side="detect">
+    <h2>Detection</h2>
+    <slot name="detect" />
+  </div>
+</section>

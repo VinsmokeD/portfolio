@@ -1,7 +1,6 @@
 import { type Move, patrol, type Run, replay, type Trip, toward, type Way } from "@allabadi/range";
-import { type Cell, ENTRY, EXIT, isOpen, route, SIZE } from "@allabadi/range/maze";
+import { type Cell, ENTRY, EXIT, isOpen, route } from "@allabadi/range/maze";
 import { calm, need, play, plural, span } from "./dom.ts";
-import { onScene, scene } from "./scene.ts";
 
 const KEYS: Record<string, Way> = {
   ArrowUp: "u",
@@ -60,12 +59,10 @@ export function maze(root: HTMLElement) {
   let watch = 0;
   let stop = () => {};
   let guided = false;
-  let near = false;
 
-  const place = (cell: Cell, jump = false) => {
+  const place = (cell: Cell) => {
     light.setAttribute("cx", String(cell[0] + 0.5));
     light.setAttribute("cy", String(cell[1] + 0.5));
-    if (near) scene()?.put(cell, jump);
   };
 
   const meters = () => {
@@ -95,7 +92,7 @@ export function maze(root: HTMLElement) {
     show.disabled = false;
     plan.classList.remove("solved");
     status.textContent = say;
-    place(ENTRY, true);
+    place(ENTRY);
     meters();
   };
 
@@ -144,25 +141,12 @@ export function maze(root: HTMLElement) {
     seen = run.alerts.length;
   };
 
-  /** The page position as a place in the maze, in cells. The scene is fixed to the window, the drawing is not. */
-  const cellsAt = (x: number, y: number): [number, number] => {
-    const stage = scene();
-    if (stage) {
-      const [ax, ay] = stage.locate([0, 0]);
-      const [bx, by] = stage.locate([SIZE - 1, SIZE - 1]);
-      return [((x - ax) / (bx - ax)) * (SIZE - 1) + 0.5, ((y - ay) / (by - ay)) * (SIZE - 1) + 0.5];
-    }
-    const box = plan.getScreenCTM()?.inverse();
-    if (!box) return [-9, -9];
-    const p = new DOMPoint(x, y).matrixTransform(box);
-    return [p.x, p.y];
-  };
-
   let holding = false;
   let stuck = "";
+  /** From the light to a point on the page, in cells. */
   const offset = (x: number, y: number): [number, number] => {
-    const [cx, cy] = cellsAt(x, y);
-    return [cx - run.at[0] - 0.5, cy - run.at[1] - 0.5];
+    const cell = new DOMPoint(x, y).matrixTransform(plan.getScreenCTM()?.inverse());
+    return [cell.x - run.at[0] - 0.5, cell.y - run.at[1] - 0.5];
   };
   const grab = (x: number, y: number) => {
     const [dx, dy] = offset(x, y);
@@ -207,7 +191,7 @@ export function maze(root: HTMLElement) {
     },
     { passive: false },
   );
-  // The whole section listens, so the keys also work right after a press on one of its buttons.
+  // The whole page listens, so the keys also work right after a press on one of its buttons.
   root.addEventListener("keydown", (e) => {
     const way = e.metaKey || e.ctrlKey || e.altKey ? undefined : KEYS[e.key];
     if (!way) return;
@@ -223,39 +207,20 @@ export function maze(root: HTMLElement) {
   again.addEventListener("click", () => reset());
   show.addEventListener("click", () => {
     reset("This is the way out.");
-    const stage = scene();
-    if (!stage) plan.classList.add("solved");
-    // Without the scene, and with less motion, the drawn way is the whole answer. It stays until the first move.
-    if (!stage && calm()) return;
+    plan.classList.add("solved");
+    // With less motion the drawn way is the whole answer. It stays until the first move.
+    if (calm()) return;
     guided = true;
     show.disabled = true;
-    const done = () => reset("That was the way. Your turn.");
-    if (stage) {
-      stage.travel(route, 11_000, done);
-      stop = () => stage.put(ENTRY, true);
-    } else {
-      stop = play(11_000, (t) => place(route[Math.round(t * (route.length - 1))] ?? EXIT), done);
-    }
+    stop = play(
+      11_000,
+      (t) => place(route[Math.round(t * (route.length - 1))] ?? EXIT),
+      () => reset("That was the way. Your turn."),
+    );
   });
 
-  let asked = false;
-  new IntersectionObserver(
-    ([entry]) => {
-      near = entry?.isIntersecting ?? false;
-      if (!near) return;
-      if (!guided) scene()?.put(run.at, true);
-      if (asked) return;
-      asked = true;
-      fetch("/api/runs")
-        .then(async (res) => res.ok && totals((await res.json()) as Totals))
-        .catch(() => {});
-    },
-    { threshold: 0.25 },
-  ).observe(root);
-  onScene((stage) => {
-    // The light changes places with the scene, so a tour that was under way cannot go on.
-    if (guided) reset();
-    else if (near) stage?.put(run.at, true);
-  });
+  fetch("/api/runs")
+    .then(async (res) => res.ok && totals((await res.json()) as Totals))
+    .catch(() => {});
   reset();
 }

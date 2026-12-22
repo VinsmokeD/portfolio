@@ -1,0 +1,50 @@
+---
+import { FAST, findings, HOSTS, PORTS, SLOW, speeds } from "@allabadi/range";
+import Sides from "./Sides.astro";
+
+const hosts = [...new Set(findings.map((f) => f.host))].slice(0, HOSTS);
+---
+<Sides name="SUPERNOVA">
+  <Fragment slot="attack">
+    <div class="dials one">
+      <label>
+        Scan speed: <output data-speed-out>25 connections a second</output>
+        <input type="range" min="0" max={speeds.length - 1} value="4" data-speed />
+      </label>
+    </div>
+    <p><button class="button main" type="button" data-scan>Scan the lab</button></p>
+    <canvas class="ports" data-ports width="820" height="210" role="img" aria-label={`${HOSTS} machines, ${PORTS} ports each. Each dot is a port.`}></canvas>
+    <ul class="hosts" aria-hidden="true">{hosts.map((h) => <li>{h}</li>)}</ul>
+    <p class="verdict" data-scan-status role="status"></p>
+  </Fragment>
+  <Fragment slot="detect">
+    <ul class="rules">
+      <li data-rule="fast"><span>{FAST.count} new ports in {FAST.window} seconds</span><strong></strong></li>
+      <li data-rule="slow"><span>{SLOW.count} new ports in {SLOW.window / 60} minutes</span><strong></strong></li>
+    </ul>
+    <p class="verdict" data-scan-verdict></p>
+    <div class="scroller" tabindex="0" role="region" aria-label="Findings">
+      <table>
+        <caption>What the scan reports</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">Finding</th><th scope="col">Confidence</th></tr></thead>
+        <tbody>
+          {
+            findings.map((f) => (
+              <tr data-finding={`${f.host}:${f.port}`}>
+                <td>{f.service}<br /><span class="quiet">{f.host}, port {f.port}</span></td>
+                <td>{f.issue}</td>
+                <td>{f.sure === "verified" ? "Verified" : "Probable"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="quiet">A made-up lab, scanned in your browser. Nothing on your network is touched.</p>
+  </Fragment>
+</Sides>
+<script>
+  import { need } from "../../scripts/dom.ts";
+  import { supernova } from "../../scripts/supernova.ts";
+  supernova(need("#sides"));
+</script>

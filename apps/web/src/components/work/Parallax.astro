@@ -1,0 +1,40 @@
+---
+import { scenarios } from "@allabadi/range";
+import Sides from "./Sides.astro";
+---
+<Sides name="Parallax">
+  <Fragment slot="attack">
+    <fieldset class="choices">
+      <legend>Pick an attack</legend>
+      {
+        scenarios.map((s, i) => (
+          <label>
+            <input type="radio" name="scenario" value={s.id} checked={i === 0} />
+            <span>{s.name}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p data-story>{scenarios[0]?.attack}</p>
+    <p><button class="button main" type="button" data-run>Run the attack</button></p>
+    <ol class="log" data-log aria-label="Latest log lines"></ol>
+  </Fragment>
+  <Fragment slot="detect">
+    <p>
+      Alert when one <span data-source>address</span> causes at least <output class="number" data-count-out>5</output>{" "}
+      <span data-unit>missing pages</span> within <output class="number" data-window-out>10</output> seconds.
+    </p>
+    <div class="dials">
+      <label>How many<input type="range" min="2" max="30" value="5" data-count /></label>
+      <label>Within, in seconds<input type="range" min="5" max="60" step="5" value="10" data-window /></label>
+    </div>
+    <div class="timeline" data-timeline></div>
+    <p class="verdict" data-verdict role="status"></p>
+    <p class="quiet">Sample logs made for this page. The rule runs in your browser.</p>
+  </Fragment>
+</Sides>
+<script>
+  import { need } from "../../scripts/dom.ts";
+  import { parallax } from "../../scripts/parallax.ts";
+  parallax(need("#sides"));
+</script>
