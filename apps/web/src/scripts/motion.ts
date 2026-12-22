@@ -3,6 +3,7 @@
  * top of the still picture, which stays underneath, and only where the graphics card does it with time to spare.
  */
 import { $, calm } from "./dom.ts";
+import { steady } from "./steady.ts";
 
 const VERTEX = `#version 300 es
 uniform vec4 fit;
@@ -59,6 +60,9 @@ void main() {
 /** For tests and for a look on a computer without a graphics card. */
 const forced = new URLSearchParams(location.search).get("motion") === "on";
 
+/** The card turned out to be too slow. It is not asked again on this page, not even for the other theme. */
+let slow = false;
+
 /** Starts the movement in `scene`, and again whenever its picture changes. */
 export function motion(scene: HTMLElement) {
   if (calm()) return;
@@ -67,6 +71,7 @@ export function motion(scene: HTMLElement) {
   let turn = 0;
   const start = async () => {
     stop();
+    if (slow) return;
     const mine = ++turn;
     const running = await play(scene, pause).catch(() => null);
     if (!running) return;
@@ -124,12 +129,11 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
   gl.uniform1f(at("ratio"), ratio);
   for (const picture of [full, sky, map]) picture.close();
 
-  let scale = 1;
-  /** Puts the picture where the still one is, and no sharper than its file. */
+  /** Puts the picture where the still one is, just as sharp. */
   const size = () => {
     const { clientWidth: w, clientHeight: h } = scene;
     const wide = Math.max(w, h * ratio);
-    const dots = Math.min(devicePixelRatio, most / wide) * scale;
+    const dots = Math.min(devicePixelRatio, most / wide);
     canvas.width = Math.round(w * dots);
     canvas.height = Math.round(h * dots);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -147,10 +151,11 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
     return null;
   }
 
+  const smooth = steady();
   let id = 0;
   let last = 0;
+  let drawn = 0;
   let clock = 0;
-  let slow = 0;
   let seen = true;
   let paused = false;
   let [ex, ey, tx, ty] = [0, 0, 0, 0];
@@ -158,17 +163,13 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
     id = requestAnimationFrame(frame);
     const step = last ? now - last : 16;
     last = now;
+    if (!smooth(step) && !forced) return leave();
     clock += Math.min(step, 50) / 1000;
-    // Slower than 45 pictures a second, for a while: draw fewer dots, and if that does not help, keep the still picture.
-    slow = Math.max(0, slow + (step > 22 ? Math.min(step, 100) : -step));
-    if (!forced && slow > 900) {
-      slow = 0;
-      scale -= 0.25;
-      if (scale < 0.7) return stop();
-      size();
-    }
     ex += (tx - ex) * Math.min(1, step / 260);
     ey += (ty - ey) * Math.min(1, step / 260);
+    // A screen with more than 100 pictures a second gets every second or third one. Wind and clouds need no more.
+    if (now - drawn < 9) return;
+    drawn = now;
     gl.uniform2f(eye, ex, ey);
     gl.uniform1f(time, clock);
     draw();
@@ -189,14 +190,25 @@ async function play(scene: HTMLElement, pause: HTMLButtonElement | null): Promis
     size();
     draw();
   });
-  const stop = () => {
-    cancelAnimationFrame(id);
+  const halt = () => {
+    // Only once: by the second time the button may belong to the next movement.
+    if (signal.aborted) return;
     done.abort();
+    cancelAnimationFrame(id);
     watch.disconnect();
     sized.disconnect();
     if (pause) pause.hidden = true;
+  };
+  const stop = () => {
+    halt();
     canvas.remove();
     end();
+  };
+  /** The card is too slow after all: back to the still picture, softly. */
+  const leave = () => {
+    slow = true;
+    halt();
+    canvas.animate({ opacity: 0 }, { duration: 400, fill: "forwards" }).finished.then(stop, stop);
   };
   canvas.addEventListener("webglcontextlost", stop, { signal });
   document.addEventListener("visibilitychange", go, { signal });

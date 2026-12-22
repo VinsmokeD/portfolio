@@ -28,9 +28,10 @@ past a free limit requests fail, and nothing is billed, because no payment metho
   the visitor's theme. A theme switch fetches and decodes the other one first, so it never shows a gap.
 - **A little movement on top** (`scripts/motion.ts`). Where the graphics card has time to spare, one WebGL picture lies over
   the first still one: the storm turns and the wind goes through the flowers. It needs two small files, one with the sky
-  alone and one that says what is near and what moves. It measures its speed before it is shown and while it runs. If it
-  is too slow it goes away, and the still picture under it stays. It stops out of sight, has a pause button, and never
-  starts with reduced motion or without a graphics card.
+  alone and one that says what is near and what moves. It measures its speed before it is shown and while it runs
+  (`scripts/steady.ts`). If it is too slow it goes away within two seconds, and the still picture under it stays. It is
+  never drawn less sharp to save time. It stops out of sight, has a pause button, and never starts with reduced motion or
+  without a graphics card.
 - **The demos run the real thing.** `packages/range` holds a small detection engine and its rules. The Parallax demo
   runs them over attacks you start and rules you tune, the SUPERNOVA demo scans a made-up network, and the OWASP demo
   passes prompts through real guards. No server is involved, and nothing typed there leaves the browser.

@@ -7,6 +7,7 @@ import { events, recentTurns } from "./guide.ts";
 import { type Lab, labFacts, type Presence, presenceLine } from "./live.ts";
 import { outcome, steer } from "./maze.ts";
 import { verdict } from "./parallax.ts";
+import { steady } from "./steady.ts";
 import { pace, reading } from "./supernova.ts";
 
 describe("words for numbers", () => {
@@ -153,5 +154,37 @@ describe("live parts", () => {
     const good = "https://open.spotify.com/track/1";
     expect(presenceLine({ ...base, listening: { ...song, url: good } })?.track).toEqual({ text: "A by B", url: good });
     expect(presenceLine({ ...base, listening: { ...song, url: "javascript:alert(1)" } })?.track?.url).toBeNull();
+  });
+});
+
+describe("whether the light movement runs smoothly", () => {
+  /** How many seconds it goes on when each picture takes this long, up to a minute. */
+  const lasts = (...steps: number[]) => {
+    const smooth = steady();
+    let time = 0;
+    for (let i = 0; time < 60_000; i++) {
+      const step = steps[i % steps.length] ?? 16;
+      time += step;
+      if (!smooth(step)) break;
+    }
+    return time / 1000;
+  };
+
+  it.each([
+    ["60 a second", [16.7]],
+    ["144 a second", [6.9]],
+    ["one picture in three missed", [16.7, 16.7, 33.3]],
+    ["a hitch of a second now and then", [1000, ...Array(60).fill(16.7)]],
+  ])("goes on with %s", (_, steps) => {
+    expect(lasts(...steps)).toBeGreaterThanOrEqual(60);
+  });
+
+  it.each([
+    ["2 a second", [500], 1.5],
+    ["10 a second", [100], 1],
+    ["30 a second", [33.3], 1],
+    ["every second picture missed", [16.7, 33.3], 3],
+  ])("ends soon with %s", (_, steps, seconds) => {
+    expect(lasts(...steps)).toBeLessThanOrEqual(seconds);
   });
 });

@@ -221,6 +221,39 @@ test.describe("the light movement", () => {
     await expect(page.locator(".hero img:visible")).toHaveCount(1);
   });
 
+  test("gives way to the still picture at once when the graphics card is too slow after all", async ({ page }) => {
+    test.slow();
+    // A card that passes the check before the start and then needs half a second for each picture.
+    await page.addInitScript(() => {
+      const { getContext } = HTMLCanvasElement.prototype;
+      const { getParameter, drawArrays } = WebGL2RenderingContext.prototype;
+      const NAME = 0x9246; // UNMASKED_RENDERER_WEBGL
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
+        return getContext.call(this, kind);
+      } as typeof getContext;
+      WebGL2RenderingContext.prototype.getParameter = function (name) {
+        return name === NAME ? "A quick card" : getParameter.call(this, name);
+      };
+      WebGL2RenderingContext.prototype.drawArrays = function (...part) {
+        if (!(this.canvas as HTMLCanvasElement).isConnected) return;
+        drawArrays.apply(this, part);
+        for (const start = performance.now(); performance.now() - start < 500; );
+      };
+    });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await expect(moving(page)).toHaveCount(1, { timeout: 30_000 });
+    await expect(moving(page)).toHaveCount(0, { timeout: 6000 });
+    await expect(page.getByRole("button", { name: "Pause motion" })).toBeHidden();
+    await expect(page.locator(".hero img:visible")).toHaveCount(1);
+    // The other theme does not try the same card again.
+    const got = downloads(page);
+    await page.getByRole("button", { name: "Use the light theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.waitForTimeout(700);
+    expect(got.filter((url) => /-(sky|map)\./.test(url))).toEqual([]);
+  });
+
   for (const [why, path, prepare] of [
     ["without a graphics card", "/", async () => {}],
     [
