@@ -1,7 +1,8 @@
 /** Runs on every page: the switch between the two themes, and the menu on small screens. */
-import { calm, keepPlace } from "./dom.ts";
+import { calm, follow, keepPlace } from "./dom.ts";
 
 const root = document.documentElement;
+follow();
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-switch]")) {
   button.hidden = false;

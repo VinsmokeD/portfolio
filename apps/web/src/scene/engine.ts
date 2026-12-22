@@ -25,6 +25,7 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
+import { Backlog } from "./backlog.ts";
 import { clamp } from "./math.ts";
 import { BLUR, develop, GROW, MEASURE, PASS, SCREEN, SHRINK, SOFTEN } from "./shaders.ts";
 import { pulse, saves, Tuner } from "./tuner.ts";
@@ -184,9 +185,13 @@ export class Engine {
   private readonly across = document.documentElement.dir === "rtl" ? -1 : 1;
   private readonly pointer = new Vector2();
   private readonly tuner: Tuner;
+  private readonly backlog: Backlog;
   private frames = 0;
   private until = 0;
   private last = 0;
+  /** When the browser last asked for a picture, and for how long the graphics card has had no room for one. */
+  private turn = 0;
+  private waited = 0;
   private request = 0;
   private running = false;
   /** The canvas no longer fits its size or quality. */
@@ -240,6 +245,7 @@ export class Engine {
     if (!context.getExtension("EXT_color_buffer_float") && !context.getExtension("EXT_color_buffer_half_float")) {
       throw new Error("no light values");
     }
+    this.backlog = new Backlog(context);
     this.renderer = new WebGLRenderer({ canvas, context, antialias: false });
     this.renderer.autoClear = false;
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
@@ -263,8 +269,7 @@ export class Engine {
       "webglcontextlost",
       (event) => {
         event.preventDefault();
-        this.stop();
-        options.failed?.("lost");
+        this.fail("lost");
       },
       { signal: this.listeners.signal },
     );
@@ -429,13 +434,17 @@ export class Engine {
     this.request = requestAnimationFrame(this.tick);
   }
 
-  /** Stops for good and gives the graphics memory back. */
-  dispose() {
+  /**
+   * Stops for good and gives the graphics memory back. Letting go of a card that is still drawing freezes the page, so
+   * this first waits for the last pictures, but not much longer than five seconds.
+   */
+  async dispose(): Promise<void> {
     if (this.listeners.signal.aborted) return;
     this.listeners.abort();
     this.stop();
     this.release();
     this.renderer.dispose();
+    for (let tries = 0; this.backlog.size && tries < 300; tries++) await new Promise((next) => setTimeout(next, 16));
     this.renderer.forceContextLoss();
   }
 
@@ -445,8 +454,24 @@ export class Engine {
     this.request = 0;
   }
 
+  private fail(why: Failure) {
+    this.stop();
+    this.options.failed?.(why);
+  }
+
   private readonly tick = (now: number) => {
     this.request = 0;
+    // One long turn means that the page was asleep.
+    const turn = Math.min(now - this.turn, 100);
+    this.turn = now;
+    if (this.backlog.full) {
+      this.waited += turn;
+      // A card that finishes nothing for ten seconds is stuck.
+      if (this.waited > 10_000 && !this.fixed) this.fail("slow");
+      else this.request = requestAnimationFrame(this.tick);
+      return;
+    }
+    this.waited = 0;
     const passed = (now - this.last) / 1000;
     const seconds = clamp(passed, 0, 0.1);
     this.last = now;
@@ -455,6 +480,7 @@ export class Engine {
     this.mouse.lerp(this.pointer, (1 - Math.exp(-seconds * 5)) * 0.6);
     this.options.update(this, seconds);
     this.render();
+    this.backlog.add();
     if (this.frames === 2) this.options.shown?.();
     if (!this.fixed) this.tune(passed * 1000);
     const travelling = Math.abs(scrollY - this.scroll) > 0.3;
@@ -465,9 +491,7 @@ export class Engine {
   private tune(milliseconds: number) {
     const answer = this.tuner.add(milliseconds);
     if (answer === "changed") this.stale = true;
-    if (answer !== "too slow") return;
-    this.stop();
-    this.options.failed?.("slow");
+    if (answer === "too slow") this.fail("slow");
   }
 
   private release() {

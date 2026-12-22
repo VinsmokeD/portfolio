@@ -491,7 +491,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html.glide {
       scroll-behavior: smooth;
     }
   }

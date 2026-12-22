@@ -39,17 +39,51 @@ export function later(work: () => void) {
   else addEventListener("load", () => idle(work), { once: true });
 }
 
-/** Changes the layout of the page, and stays at the part that the visitor is reading. */
+/** The part that a link is taking the visitor to, and the time of the last scrolling. */
+let goal: Element | null = null;
+let moved = 0;
+
+/** Follows the links and the scrolling of the page. Runs once on every page. */
+export function follow() {
+  addEventListener("scroll", () => {
+    moved = performance.now();
+  });
+  // The visitor is there, or goes somewhere else.
+  for (const name of ["scrollend", "wheel", "touchmove", "keydown"]) {
+    addEventListener(name, () => {
+      goal = null;
+    });
+  }
+  addEventListener("click", ({ target }) => {
+    const link = target instanceof Element && target.closest("a");
+    if (!link) return;
+    goal = document.getElementById(link.hash.slice(1));
+    // Links on the page glide. A page that opens at a part is there at once.
+    document.documentElement.classList.add("glide");
+  });
+}
+
+/** Waits until the page stands still. */
+export async function rest() {
+  // After a busy moment the next frame first brings in the scrolling.
+  do await new Promise(requestAnimationFrame);
+  while (performance.now() - moved < 500);
+}
+
+/** Changes the layout of the page. The visitor stays at the part they are reading, or goes on to the part of a link. */
 export function keepPlace(change: () => void) {
   const middle = innerHeight / 2;
   const parts = [...document.querySelectorAll("main section, main article")];
   const here = scrollY > 2 ? parts.findLast((part) => part.getBoundingClientRect().top <= middle) : undefined;
   const before = here?.getBoundingClientRect();
   change();
-  if (!here || !before) return;
-  const after = here.getBoundingClientRect();
-  const read = (middle - before.top) / before.height;
-  scrollBy({ top: after.top + read * after.height - middle, behavior: "instant" });
+  if (here && before) {
+    const after = here.getBoundingClientRect();
+    const read = (middle - before.top) / before.height;
+    scrollBy({ top: after.top + read * after.height - middle, behavior: "instant" });
+  }
+  // Moving the page stops a glide, so it starts again from here. A link that opened another tab has no target on this page.
+  if (goal?.matches(":target")) goal.scrollIntoView();
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;

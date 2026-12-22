@@ -4,9 +4,9 @@ Updated 22 Dec 2026.
 
 ## Where things stand
 
-- **Site**: version 20, the three looks he chose as one site (branch `three-looks`). Version 17, the carved screen, is in
-  the history at commit `7c9f14d`, version 14, the night meadow, at `8be9884`. Both keep a live preview. Version 16 stays
-  on the branch `design/portfolio-v16`.
+- **Site**: version 20, the three looks he chose as one site, on `main`. Version 17, the carved screen, is in the
+  history at commit `7c9f14d`, version 14, the night meadow, at `8be9884`. Both keep a live preview. Version 16 stays on
+  the branch `design/portfolio-v16`.
 - **Platform**: built and tested locally and in CI. Never deployed.
 - **Content**: confirmed facts only. The open questions are below.
 
