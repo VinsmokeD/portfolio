@@ -5,7 +5,6 @@
 import type { Place, Side, World } from "../scene/world.ts";
 import { keepPlace, need } from "./dom.ts";
 
-const root = document.documentElement;
 const WORLDS = {
   "home-dark": async (place: Place) => (await import("../scene/storm/index.ts")).storm(place),
   "home-light": async (place: Place) => (await import("../scene/day/index.ts")).day(place),
@@ -13,7 +12,7 @@ const WORLDS = {
   "work-light": async (place: Place) => (await import("../scene/rope/index.ts")).rope(place, true),
 };
 /** ?scene=on draws the world without a graphics card, small and slow. The browser tests use it. */
-const forced = new URLSearchParams(location.search).get("scene") === "on";
+const forced = () => new URLSearchParams(location.search).get("scene") === "on";
 
 let world: World | null = null;
 let leave = new AbortController();
@@ -43,7 +42,7 @@ const tired = {
 
 function wanted(): boolean {
   if (!("WebGL2RenderingContext" in window)) return false;
-  if (forced) return true;
+  if (forced()) return true;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return false;
   if (matchMedia("(forced-colors: active)").matches || tired.get()) return false;
@@ -57,6 +56,7 @@ function wanted(): boolean {
 }
 
 async function start(stage: HTMLElement) {
+  const root = document.documentElement;
   leave = new AbortController();
   const here = leave;
   const { signal: left } = here;
@@ -97,7 +97,7 @@ async function start(stage: HTMLElement) {
   try {
     made = await WORLDS[name]({
       canvas,
-      quality: forced ? "draft" : undefined,
+      quality: forced() ? "draft" : undefined,
       signal: left,
       shown,
       failed: (why) => {
@@ -147,7 +147,7 @@ async function start(stage: HTMLElement) {
 export function loadScene() {
   const stage = document.querySelector<HTMLElement>(".stage");
   if (!stage || !wanted()) return;
-  root.addEventListener("theme", () => {
+  document.documentElement.addEventListener("theme", () => {
     leave.abort();
     void start(stage);
   });

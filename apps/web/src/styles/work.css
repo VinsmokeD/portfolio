@@ -5,6 +5,9 @@
  */
 .project {
   --gutter: clamp(5.5rem, 12.5vw, 14.4rem);
+}
+.project,
+.project + .foot {
   /* On very wide screens the text stays together in the middle. */
   --side: max(var(--edge), (100vw - 100rem) / 2);
 }
@@ -298,8 +301,9 @@ main .still img {
   object-position: 100% 50%;
   mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
+/* As wide as the attack column, so the rope never crosses the text while it moves aside. */
 .facts > :not(.still) {
-  max-width: min(36rem, 52vw);
+  max-width: min(36rem, (100% - var(--gutter)) / 2);
 }
 .facts > * + * {
   margin-top: 1.4rem;
@@ -335,7 +339,6 @@ main .still img {
 }
 .project + .foot {
   position: relative;
-  padding-inline: var(--side);
   background: var(--ground);
 }
 .next ul {

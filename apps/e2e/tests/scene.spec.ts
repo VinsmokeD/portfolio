@@ -4,12 +4,12 @@ import { expect, test } from "./page.ts";
 // CI has no graphics card. ?scene=on draws the world in software anyway: small and slow, but the same code.
 const live = (page: Page) => expect(page.locator("html.live")).toBeAttached({ timeout: 60_000 });
 const still = (page: Page) => expect(page.locator("html.live")).toHaveCount(0);
-/** The scripts and pictures of the 3D worlds. */
+/** The scripts, shapes and textures of the 3D worlds. */
+const WORLD = /\/(world|storm|day|rope|path|plaster)\.[^/]+\.js$|\.bin$|\/(cloud-noise|storm-density|plaster|stone)\./;
 const downloads = (page: Page) => {
   const got: string[] = [];
   page.on("request", (r) => {
-    if (/\/(world|storm|day|rope|person|tree|plaster|stone|cloud-noise)[^/]*\.(js|bin|avif)$/.test(r.url()))
-      got.push(r.url());
+    if (WORLD.test(r.url())) got.push(r.url());
   });
   return got;
 };
@@ -35,10 +35,13 @@ for (const theme of ["dark", "light"] as const) {
   for (const path of ["/", "/work/parallax/"]) {
     test(`the world behind ${path} draws in the ${theme} theme`, async ({ page }) => {
       test.slow();
+      const got = downloads(page);
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(`${path}?scene=on`);
       await live(page);
       expect(await colours(page)).toBeGreaterThan(12);
+      // So the tests at the end, that expect no downloads, look for the right names.
+      expect(got.length).toBeGreaterThan(1);
     });
   }
 }
@@ -49,7 +52,7 @@ test("a wall in the street can be read and used", async ({ page }) => {
   await page.goto("/?scene=on");
   await live(page);
   await page.locator("#supernova").evaluate((el) => el.scrollIntoView());
-  const link = page.getByRole("link", { name: "Try the demo: SUPERNOVA" });
+  const link = page.getByRole("link", { name: /^Try the demo.*SUPERNOVA$/ });
   await expect(link).toBeInViewport();
   await link.click();
   await expect(page.getByRole("heading", { level: 1, name: "SUPERNOVA" })).toBeVisible();
@@ -96,7 +99,7 @@ test("a device without a graphics card keeps the pictures and downloads nothing 
   await page.waitForLoadState("networkidle");
   await still(page);
   expect(got).toEqual([]);
-  await expect(page.locator(".stage .still:visible img")).toBeVisible();
+  await expect(page.locator(".stage img:visible")).toHaveCount(1);
 });
 
 test("without WebGL everything still works", async ({ page }) => {

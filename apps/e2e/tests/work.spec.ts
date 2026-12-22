@@ -41,7 +41,7 @@ test("OWASP: the guards stop an injection and let an honest question through", a
 
 test("the projects lead to each other and back to the home page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Try the demo: Parallax" }).click();
+  await page.getByRole("link", { name: /^Try the demo.*Parallax$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Parallax" })).toBeVisible();
   await page.getByRole("link", { name: "SUPERNOVA" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "SUPERNOVA" })).toBeVisible();
