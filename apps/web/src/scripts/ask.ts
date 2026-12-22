@@ -18,6 +18,7 @@ export function ask(dialog: HTMLDialogElement) {
   const input = need<HTMLInputElement>("input", form);
   const send = need<HTMLButtonElement>("button", form);
   const note = need("[data-ask-note]", dialog);
+  const check = need("[data-ask-check]", dialog);
   const chips = need(".chips", dialog);
   const turns: Turn[] = [];
   let ready: Promise<Ready> | null = null;
@@ -36,7 +37,12 @@ export function ask(dialog: HTMLDialogElement) {
   };
 
   const fromPage = async (question: string) => {
-    ready ??= fetch("/guide.json").then((r) => r.json() as Promise<Ready>);
+    ready ??= fetch("/guide.json")
+      .then((r) => (r.ok ? (r.json() as Promise<Ready>) : Promise.reject(new Error("guide.json"))))
+      .catch((e: unknown) => {
+        ready = null;
+        throw e;
+      });
     const all = await ready;
     const found = find(all, question);
     return { text: found?.text ?? all.unsure, at: found?.at ?? "contact" };
@@ -56,7 +62,7 @@ export function ask(dialog: HTMLDialogElement) {
     let text = "";
     if (await guideIsOn()) {
       try {
-        text = await askGuide(turns, note, {
+        text = await askGuide(turns, check, {
           text: (whole) => {
             reply.textContent = whole;
             settle();

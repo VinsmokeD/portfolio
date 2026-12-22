@@ -1,6 +1,6 @@
 ---
 import { patrol } from "@allabadi/range";
-import { bars, letter, SIZE, type Wall } from "@allabadi/range/maze";
+import { bars, letter, route, SIZE, type Wall } from "@allabadi/range/maze";
 
 // The same maze as a drawing. It is what devices without the scene play on.
 const line = ({ dir, x, y }: Wall) => (dir === "v" ? `M${x} ${y}v1` : `M${x} ${y}h1`);
@@ -44,6 +44,7 @@ const frame = `M0 1V${SIZE}H7M8 ${SIZE}H${SIZE}V0H0`;
         <path class="plan-frame" d={frame}></path>
         <path class="plan-bars" d={bars.map(line).join("")}></path>
         <path class="plan-letter" d={letter.map(line).join("")}></path>
+        <polyline class="plan-way" points={route.map(([x, y]) => `${x + 0.5},${y + 0.5}`).join(" ")}></polyline>
         <circle class="plan-light" cx="0.5" cy="0.5" r="0.26" data-plan-light></circle>
       </svg>
     </div>

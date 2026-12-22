@@ -1,15 +1,14 @@
 import type { Stage } from "../scene/stage.ts";
 
-/** The running scene, or null while it loads and on devices that do not draw it. */
+/** The scene while its picture is on screen. Null before that, on devices that never draw it, and if it is lost. */
 let stage: Stage | null = null;
-const waiting: ((s: Stage) => void)[] = [];
+const listeners: ((s: Stage | null) => void)[] = [];
 
 export const scene = () => stage;
 
-/** Runs `then` once the scene is up. Never, if it never comes up. */
-export function whenScene(then: (s: Stage) => void) {
-  if (stage) then(stage);
-  else waiting.push(then);
+/** Runs `then` each time the scene comes up (with the scene) or goes away (with null). */
+export function onScene(then: (s: Stage | null) => void) {
+  listeners.push(then);
 }
 
 const wanted = () => {
@@ -27,8 +26,10 @@ export async function loadScene() {
     view: el.dataset.view as "hero" | "split" | "maze" | "floor",
   }));
   const next = new Stage(canvas, windows, matchMedia("(prefers-reduced-motion: reduce)").matches);
-  next.onChange = (up) => document.documentElement.classList.toggle("scene-on", up);
-  if (!next.start()) return;
-  stage = next;
-  for (const then of waiting.splice(0)) then(next);
+  next.onChange = (up) => {
+    stage = up ? next : null;
+    document.documentElement.classList.toggle("scene-on", up);
+    for (const then of listeners) then(stage);
+  };
+  next.start();
 }

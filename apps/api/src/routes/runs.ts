@@ -16,16 +16,26 @@ const Body = z.object({
 /** Nobody steers through 75 cells faster than this. A quicker log was written, not played. */
 const FASTEST_MS = 3000;
 
-async function totals(env: Env) {
-  const row = await env.DB.prepare(
-    "SELECT COUNT(*) AS runs, SUM(alerts = 0) AS unseen, MIN(CASE WHEN alerts = 0 THEN ms END) AS best FROM runs",
-  ).first<{ runs: number; unseen: number | null; best: number | null }>();
-  return { runs: row?.runs ?? 0, unseen: row?.unseen ?? 0, best: row?.best ?? null };
+interface Totals {
+  runs: number;
+  unseen: number;
+  best: number | null;
 }
+const NONE: Totals = { runs: 0, unseen: 0, best: null };
+const totals = async (env: Env) =>
+  (await env.DB.prepare("SELECT runs, unseen, best FROM maze").first<Totals>()) ?? NONE;
+
+/** Adds one run to the totals. Only an unseen run can be the fastest. */
+const add = async (env: Env, ms: number, unseen: boolean) =>
+  (await env.DB.prepare(
+    "UPDATE maze SET runs = runs + 1, unseen = unseen + ?1, best = CASE WHEN ?1 THEN MIN(COALESCE(best, ?2), ?2) ELSE best END RETURNING runs, unseen, best",
+  )
+    .bind(unseen ? 1 : 0, ms)
+    .first<Totals>()) ?? NONE;
 
 /**
  * Finished runs of the maze. The browser sends its moves, never a score: the Worker plays them again
- * with the same rules and keeps the result.
+ * with the same rules and adds the result to the totals. No single run is stored.
  */
 export const runs = new Hono<AppEnv>()
   .get("/", async (c) => c.json(await totals(c.env), 200, { "cache-control": "public, max-age=30" }))
@@ -39,8 +49,6 @@ export const runs = new Hono<AppEnv>()
       return c.json({ error: "bad_run" }, 422);
     }
     if (!run.out || run.ms < FASTEST_MS) return c.json({ error: "bad_run" }, 422);
-    await c.env.DB.prepare("INSERT INTO runs (ms, steps, alerts) VALUES (?, ?, ?)")
-      .bind(run.ms, run.steps, run.alerts.length)
-      .run();
-    return c.json({ ms: run.ms, steps: run.steps, alerts: run.alerts.length, ...(await totals(c.env)) });
+    const all = await add(c.env, run.ms, run.alerts.length === 0);
+    return c.json({ ms: run.ms, steps: run.steps, alerts: run.alerts.length, ...all });
   });

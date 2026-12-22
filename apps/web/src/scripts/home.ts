@@ -5,7 +5,7 @@ import { live } from "./live.ts";
 import { maze } from "./maze.ts";
 import { owasp } from "./owasp.ts";
 import { parallax } from "./parallax.ts";
-import { loadScene, whenScene } from "./scene.ts";
+import { loadScene, onScene } from "./scene.ts";
 import { supernova } from "./supernova.ts";
 
 parallax(need("[data-case=parallax]"));
@@ -35,8 +35,10 @@ menu?.addEventListener("click", (e) => {
 });
 
 // The one thing that moves by itself: the light finds its way through the screen, once.
-whenScene((stage) => {
-  if (!calm() && scrollY < innerHeight / 2) setTimeout(() => stage.travel(route, 8000), 900);
+let shown = false;
+onScene((stage) => {
+  if (stage && !shown && !calm() && scrollY < innerHeight / 2) setTimeout(() => stage.travel(route, 8000), 900);
+  shown = true;
 });
 
 const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));

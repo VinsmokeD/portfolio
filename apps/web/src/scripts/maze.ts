@@ -1,7 +1,7 @@
 import { type Move, patrol, type Run, replay, type Trip, toward, type Way } from "@allabadi/range";
 import { type Cell, ENTRY, EXIT, isOpen, route, SIZE } from "@allabadi/range/maze";
-import { need, play, plural, span } from "./dom.ts";
-import { scene, whenScene } from "./scene.ts";
+import { calm, need, play, plural, span } from "./dom.ts";
+import { onScene, scene } from "./scene.ts";
 
 const KEYS: Record<string, Way> = {
   ArrowUp: "u",
@@ -93,6 +93,7 @@ export function maze(root: HTMLElement) {
     seen = 0;
     guided = false;
     show.disabled = false;
+    plan.classList.remove("solved");
     status.textContent = say;
     place(ENTRY, true);
     meters();
@@ -122,6 +123,7 @@ export function maze(root: HTMLElement) {
   const move = (way: Way) => {
     if (run.out || guided) return;
     if (!moves.length) {
+      plan.classList.remove("solved");
       began = performance.now();
       watch = window.setInterval(meters, 200);
     }
@@ -221,11 +223,14 @@ export function maze(root: HTMLElement) {
   again.addEventListener("click", () => reset());
   show.addEventListener("click", () => {
     reset("This is the way out.");
+    const stage = scene();
+    if (!stage) plan.classList.add("solved");
+    // Without the scene, and with less motion, the drawn way is the whole answer. It stays until the first move.
+    if (!stage && calm()) return;
     guided = true;
     show.disabled = true;
     const done = () => reset("That was the way. Your turn.");
-    const stage = scene();
-    if (stage && near) {
+    if (stage) {
       stage.travel(route, 11_000, done);
       stop = () => stage.put(ENTRY, true);
     } else {
@@ -247,6 +252,10 @@ export function maze(root: HTMLElement) {
     },
     { threshold: 0.25 },
   ).observe(root);
-  whenScene((stage) => near && stage.put(run.at, true));
+  onScene((stage) => {
+    // The light changes places with the scene, so a tour that was under way cannot go on.
+    if (guided) reset();
+    else if (near) stage?.put(run.at, true);
+  });
   reset();
 }

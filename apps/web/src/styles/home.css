@@ -567,6 +567,16 @@ input:not([type="range"], [type="radio"]) {
   stroke: var(--bone);
   stroke-width: 0.2;
 }
+.plan-way {
+  display: none;
+  fill: none;
+  stroke: var(--attack);
+  stroke-width: 0.12;
+  stroke-linejoin: round;
+}
+.solved .plan-way {
+  display: block;
+}
 .plan-light {
   fill: var(--attack);
 }

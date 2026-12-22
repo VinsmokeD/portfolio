@@ -46,16 +46,13 @@ const WEEK = "at > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')";
 export const probes = new Hono<AppEnv>().get("/", async (c) => {
   const [kinds, total] = await c.env.DB.batch([
     c.env.DB.prepare(`SELECT kind, COUNT(*) AS count FROM probes WHERE ${WEEK} GROUP BY kind ORDER BY count DESC`),
-    c.env.DB.prepare(
-      `SELECT COUNT(*) AS count, COUNT(DISTINCT country) AS countries, MAX(at) AS last FROM probes WHERE ${WEEK}`,
-    ),
+    c.env.DB.prepare(`SELECT COUNT(*) AS count, COUNT(DISTINCT country) AS countries FROM probes WHERE ${WEEK}`),
   ]);
-  const sum = total?.results[0] as { count: number; countries: number; last: string | null } | undefined;
+  const sum = total?.results[0] as { count: number; countries: number } | undefined;
   return c.json(
     {
       count: sum?.count ?? 0,
       countries: sum?.countries ?? 0,
-      last: sum?.last ?? null,
       kinds: (kinds?.results ?? []) as { kind: string; count: number }[],
     },
     200,

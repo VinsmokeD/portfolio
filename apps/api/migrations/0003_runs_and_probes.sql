@@ -1,13 +1,12 @@
--- The maze replaces the capture-the-flag. A run is a time, a length and an alert count: no name, no address.
+-- The maze replaces the capture-the-flag. One row of totals: single runs are never kept, so it cannot grow.
 DROP TABLE hall_of_fame;
-CREATE TABLE runs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-  ms INTEGER NOT NULL,
-  steps INTEGER NOT NULL,
-  alerts INTEGER NOT NULL
+CREATE TABLE maze (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  runs INTEGER NOT NULL DEFAULT 0,
+  unseen INTEGER NOT NULL DEFAULT 0,
+  best INTEGER -- fastest unseen run, in milliseconds
 );
-CREATE INDEX runs_by_time ON runs (alerts, ms);
+INSERT INTO maze (id) VALUES (1);
 
 -- Probes keep only what the page shows: when, what was looked for, and the country.
 DROP INDEX attack_events_at;

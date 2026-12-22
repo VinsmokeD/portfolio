@@ -8,7 +8,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
                                       ├─ static pages (apps/web/dist), headers from _headers
                                       ├─ /api/session          Turnstile check, then a signed 30 minute cookie
                                       ├─ /api/ask              AI guide (Workers AI), streamed
-                                      ├─ /api/runs             maze results: replays the moves, keeps the score
+                                      ├─ /api/runs             maze results: replays the moves, keeps totals only
                                       ├─ /api/probes           what bots looked for on this site, last 30 days
                                       ├─ /api/repos            GitHub activity, allow-listed repositories only
                                       ├─ /api/presence         Discord (Lanyard) and Last.fm
@@ -41,7 +41,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 | Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                       |
 | Our own WebGL2 instead of three.js              | One object and four camera positions do not need an engine. The page went from about 246 KB of JavaScript to 27 KB (gzipped).                                         |
 | Hono, Zod                                       | Small typed router and input checks.                                                                                                                                  |
-| D1 (SQLite)                                     | Maze runs, probe counts and copies of upstream data. Plain SQL migrations.                                                                                            |
+| D1 (SQLite)                                     | Maze totals, probe counts and copies of upstream data. Plain SQL migrations.                                                                                          |
 | Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                     |
 | Workers AI, `gemma-4-26b-a4b-it`                | 10,000 free neurons a day. A question costs about 20 to 35 (roughly 2,000 tokens in at 9,091 neurons per million, 100 to 300 out at 27,273), so 250 a day is the cap. |
 | The guide's place on the page is chosen by code | The question is matched to known places, so a trick prompt can never send a visitor anywhere else.                                                                    |
@@ -58,7 +58,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
   `SameSite=Strict`). Limits: 10 questions a minute per IP, 6 a minute per session, 250 a day in all, 10 turns of 1,200 characters.
   Answers are written to the page with `textContent`.
 - **Writes**: every non-GET call must carry this site's own `Origin` and JSON under 16 KB. Maze runs are replayed, capped
-  in length and time, limited to 6 a minute per IP, and hold no name.
+  in length and time, limited to 6 a minute per IP, and only totals are stored.
 - **Turnstile**: siteverify must succeed and name this site's own hostname (test keys excepted), with a 5 s timeout.
 - **Upstreams** (GitHub, Lanyard, Last.fm, HTB, THM) are read into D1 and served from there, so a visitor cannot make us
   hammer them, and the last good value survives an outage.

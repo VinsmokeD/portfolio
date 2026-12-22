@@ -19,7 +19,10 @@ let session: Promise<void> | null = null;
 const getConfig = () => {
   config ??= fetch("/api/session/config")
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no api"))))
-    .catch(() => ({ turnstileSiteKey: "", ai: false }));
+    .catch(() => {
+      config = null; // Ask again next time: the network may be back.
+      return { turnstileSiteKey: "", ai: false };
+    });
   return config;
 };
 
@@ -37,7 +40,7 @@ function loadTurnstile(): Promise<Turnstile> {
   });
 }
 
-/** One Turnstile check, usually invisible, buys a 30-minute session. `box` is where a visible one would appear. */
+/** One Turnstile check, usually invisible, buys a 30-minute session. `box` is empty and holds a visible one. */
 function ensureSession(box: HTMLElement): Promise<void> {
   session ??= (async () => {
     const [{ turnstileSiteKey }, turnstile] = await Promise.all([getConfig(), loadTurnstile()]);
@@ -48,20 +51,22 @@ function ensureSession(box: HTMLElement): Promise<void> {
         appearance: "interaction-only",
         callback: ok,
         "error-callback": () => no(new Error("challenge")),
+        "timeout-callback": () => no(new Error("challenge")),
       });
       turnstile.execute(id);
     });
-    box.replaceChildren();
     const res = await fetch("/api/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ token }),
     });
     if (!res.ok) throw new Error("session");
-  })().catch((e: unknown) => {
-    session = null;
-    throw e;
-  });
+  })()
+    .catch((e: unknown) => {
+      session = null;
+      throw e;
+    })
+    .finally(() => box.replaceChildren());
   return session;
 }
 

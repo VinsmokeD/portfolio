@@ -37,6 +37,8 @@ export class Stage {
   private views = new Map<ViewName, View>();
   private spots: { top: number; bottom: number }[] = [];
   private scroll = -1;
+  /** The canvas no longer fits its size or quality. It is resized right before the next picture, never between two. */
+  private stale = true;
   private pointer: [number, number] = [0, 0];
   private lean: [number, number] = [0, 0];
   private flash = [0, 0];
@@ -144,8 +146,7 @@ export class Stage {
       const r = el.getBoundingClientRect();
       return { top: r.top + scrollY, bottom: r.bottom + scrollY };
     });
-    this.renderer.resize(this.width(), this.height(), this.quality());
-    this.scroll = -1;
+    this.stale = true;
     this.wake();
   }
 
@@ -196,11 +197,13 @@ export class Stage {
     if (!seen) return;
     this.started ||= now;
     const moving = this.step(now, dt, seen.name);
-    if (moving || this.scroll !== scrollY) {
+    if (moving || this.stale || this.scroll !== scrollY) {
+      if (this.stale) this.renderer.resize(this.width(), this.height(), this.quality());
+      this.stale = false;
       this.scroll = scrollY;
       this.renderer.render(this.dress(seen.view, seen.name, now), now / 1000);
-      if (!this.up) this.show(true);
       this.raf = requestAnimationFrame(this.tick);
+      if (!this.up) this.show(true);
     }
   };
 
@@ -273,7 +276,7 @@ export class Stage {
     if (this.frames < 40) return;
     if (this.slow > 18 && this.tier < TIERS.length - 1) {
       this.tier++;
-      this.renderer?.resize(this.width(), this.height(), this.quality());
+      this.stale = true;
     }
     this.frames = 0;
     this.slow = 0;

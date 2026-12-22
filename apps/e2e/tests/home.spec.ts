@@ -61,6 +61,17 @@ test("the maze can be solved with the keyboard, and the server agrees", async ({
   await expect(page.locator("[data-totals]")).toContainText(/of [\d,]+ runs? got out unseen/);
 });
 
+test("the way out is drawn for visitors who prefer less motion, and goes with the first move", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const maze = page.locator("#maze");
+  await maze.getByRole("button", { name: "Show the way" }).click();
+  await expect(maze.locator(".plan-way")).toBeVisible();
+  await expect(maze.locator("[data-maze-status]")).toHaveText("This is the way out.");
+  await maze.getByRole("button", { name: "Right" }).click();
+  await expect(maze.locator(".plan-way")).toBeHidden();
+});
+
 test.describe("the guide", () => {
   test("answers from the page when the AI is off, and gives the focus back", async ({ page }) => {
     await answer(page, "/api/session/config", { turnstileSiteKey: "", ai: false });
@@ -108,6 +119,46 @@ test.describe("the guide", () => {
     await expect(page.locator("#ask")).toBeHidden();
     await expect(page.locator("#parallax-name")).toBeInViewport();
   });
+
+  test("keeps a visible robot check when the window is closed and opened again", async ({ page }) => {
+    await answer(page, "/api/session/config", { turnstileSiteKey: "k", ai: true });
+    await answer(page, "/api/session", { ok: true });
+    await page.route("https://challenges.cloudflare.com/**", (r) =>
+      r.fulfill({
+        contentType: "text/javascript",
+        body: "window.turnstile={render(e,o){const b=document.createElement('button');b.type='button';b.textContent='I am human';b.onclick=()=>o.callback('t');e.append(b);return '1'},execute(){}}",
+      }),
+    );
+    await page.route("**/api/ask", (r) =>
+      r.fulfill({
+        contentType: "text/event-stream",
+        body: 'event: text\ndata: {"t":"Hello."}\n\nevent: done\ndata: {}\n\n',
+      }),
+    );
+    await page.goto("/");
+    const open = page.getByRole("button", { name: "Ask about Mahmoud" });
+    await open.click();
+    await page.getByRole("button", { name: "Is he open to work?" }).click();
+    const human = page.getByRole("button", { name: "I am human" });
+    await expect(human).toBeVisible();
+    await page.keyboard.press("Escape");
+    await open.click();
+    await human.click();
+    await expect(page.getByRole("log")).toContainText("Hello.");
+    await expect(human).toHaveCount(0);
+  });
+
+  test("works again after the network drops for a moment", async ({ page }) => {
+    await answer(page, "/api/session/config", { turnstileSiteKey: "", ai: false });
+    await page.route("**/guide.json", (r) => r.abort(), { times: 1 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ask about Mahmoud" }).click();
+    for (const expected of ["Try again", "Green Circle"]) {
+      await page.getByLabel("Your question").fill("Where were his internships?");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("log")).toContainText(expected);
+    }
+  });
 });
 
 test.describe("live parts", () => {
@@ -123,7 +174,7 @@ test.describe("live parts", () => {
         { platform: "hackthebox", url: "", rank: null, points: null, solved: null, badges: null, topPercent: null },
       ],
     });
-    await answer(page, "/api/probes", { count: 12, countries: 3, last: null, kinds: [{ kind: "wordpress", n: 9 }] });
+    await answer(page, "/api/probes", { count: 12, countries: 3, kinds: [{ kind: "wordpress", n: 9 }] });
     await page.goto("/");
     await expect(page.locator("[data-labs]")).toHaveText("TryHackMe: Top 8%, 40 rooms done");
     await page.locator("#contact").scrollIntoViewIfNeeded();

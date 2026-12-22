@@ -86,6 +86,7 @@ export class Renderer {
   private readonly panel: WebGLTexture;
   private readonly wing: WebGLTexture;
   private quality: Quality;
+  private fit = "";
   private width = 0;
   private height = 0;
   private multi: { fbo: WebGLFramebuffer; color: WebGLRenderbuffer; depth: WebGLRenderbuffer } | null = null;
@@ -313,13 +314,16 @@ export class Renderer {
     }
   }
 
-  /** Sizes every buffer. Call on resize or when the quality changes. */
+  /** Sizes every buffer, and clears the canvas. Does nothing when the size and quality are the ones it has. */
   resize(cssWidth: number, cssHeight: number, quality: Partial<Quality> = {}) {
     const gl = this.gl;
     this.quality = { ...this.quality, ...quality };
     const { dpr, samples, airScale, mirror } = this.quality;
     const w = Math.max(2, Math.round(cssWidth * dpr));
     const h = Math.max(2, Math.round(cssHeight * dpr));
+    const fit = [w, h, samples, airScale, mirror].join();
+    if (fit === this.fit) return;
+    this.fit = fit;
     gl.canvas.width = w;
     gl.canvas.height = h;
     this.width = w;

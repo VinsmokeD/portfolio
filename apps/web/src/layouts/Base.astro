@@ -13,7 +13,7 @@ interface Props {
   description: string;
   lang?: "en" | "ar";
   path?: string;
-  /** Home pages only: the English and Arabic pages are translations of each other. */
+  /** Home pages only: the English and Arabic pages are translations of each other, and describe him to search engines. */
   alternates?: boolean;
   /** Keep the page out of search results (404, empty lists). */
   noindex?: boolean;
@@ -74,7 +74,7 @@ const person = {
     <meta property="og:image:alt" content={`${profile.name}. ${profile.headline}.`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL("/og.jpg", site).href} />
-    <script type="application/ld+json" set:html={JSON.stringify(person).replaceAll("<", "\\u003c")} />
+    {alternates && <script type="application/ld+json" set:html={JSON.stringify(person).replaceAll("<", "\\u003c")} />}
     <slot name="head" />
   </head>
   <body>

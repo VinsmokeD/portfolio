@@ -101,15 +101,17 @@ describe("api", () => {
     expect(res.status).toBe(400);
   });
 
-  it("plays a run again before keeping it, and keeps no name", async () => {
+  it("plays a run again before counting it, and keeps only totals", async () => {
     const res = await call("/api/runs", json({ moves: walk(220) }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ms: 74 * 220, steps: 75, alerts: 0, runs: 1, unseen: 1, best: 74 * 220 });
     const seen = await call("/api/runs", json({ moves: walk(60) }));
     expect(((await seen.json()) as { alerts: number }).alerts).toBeGreaterThan(0);
     expect(await (await call("/api/runs")).json()).toEqual({ runs: 2, unseen: 1, best: 74 * 220 });
-    const { results } = await E.DB.prepare("SELECT * FROM runs").all();
-    expect(Object.keys(results[0] ?? {}).sort()).toEqual(["alerts", "at", "id", "ms", "steps"]);
+    const faster = await call("/api/runs", json({ moves: walk(200) }));
+    expect(await faster.json()).toMatchObject({ runs: 3, unseen: 2, best: 74 * 200 });
+    const { results } = await E.DB.prepare("SELECT * FROM maze").all();
+    expect(results).toEqual([{ id: 1, runs: 3, unseen: 2, best: 74 * 200 }]);
   });
 
   it("refuses runs that do not reach the exit, run backwards or were never played", async () => {
