@@ -15,8 +15,14 @@ const SHAPES = {
 /** What the light movement in a picture needs (scripts/motion.ts): assets/motion/{name}-{theme}-{shape}-{sky|map}.avif. */
 const moving = import.meta.glob<{ default: string }>("./assets/motion/*.avif", { query: "?url", eager: true });
 
-/** How wide a picture is when it covers the first screen. */
+/** How wide a picture is drawn when it covers the first screen. */
 export const COVER = { tall: "max(100vw, 50vh)", wide: "max(100vw, 178vh)" };
+/**
+ * The same for a picture as wide as the page, and for one of two side by side. Where one is cut to 4:3, it is drawn a
+ * third wider than its place.
+ */
+export const PAGE = { wide: "(max-width: 47.5rem) 123vw, min(82rem, 92vw)" };
+export const HALF = { wide: "(max-width: 47.5rem) 123vw, min(54rem, 60vw)" };
 
 /** Every version of a picture, with the shapes it has. */
 export function versions(name: string) {

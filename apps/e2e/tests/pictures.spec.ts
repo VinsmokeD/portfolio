@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./page.ts";
 
 // CI has no graphics card. ?motion=on moves the picture in software anyway: slowly, but with the same code.
@@ -101,6 +101,81 @@ for (const [width, height, whole] of [
       if (whole) expect(foot, theme).toBeLessThan(height);
     }
   });
+}
+
+/** The lines of white words in a scene: where they stand, and how much contrast each has with the brightest dots behind it. */
+const contrasts = async (scene: Locator) => {
+  const lines = await scene.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const texts = document.createTreeWalker(element.querySelector(".words") ?? element, NodeFilter.SHOW_TEXT);
+    const found: { text: string; large: boolean; place: [number, number, number, number] }[] = [];
+    while (texts.nextNode()) {
+      const parent = texts.currentNode.parentElement;
+      const text = texts.currentNode.textContent?.trim();
+      if (!text || !parent || parent.closest(".main, [hidden]")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(texts.currentNode);
+      for (const { x, y, width, height } of range.getClientRects()) {
+        if (width < 4) continue;
+        const large = Number.parseFloat(getComputedStyle(parent).fontSize) >= 24;
+        found.push({ text, large, place: [x - box.x, y - box.y, width, height] });
+      }
+    }
+    // The words themselves must not count. The page allows no style of its own in the HTML, so it comes as a sheet.
+    const unseen = new CSSStyleSheet();
+    unseen.replaceSync(
+      ".words * { color: transparent !important; text-decoration-color: transparent !important } .top { display: none !important }",
+    );
+    document.adoptedStyleSheets = [unseen];
+    return found;
+  });
+  const picture = await scene.screenshot();
+  return scene.evaluate(
+    async (_, { lines, picture }) => {
+      document.adoptedStyleSheets = [];
+      const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      if (!canvas) throw new Error("no canvas");
+      canvas.drawImage(image, 0, 0);
+      const linear = (value = 0) => (value <= 10 ? value / 3295 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+      return lines.map(({ text, large, place }) => {
+        const { data } = canvas.getImageData(...place);
+        const light: number[] = [];
+        for (let i = 0; i < data.length; i += 4)
+          light.push(0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]));
+        light.sort((one, other) => one - other);
+        return {
+          text,
+          needed: large ? 3 : 4.5,
+          contrast: 1.05 / ((light[Math.floor(light.length * 0.98)] ?? 1) + 0.05),
+        };
+      });
+    },
+    { lines, picture: picture.toString("base64") },
+  );
+};
+
+for (const theme of ["dark", "light"] as const) {
+  for (const path of ["/", "/ar/"]) {
+    test(`every word on ${path} stands out from its picture in the ${theme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      for (const [width, height] of [
+        [1920, 945],
+        [1366, 641],
+        [390, 664],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        for (const scene of await page.locator(".scene").all()) {
+          await scene.scrollIntoViewIfNeeded();
+          await scene.locator("img:visible").evaluate((img: HTMLImageElement) => img.decode());
+          const pale = (await contrasts(scene)).filter(({ contrast, needed }) => contrast < needed);
+          expect(pale, `${width} by ${height}`).toEqual([]);
+        }
+      }
+    });
+  }
 }
 
 test.describe("the light movement", () => {

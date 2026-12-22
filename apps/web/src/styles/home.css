@@ -212,12 +212,3 @@
     font-size: clamp(2.5rem, min(6.5vw, 9.6svh), 7.4rem);
   }
 }
-/* Low windows: phones held sideways, and pages at 200% or more. */
-@media (max-height: 38rem) and (min-width: 34rem) {
-  .contact {
-    min-height: 32rem;
-  }
-  .contact .words {
-    padding-top: 5.2rem;
-  }
-}

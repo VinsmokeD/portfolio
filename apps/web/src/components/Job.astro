@@ -1,6 +1,7 @@
 ---
 /** One project: its picture, its name, one line, and where to go from here. */
 import { isSecurity, type Project, profile } from "@allabadi/content";
+import { HALF, PAGE } from "../pictures.ts";
 import { type Lang, words } from "../words.ts";
 import Picture from "./Picture.astro";
 
@@ -15,7 +16,7 @@ const say = words[lang];
 const page = isSecurity(p.id) ? `/work/${p.id}/` : undefined;
 // The demos and the code are in English, also when the page is not.
 const english = lang === "en" ? {} : { hreflang: "en" };
-const sizes = { wide: wide ? "min(82rem, 92vw)" : "(max-width: 47.5rem) 92vw, min(40rem, 45vw)" };
+const sizes = wide ? PAGE : HALF;
 ---
 <article class:list={["job", { wide }]} id={p.id} aria-labelledby={`${p.id}-name`}>
   {
