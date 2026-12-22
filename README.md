@@ -26,3 +26,6 @@ pnpm e2e              # browser tests against the real Worker
 - [Going live for free](docs/setup.md), [live status](docs/presence.md), [Hack The Box and TryHackMe](docs/training.md)
 - [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md)
 - Working on it with an AI agent: [AGENTS.md](AGENTS.md)
+
+The code is under the [MIT licence](LICENSE). Mahmoud's name, logo, CV, texts and pictures are not: see
+[NOTICE.md](NOTICE.md).

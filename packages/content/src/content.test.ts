@@ -102,7 +102,7 @@ describe("localAnswers", () => {
   it("points only to real places and never links a private repository", () => {
     for (const a of localAnswers()) {
       expect(Object.values(PLACES)).toContain(a.at);
-      expect(a.text).not.toMatch(/github\.com/);
+      expect(a.text).not.toContain("github.com");
     }
   });
 });
