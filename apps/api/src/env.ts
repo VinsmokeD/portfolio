@@ -8,8 +8,9 @@ export interface Env {
   PROBE_RL: RateLimit;
   SESSION_RL: RateLimit;
   ASK_RL: RateLimit;
+  RUN_RL: RateLimit;
 
-  AI_PROVIDER: "workers-ai" | "anthropic" | "off";
+  AI_PROVIDER: "workers-ai" | "off";
   AI_MODEL: string;
   AI_DAILY_QUESTIONS: string;
   TURNSTILE_SITE_KEY: string;
@@ -21,9 +22,7 @@ export interface Env {
 
   SESSION_SECRET: string;
   TURNSTILE_SECRET: string;
-  CTF_FLAG_SHA256: string;
   GITHUB_TOKEN?: string;
-  ANTHROPIC_API_KEY?: string;
   LASTFM_API_KEY?: string;
   HTB_APP_TOKEN?: string;
 }

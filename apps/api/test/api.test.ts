@@ -1,4 +1,5 @@
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { type Cell, route } from "@allabadi/range/maze";
 import { describe, expect, it, vi } from "vitest";
 import worker from "../src/index.ts";
 import { hmacHex } from "../src/lib/crypto.ts";
@@ -20,6 +21,13 @@ async function sessionCookie() {
   const sig = await hmacHex(E.SESSION_SECRET, `${id}.${exp}`);
   return `__Host-s=${id}.${exp}.${sig}`;
 }
+
+/** The moves of someone who knows the way, one every `gap` milliseconds. */
+const walk = (gap: number) =>
+  route.slice(1).map(([x, y], i) => {
+    const [px, py] = route[i] as Cell;
+    return [i * gap, x > px ? "r" : x < px ? "l" : y > py ? "d" : "u"];
+  });
 
 const json = (body: unknown, cookie?: string): RequestInit => ({
   method: "POST",
@@ -43,17 +51,17 @@ describe("snapshots", () => {
 });
 
 describe("api", () => {
-  it("stores the sky once even when GitHub is down, then serves it from D1", async () => {
+  it("stores the repositories once even when GitHub is down, then serves it from D1", async () => {
     const gh = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("GitHub down"));
     try {
-      expect((await call("/api/sky")).status).toBe(200);
+      expect((await call("/api/repos")).status).toBe(200);
       const calls = gh.mock.calls.length;
       expect(calls).toBeGreaterThan(0);
-      const again = await call("/api/sky");
+      const again = await call("/api/repos");
       expect(again.status).toBe(200);
       expect(gh.mock.calls.length).toBe(calls);
-      const body = (await again.json()) as { stars: unknown[] };
-      expect(body.stars.length).toBeGreaterThan(0);
+      const body = (await again.json()) as { repos: unknown[] };
+      expect(body.repos.length).toBeGreaterThan(0);
     } finally {
       gh.mockRestore();
     }
@@ -68,8 +76,8 @@ describe("api", () => {
   });
 
   it("rejects cross-site POSTs", async () => {
-    const res = await call("/api/ctf/submit", {
-      ...json({ handle: "eve", flag: "flag{x}" }),
+    const res = await call("/api/runs", {
+      ...json({ moves: [] }),
       headers: { "content-type": "application/json", origin: "https://evil.example" },
     });
     expect(res.status).toBe(403);
@@ -93,15 +101,27 @@ describe("api", () => {
     expect(res.status).toBe(400);
   });
 
-  it("records a correct flag in the hall of fame, once", async () => {
-    const cookie = await sessionCookie();
-    const wrong = await call("/api/ctf/submit", json({ handle: "neo", flag: "flag{nope}" }, cookie));
-    expect(await wrong.json()).toEqual({ ok: false });
-    const right = await call("/api/ctf/submit", json({ handle: "neo", flag: "flag{test}" }, cookie));
-    expect(await right.json()).toEqual({ ok: true, flag: 0 });
-    await call("/api/ctf/submit", json({ handle: "neo", flag: "flag{test}" }, cookie));
-    const hall = (await (await call("/api/ctf/hall")).json()) as { hall: { handle: string }[] };
-    expect(hall.hall.filter((h) => h.handle === "neo")).toHaveLength(1);
+  it("plays a run again before keeping it, and keeps no name", async () => {
+    const res = await call("/api/runs", json({ moves: walk(220) }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ms: 74 * 220, steps: 75, alerts: 0, runs: 1, unseen: 1, best: 74 * 220 });
+    const seen = await call("/api/runs", json({ moves: walk(60) }));
+    expect(((await seen.json()) as { alerts: number }).alerts).toBeGreaterThan(0);
+    expect(await (await call("/api/runs")).json()).toEqual({ runs: 2, unseen: 1, best: 74 * 220 });
+    const { results } = await E.DB.prepare("SELECT * FROM runs").all();
+    expect(Object.keys(results[0] ?? {}).sort()).toEqual(["alerts", "at", "id", "ms", "steps"]);
+  });
+
+  it("refuses runs that do not reach the exit, run backwards or were never played", async () => {
+    const ok = walk(220);
+    const stuck = ok.map(([ms]) => [ms, "u"]);
+    const back = ok.map(([, way], i) => [20_000 - i, way]);
+    for (const moves of [stuck, back, walk(10)]) {
+      expect((await call("/api/runs", json({ moves }))).status).toBe(422);
+    }
+    for (const moves of [[], ok.slice(1), ok.map(() => [0, "x"])]) {
+      expect((await call("/api/runs", json({ moves }))).status).toBe(400);
+    }
   });
 
   it("serves HTB/THM stats from storage only, never calling upstream per visit", async () => {
@@ -114,11 +134,13 @@ describe("api", () => {
     expect(full.profiles[0]?.handle).toBe("MahmoudMJL");
   });
 
-  it("turns honeypot probes into anonymous attack-map events", async () => {
+  it("counts honeypot probes without keeping who sent them", async () => {
     const res = await call("/.env", { headers: { "cf-connecting-ip": "203.0.113.7" } });
     expect(res.status).toBe(404);
-    const body = (await (await call("/api/attacks")).json()) as { events: Record<string, unknown>[] };
-    expect(body.events.some((e) => e.kind === "secrets")).toBe(true);
-    expect(JSON.stringify(body)).not.toContain("203.0.113.7");
+    const body = (await (await call("/api/probes")).json()) as { count: number; kinds: { kind: string }[] };
+    expect(body.count).toBe(1);
+    expect(body.kinds).toEqual([{ kind: "secrets", count: 1 }]);
+    const { results } = await E.DB.prepare("SELECT * FROM probes").all();
+    expect(Object.keys(results[0] ?? {}).sort()).toEqual(["at", "country", "id", "kind"]);
   });
 });

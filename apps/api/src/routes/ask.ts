@@ -47,7 +47,7 @@ export const ask = new Hono<AppEnv>().post("/", zValidator("json", Body), async 
   const place = placeFor(question);
 
   return streamSSE(c, async (sse) => {
-    if (place && PLACES[place]) await sse.writeSSE({ event: "action", data: JSON.stringify({ fly_to: place }) });
+    if (place && PLACES[place]) await sse.writeSSE({ event: "action", data: JSON.stringify({ go_to: PLACES[place] }) });
     const ctl = new AbortController();
     sse.onAbort(() => ctl.abort());
     try {

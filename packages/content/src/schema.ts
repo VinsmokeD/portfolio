@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+/** One part of how a project fits together. `side` says who it belongs to: the attack or the detection. */
+export const Part = z.object({
+  name: z.string().min(1),
+  note: z.string().min(1),
+  side: z.enum(["attack", "detect"]).optional(),
+});
+export type Part = z.infer<typeof Part>;
+
 /** One project or side build shown on the site. `repo` is the GitHub repository name. */
 export const Project = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -8,6 +16,8 @@ export const Project = z.object({
   line: z.string(),
   details: z.string(),
   stack: z.array(z.string()).min(1),
+  /** The path data takes through it, in order. Shown on the three security projects. */
+  parts: z.array(Part).default([]),
   repo: z.string(),
   /** Only public repositories may be linked as code. */
   public: z.boolean(),
@@ -41,16 +51,16 @@ export const Role = z.object({
 export type Role = z.infer<typeof Role>;
 
 /**
- * A repository the site may show in the "sky". Anything not listed here is never shown,
- * even if the GitHub token can see it. Private repos expose metadata only, never a link.
+ * A repository whose last update the site may show. Anything not listed here is never shown,
+ * even if the GitHub token can see it. Private repositories expose dates and language only, never a link.
  */
-export const SkyRepo = z.object({
+export const Repo = z.object({
   name: z.string(),
   label: z.string(),
   public: z.boolean(),
   site: z.url().optional(),
 });
-export type SkyRepo = z.infer<typeof SkyRepo>;
+export type Repo = z.infer<typeof Repo>;
 
 export const Profile = z.object({
   name: z.string(),
@@ -66,11 +76,11 @@ export const Profile = z.object({
   githubUser: z.string(),
   education: z.array(Role),
   experience: z.array(Role),
-  skills: z.string(),
+  skills: z.array(z.object({ name: z.string(), items: z.array(z.string()).min(1) })).min(1),
   languages: z.array(z.string()),
   /** Confirmed certifications, CTF placings, or lab milestones. Hidden while empty. */
   credentials: z.array(Credential).default([]),
   projects: z.array(Project),
-  sky: z.array(SkyRepo),
+  repos: z.array(Repo),
 });
 export type Profile = z.infer<typeof Profile>;

@@ -1,7 +1,8 @@
 ---
 import { getCollection } from "astro:content";
+import Foot from "../../components/Foot.astro";
+import Top from "../../components/Top.astro";
 import Base from "../../layouts/Base.astro";
-import "../../styles/pages.css";
 
 const posts = (await getCollection("writeups", (p) => import.meta.env.DEV || !p.data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -9,22 +10,24 @@ const posts = (await getCollection("writeups", (p) => import.meta.env.DEV || !p.
 ---
 <Base
   title="Write-ups: Mahmoud Allabadi"
-  description="CTF write-ups, security research and lab notes."
+  description="Security research and lab notes."
   noindex={posts.length === 0}
 >
-  <main class="page">
-    <a class="back" href="/">Back to the site</a>
+  <Top />
+  <main class="page" id="main">
     <h1>Write-ups</h1>
-    <p class="lede">CTF solutions, research notes and lab reports.</p>
-    {posts.length === 0 && <p class="muted">No write-ups published yet.</p>}
-    <ul class="list">
+    <p>{posts.length === 0 ? "None published yet." : "Security research and lab notes."}</p>
+    <ul>
       {posts.map((p) => (
         <li>
-          <a href={`/writeups/${p.id}/`}>{p.data.title}</a>
-          <span class="muted">{p.data.date.toISOString().slice(0, 10)} · {p.data.kind}</span>
+          <h2><a href={`/writeups/${p.id}/`}>{p.data.title}</a></h2>
           <p>{p.data.summary}</p>
+          <p class="quiet">
+            {p.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+          </p>
         </li>
       ))}
     </ul>
   </main>
+  <Foot />
 </Base>

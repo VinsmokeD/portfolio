@@ -1,0 +1,11 @@
+---
+interface Props {
+  arabic?: boolean;
+}
+const { arabic = true } = Astro.props;
+---
+<footer class="foot wrap">
+  <a href="/cv/">CV</a>
+  <a href="/privacy/">Privacy</a>
+  {arabic && <a href="/ar/" lang="ar" hreflang="ar">العربية</a>}
+</footer>

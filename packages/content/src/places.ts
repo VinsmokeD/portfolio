@@ -1,30 +1,51 @@
 import { profile } from "./profile.ts";
 
-/** Places the 3D camera can fly to. Keys are what the guide may emit; values are DOM ids. */
+/** The three projects shown from both sides, each with its own part of the page. The rest share a list. */
+export const SECURITY = ["parallax", "supernova", "owasp"] as const;
+
+/** Places on the page the guide can point to. Keys are what it may emit; values are element ids. */
 export const PLACES: Readonly<Record<string, string>> = Object.freeze({
-  hero: "top",
-  about: "about",
+  top: "top",
   work: "work",
-  archive: "archive",
-  sky: "sky",
+  builds: "builds",
+  maze: "maze",
+  background: "background",
   contact: "contact",
-  ...Object.fromEntries(profile.projects.map((p) => [p.id, p.small ? "archive" : `w-${p.id}`])),
+  ...Object.fromEntries(
+    profile.projects.map((p) => [p.id, (SECURITY as readonly string[]).includes(p.id) ? p.id : "builds"]),
+  ),
 });
 
-const KEYWORDS: ReadonlyArray<readonly [place: string, words: readonly string[]]> = [
+export const KEYWORDS: ReadonlyArray<readonly [place: string, words: readonly string[]]> = [
   ...profile.projects.map((p) => [p.id, [p.id, p.name.toLowerCase(), p.repo.toLowerCase()]] as const),
   ["parallax", ["cyber range", "range", "graduation"]],
   ["supernova", ["scanner", "vulnerability scan"]],
   ["owasp", ["llm", "prompt injection", "ai security"]],
   ["cdr", ["radio", "restaurant", "music"]],
   ["contact", ["contact", "email", "hire", "reach", "linkedin"]],
-  ["sky", ["github", "repositories", "repos"]],
-  ["about", ["who is", "about", "background", "education", "study", "university"]],
-  ["work", ["projects", "work", "portfolio"]],
+  ["maze", ["maze", "game"]],
+  ["builds", ["github", "repositories", "repos", "other projects"]],
+  [
+    "background",
+    [
+      "who is",
+      "about",
+      "background",
+      "education",
+      "study",
+      "studied",
+      "degree",
+      "university",
+      "intern",
+      "skill",
+      "experience",
+    ],
+  ],
+  ["work", ["projects", "work", "portfolio", "built", "build", "made"]],
 ];
 
 /**
- * Picks where the camera should fly for a visitor question. Deterministic on purpose:
+ * Picks the part of the page that answers a visitor's question. Deterministic on purpose:
  * it works with any model (or none), costs nothing, and cannot be steered by prompt injection
  * into anything other than a known place.
  */

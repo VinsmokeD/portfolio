@@ -1,7 +1,7 @@
 ---
 import { profile } from "@allabadi/content";
+import Mark from "../../components/Mark.astro";
 import Base from "../../layouts/Base.astro";
-import "../../styles/pages.css";
 ---
 <Base
   lang="ar"
@@ -9,15 +9,20 @@ import "../../styles/pages.css";
   title={`${profile.nameAr}: الأمن الهجومي وهندسة الكشف`}
   description="محمود اللبدي: الأمن الهجومي وهندسة الكشف. بكالوريوس في الأمن السيبراني، الجامعة الأردنية، 2026."
 >
-  <main class="page">
-    <a class="back" href="/" lang="en">English</a>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="top">
+    <a class="home" href="/ar/"><Mark />{profile.nameAr}</a>
+    <a class="button" href="/" lang="en" hreflang="en">English</a>
+  </header>
+  <main class="page" id="main">
     <h1>{profile.nameAr}</h1>
-    <p class="lede">الأمن الهجومي وهندسة الكشف.</p>
+    <p>الأمن الهجومي وهندسة الكشف.</p>
     <p>بكالوريوس في الأمن السيبراني، الجامعة الأردنية، 2026.</p>
     <p>متاح لجميع الأدوار، عن بُعد أو في الموقع.</p>
-    <p class="muted">
-      الموقع الكامل بالإنجليزية. للتواصل: <a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a> ·
-      <a href={profile.links.linkedin} lang="en">LinkedIn</a> · <a href={profile.links.github} lang="en">GitHub</a>
-    </p>
+    <h2>للتواصل</h2>
+    <p><a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a></p>
+    <p><a href={profile.links.linkedin} lang="en" dir="ltr">LinkedIn</a></p>
+    <p><a href={profile.links.github} lang="en" dir="ltr">GitHub</a></p>
+    <div class="buttons"><a class="button main" href="/" hreflang="en">الموقع الكامل بالإنجليزية</a></div>
   </main>
 </Base>

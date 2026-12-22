@@ -20,7 +20,7 @@ export function factSheet(): string {
           credentials: p.credentials.map((c) => `${c.name} (${c.issuer}, ${c.year})`),
         }
       : {}),
-    skills: p.skills,
+    skills: Object.fromEntries(p.skills.map((g) => [g.name, g.items.join(", ")])),
     projects: p.projects.map((x) => ({
       id: x.id,
       name: x.name,

@@ -1,0 +1,8 @@
+---
+import { color } from "@allabadi/brand";
+import { MARK, markBars } from "@allabadi/brand/mark";
+---
+<svg viewBox={`${MARK.x} ${MARK.y} ${MARK.width} ${MARK.height}`} aria-hidden="true" focusable="false">
+  <path d={MARK.way} fill="none" stroke={color.poppy} stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"></path>
+  <path d={markBars} fill="none" stroke={color.bone} stroke-width="3.4"></path>
+</svg>

@@ -11,10 +11,8 @@
       "!**/dist",
       "!**/.astro",
       "!**/.wrangler",
-      "!apps/web/src/legacy",
       "!**/worker-configuration.d.ts",
       "!packages/brand/tokens.css",
-      "!packages/brand/assets/pattern",
       "!packages/brand/tokens.json",
       "!design",
       "!.agents"
@@ -45,12 +43,29 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.astro"],
+      "includes": [
+        "**/*.astro"
+      ],
       "linter": {
         "rules": {
           "correctness": {
             "noUnusedVariables": "off",
             "noUnusedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.css"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          },
+          "complexity": {
+            "noImportantStyles": "off"
           }
         }
       }

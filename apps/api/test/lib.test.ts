@@ -3,7 +3,7 @@ import { parseSse } from "../src/lib/ai.ts";
 import { safeEqual } from "../src/lib/crypto.ts";
 import { gradeHeaders } from "../src/lib/headers.ts";
 import { verifyTurnstile } from "../src/lib/turnstile.ts";
-import { kindOf } from "../src/routes/attacks.ts";
+import { kindOf } from "../src/routes/probes.ts";
 
 describe("gradeHeaders", () => {
   it("gives A+ to a fully hardened response", () => {

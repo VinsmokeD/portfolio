@@ -1,0 +1,32 @@
+---
+/**
+ * A finished picture of one view of the scene. It is what a visitor sees first, and all they need to see
+ * when the device cannot draw the scene itself. Made by scripts/render-stills.mjs.
+ */
+interface Props {
+  name: "hero" | "split" | "floor";
+  first?: boolean;
+}
+const { name, first = false } = Astro.props;
+const files = import.meta.glob<{ default: string }>("../assets/stills/*.webp", { query: "?url", eager: true });
+const file = (shape: string) => {
+  const url = files[`../assets/stills/${name}-${shape}.webp`]?.default;
+  if (!url) throw new Error(`No still for ${name}-${shape}. Run pnpm stills.`);
+  return url;
+};
+---
+<div class="still" aria-hidden="true">
+  <picture>
+    <source media="(max-aspect-ratio: 9/10)" srcset={file("tall")} width="828" height="1792" />
+    <source media="(max-width: 60rem)" srcset={file("small")} width="1080" height="675" />
+    <img
+      src={file("wide")}
+      alt=""
+      width="1920"
+      height="1200"
+      loading={first ? "eager" : "lazy"}
+      fetchpriority={first ? "high" : "auto"}
+      decoding="async"
+    />
+  </picture>
+</div>

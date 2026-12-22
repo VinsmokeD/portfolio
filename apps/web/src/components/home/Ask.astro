@@ -1,0 +1,18 @@
+<dialog class="ask" id="ask" aria-labelledby="ask-title">
+  <header>
+    <h2 id="ask-title">Ask about Mahmoud</h2>
+    <button type="button" class="button" data-close>Close</button>
+  </header>
+  <div class="talk" data-talk role="log" aria-live="polite"></div>
+  <div class="chips" role="group" aria-label="Suggested questions">
+    <button type="button" data-q="What has he built?">What has he built?</button>
+    <button type="button" data-q="What did he do in his internships?">His internships</button>
+    <button type="button" data-q="Is he open to work?">Is he open to work?</button>
+  </div>
+  <form data-ask-form>
+    <label class="away" for="question">Your question</label>
+    <input id="question" name="question" maxlength="400" autocomplete="off" required placeholder="Your question" />
+    <button class="button main" type="submit">Ask</button>
+  </form>
+  <p class="note" data-ask-note></p>
+</dialog>
