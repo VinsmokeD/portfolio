@@ -30,6 +30,20 @@ float read(float strip, vec2 at) {
   return texture(map, vec2(at.x, (strip + clamp(at.y, .002, .998)) / 6.)).r;
 }
 
+/** The picture between its dots. Reading it plainly would make it soft wherever it moves (this is Catmull-Rom). */
+vec3 crisp(vec2 at) {
+  vec2 dots = vec2(textureSize(full, 0));
+  vec2 dot = floor(at * dots - .5) + .5, f = at * dots - dot;
+  vec2 before = f * (-.5 + f * (1. - .5 * f)), after = f * f * (-.5 + .5 * f), mid = 1. - before - after;
+  vec2 b = (dot - 1.) / dots, a = (dot + 2.) / dots, m = (dot + f * (.5 + f * (2. - 1.5 * f)) / mid) / dots;
+  vec4 sum = vec4(texture(full, m).rgb, 1) * mid.x * mid.y;
+  sum += vec4(texture(full, vec2(b.x, m.y)).rgb, 1) * before.x * mid.y;
+  sum += vec4(texture(full, vec2(a.x, m.y)).rgb, 1) * after.x * mid.y;
+  sum += vec4(texture(full, vec2(m.x, b.y)).rgb, 1) * mid.x * before.y;
+  sum += vec4(texture(full, vec2(m.x, a.y)).rgb, 1) * mid.x * after.y;
+  return sum.rgb / sum.a;
+}
+
 void main() {
   float near = read(2., uv);
   // Gusts cross the field from left to right. What is far away is reached later.
@@ -54,7 +68,7 @@ void main() {
     texture(sky, uv - flow * (turns.y - .5) * .017).rgb,
     abs(2. * turns.x - 1.)
   );
-  color = vec4(texture(full, at).rgb + (1. - read(0., at)) * (moved - texture(sky, at).rgb), 1);
+  color = vec4(crisp(at) + (1. - read(0., at)) * (moved - texture(sky, at).rgb), 1);
 }`;
 
 /** For tests and for a look on a computer without a graphics card. */
