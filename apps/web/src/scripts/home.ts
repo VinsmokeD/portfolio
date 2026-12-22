@@ -1,7 +1,7 @@
 import { ask } from "./ask.ts";
 import { $, later } from "./dom.ts";
 import { live } from "./live.ts";
-import { loadScene } from "./scene.ts";
+import { motion } from "./motion.ts";
 
 const guide = $<HTMLDialogElement>("#ask");
 if (guide) ask(guide);
@@ -21,7 +21,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")
   });
 }
 
-later(() => {
-  live();
-  loadScene();
-});
+later(live);
+
+const scene = $(".hero");
+if (scene) later(() => motion(scene));

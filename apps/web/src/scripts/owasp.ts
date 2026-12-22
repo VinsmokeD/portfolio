@@ -1,6 +1,5 @@
 import { answer, type Verdict } from "@allabadi/range";
 import { h, need } from "./dom.ts";
-import { signal } from "./scene.ts";
 
 const GUARDS = ["Input guard", "Tool check", "Output guard"] as const;
 
@@ -28,12 +27,7 @@ export function owasp(root: HTMLElement) {
     for (const b of examples) b.setAttribute("aria-pressed", String(b.dataset.example === box.value));
   };
 
-  const send = () => {
-    const v = answer(box.value);
-    show(v);
-    if (v.risk) signal("attack");
-    if (v.stopped) signal("detect");
-  };
+  const send = () => show(answer(box.value));
 
   for (const b of examples) {
     b.addEventListener("click", () => {

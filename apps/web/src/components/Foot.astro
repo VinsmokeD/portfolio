@@ -1,5 +1,6 @@
 ---
 import { type Lang, words } from "../words.ts";
+import Signature from "./Signature.astro";
 
 interface Props {
   lang?: Lang;
@@ -9,8 +10,11 @@ const say = words[lang];
 const other = lang === "en" ? { href: "/ar/", lang: "ar" } : { href: "/", lang: "en" };
 ---
 <footer class="foot">
-  {lang === "en" && <a href="/cv/">{say.cv}</a>}
-  {lang === "en" && <a href="/maze/">Play the logo’s maze</a>}
-  <a href="/privacy/">{say.privacy}</a>
-  <a href={other.href} lang={other.lang} hreflang={other.lang}>{say.other}</a>
+  <Signature />
+  <nav aria-label={say.footer}>
+    {lang === "en" && <a href="/cv/">{say.cv}</a>}
+    {lang === "en" && <a href="/maze/">Play the logo’s maze</a>}
+    <a href="/privacy/">{say.privacy}</a>
+    <a href={other.href} lang={other.lang} hreflang={other.lang}>{say.other}</a>
+  </nav>
 </footer>

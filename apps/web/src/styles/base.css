@@ -13,20 +13,16 @@
   }
   :root {
     --weight: 400;
-    --tight: -0.012em;
+    --tight: -0.015em;
     --lines: 1.02;
     --edge: clamp(1.25rem, 4vw, 4rem);
-    /* The first picture is at least this tall, and so is the part of the page in front of it. */
-    --stage: 40rem;
-    /* What the bar, the menu and quiet buttons are made of. The world shows through a little. */
-    --glass: color-mix(in srgb, var(--ground) 74%, transparent);
-    --rim: color-mix(in srgb, var(--ink) 20%, transparent);
-  }
-  :root[data-theme="light"] {
-    --weight: 700;
-    --tight: -0.035em;
-    --lines: 0.96;
-    --glass: color-mix(in srgb, var(--panel) 90%, transparent);
+    /* Every part of a page is this wide. */
+    --wide: min(82rem, 100% - 2 * var(--edge));
+    /* The space between two parts. */
+    --gap: clamp(5.5rem, 11vw, 10rem);
+    /* What the bar and the quiet buttons are made of. What is behind them shows through a little. */
+    --glass: color-mix(in srgb, var(--ground) 86%, transparent);
+    --rim: color-mix(in srgb, var(--ink) 16%, transparent);
   }
   :root:lang(ar) {
     --weight: 600;
@@ -37,6 +33,8 @@
     background: var(--ground);
     color: var(--text);
     font: 400 1.0625rem / 1.6 var(--body);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
     accent-color: var(--accent);
@@ -122,7 +120,7 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Pictures and words that belong to one theme only. */
+  /* What belongs to one theme only. */
   :root[data-theme="light"] .in-dark,
   :root:not([data-theme="light"]) .in-light {
     display: none;
@@ -358,18 +356,27 @@
   .foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 1.6rem;
-    padding: 1rem var(--side, var(--edge)) 1.4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 2rem;
+    width: var(--wide);
+    margin-inline: auto;
+    padding: 2.6rem 0 2.8rem;
     font-size: 0.9375rem;
   }
-  /* The pause button stands at the end of the last row. */
-  .live .foot {
-    padding-inline-end: max(4.6rem, var(--side, var(--edge)));
+  .foot nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.6rem;
   }
   .foot a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+  .signature {
+    width: 9.5rem;
+    color: var(--ink);
   }
 
   /* Plain pages: privacy, write-ups, not found. */
@@ -417,50 +424,44 @@
     margin-top: 2rem;
   }
 
-  /* The world behind a page. The still picture is there first; the canvas comes over it when it can. */
-  .stage {
+  /*
+   * A picture that fills the screen, with a few words in its sky. The words are white in both themes, because both skies
+   * are deep. At its lower edge the picture runs out into the page.
+   */
+  .scene {
+    --ink: #fff;
+    --text: #fff;
+    --button: #fff;
+    --on: #0b1a38;
+    --glass: rgb(8 16 34 / 0.34);
+    --rim: rgb(255 255 255 / 0.42);
+    position: relative;
+    isolation: isolate;
+    min-height: max(100svh, 40rem);
+    overflow: clip;
+    color: var(--text);
+  }
+  .scene :is(img, canvas) {
     position: absolute;
     z-index: -1;
-    inset: 0 0 auto;
-    height: 100svh;
-    min-height: var(--stage);
-    overflow: hidden;
-  }
-  .stage :is(img, canvas) {
-    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-  .still img {
     object-fit: cover;
+    object-position: 50% 35%;
   }
-  /* Pages that read from right to left show the world as in a mirror, so that it leaves room for their words. */
-  [dir="rtl"] :is(.still img, .stage canvas) {
-    scale: -1 1;
+  /* The same picture, moving. It comes in slowly over the still one. */
+  .moving {
+    animation: appear 1.4s both;
   }
-  .stage canvas {
-    opacity: 0;
-    transition: opacity 900ms;
-  }
-  .live {
-    --stage: 0px;
-  }
-  .live .stage {
-    position: fixed;
-    height: 100lvh;
-  }
-  .live .stage canvas {
-    opacity: 1;
-  }
-  .live main .still {
-    display: none;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
   .pause {
-    position: fixed;
-    z-index: 10;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    inset-inline-end: 1rem;
+    position: absolute;
+    inset: auto 1.1rem 1.1rem auto;
     width: 2.75rem;
     height: 2.75rem;
     border: 0;
@@ -470,28 +471,45 @@
     color: var(--ink);
     cursor: pointer;
   }
-  .pause:hover {
-    background: var(--panel);
-  }
   .pause::before {
-    content: "";
     display: block;
     width: 0.75rem;
     height: 0.85rem;
     margin: auto;
-    border: solid currentColor;
-    border-width: 0 0.22rem;
+    border-inline: 0.22rem solid currentColor;
+    content: "";
   }
-  /* Pressed: the motion is paused, and the button shows the sign for play. */
   .pause[aria-pressed="true"]::before {
-    width: 0.8rem;
-    border: 0;
-    background: currentColor;
-    clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+    border-block: 0.425rem solid transparent;
+    border-inline: 0.75rem solid currentColor;
+    border-right-width: 0;
+    width: 0;
+    height: 0;
+    transform: translateX(0.1rem);
+  }
+  .scene::after {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 16%;
+    background: linear-gradient(transparent, var(--ground));
+    content: "";
+  }
+  .words {
+    display: grid;
+    justify-items: center;
+    padding: clamp(6.2rem, 15svh, 10rem) 1.25rem 3rem;
+    text-align: center;
+  }
+  .words .buttons {
+    justify-content: center;
+  }
+  .words .button:not(.main):hover {
+    background: rgb(8 16 34 / 0.6);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html.glide {
+    html:focus-within {
       scroll-behavior: smooth;
     }
   }
@@ -502,18 +520,14 @@
       animation: none !important;
       transition: none !important;
     }
-    .pause {
-      display: none;
-    }
   }
   @media (forced-colors: active) {
     .button,
     .bar,
-    .menu:popover-open,
-    .pause {
+    .menu:popover-open {
       border: 1px solid ButtonText;
     }
-    .still {
+    .scene .picture {
       display: none;
     }
   }

@@ -1,6 +1,5 @@
 import { findings, HOSTS, PORTS, type ScanResult, scan, speeds } from "@allabadi/range";
 import { need, play, span } from "./dom.ts";
-import { signal } from "./scene.ts";
 
 export const pace = (perSecond: number) =>
   perSecond < 1
@@ -92,17 +91,11 @@ export function supernova(root: HTMLElement) {
     go.disabled = true;
     const result = scan(rate());
     said.textContent = "";
-    let before = -1;
     stop = play(
       5000,
       (t) => {
         show(t, result);
-        const at = t * result.takes;
         status.textContent = t < 1 ? "Scanning. Time is sped up." : `Done in ${span(result.takes)} of lab time.`;
-        const fires = [result.fast, result.slow].some((f) => f !== null && f > before && f <= at);
-        signal("attack");
-        if (fires) signal("detect");
-        before = at;
       },
       () => {
         go.disabled = false;

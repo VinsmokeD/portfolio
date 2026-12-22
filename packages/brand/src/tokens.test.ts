@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import tokens, { COLORS, color, THEMES, walls } from "./index.ts";
+import tokens, { COLORS, color, THEMES } from "./index.ts";
 
 /** WCAG contrast ratio of two hex colours. */
 function contrast(a: string, b: string) {
@@ -27,11 +27,6 @@ describe("brand tokens", () => {
       expect(dark).toContain(`--${c.name}: ${c.dark};`);
       expect(light).toContain(`--${c.name}: ${c.light};`);
     }
-    walls.forEach((w, i) => {
-      expect(css).toContain(`--wall-${i + 1}: ${w.wall};`);
-      expect(css).toContain(`--words-${i + 1}: ${w.words};`);
-      expect(css).toContain(`--lit-${i + 1}: ${w.lit};`);
-    });
     for (const [k, v] of Object.entries(tokens.motion)) expect(css).toContain(`--${k}: ${v};`);
   });
 });
@@ -47,12 +42,5 @@ describe.each(THEMES)("the %s theme", (theme) => {
   it("has a readable button, and a logo that stands out", () => {
     expect(contrast(on, button)).toBeGreaterThan(4.5);
     expect(contrast(way, ground)).toBeGreaterThan(3);
-  });
-});
-
-describe("the painted walls", () => {
-  it.each(walls)("$words is readable on $wall", ({ wall, words, lit }) => {
-    expect(contrast(words, wall)).toBeGreaterThan(4.5);
-    expect(contrast(words, lit)).toBeGreaterThan(4.5);
   });
 });

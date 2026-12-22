@@ -1,76 +1,42 @@
-/*
- * The page of one security project. A rope of red and blue threads runs through it: across the first screen, down between
- * the attack and the detection, close by beside the text, and across again at the end (scene/rope). The gutter of .sides
- * sets how thick it is.
- */
+/* The page of one security project: its name, its picture, a demo with both sides, how it works, and what else there is. */
 .project {
-  --gutter: clamp(5.5rem, 12.5vw, 14.4rem);
+  width: var(--wide);
+  margin-inline: auto;
 }
-.project,
-.project + .foot {
-  /* On very wide screens the text stays together in the middle. */
-  --side: max(var(--edge), (100vw - 100rem) / 2);
-}
-/* The rope takes the lower half of the first screen, so the words stay above it. */
 .first {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(27rem, 40%));
-  align-content: start;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
-  min-height: max(100svh, var(--stage));
-  padding: clamp(6.4rem, 15svh, 9.5rem) var(--side) 3rem;
+  padding: clamp(7rem, 17svh, 11rem) 0 clamp(2rem, 4vw, 3.4rem);
 }
 .first h1 {
-  font-size: clamp(min(3.2rem, 15vw), min(8.4vw, 16svh), 9rem);
+  font-size: clamp(min(3rem, 14vw), 7.6vw, 8rem);
 }
-.first .say {
-  padding-top: 0.8rem;
+.line {
   color: var(--ink);
+  font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.4;
 }
-.say > * + * {
-  margin-top: 1rem;
+.project .say {
+  margin-top: 0;
+}
+.first .say > * + * {
+  margin-top: 0.9rem;
 }
 .first .buttons {
   margin-top: 1.4rem;
 }
-.line {
-  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.along,
-.sides,
-.facts,
-.next {
-  position: relative;
+.project > .view {
+  aspect-ratio: 2.2;
 }
 .sides {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 3rem var(--gutter);
-  padding: clamp(5rem, 12vw, 10rem) var(--side);
-}
-/* Until the rope is there, and wherever it cannot be drawn, a picture of it stands in. It repeats without a seam. */
-.sides::before,
-.along::before {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  left: 50%;
-  width: calc(var(--gutter) * 1.42);
-  background: url("../assets/stills/rope-dark.avif") 50% 0 / 100% auto;
-  mask:
-    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
-    linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
-  mask-composite: intersect;
-  translate: -50%;
-}
-[data-theme="light"] :is(.sides, .along)::before {
-  background-image: url("../assets/stills/rope-light.avif");
-}
-:root:not(.live) .sides::before {
-  content: "";
+  gap: 3rem clamp(3rem, 8vw, 8rem);
+  padding-block: var(--gap);
+  background: linear-gradient(var(--line), var(--line)) 50% / 1px calc(100% - 2 * var(--gap)) no-repeat;
 }
 .side > * + * {
   margin-top: 1.2rem;
@@ -286,27 +252,17 @@ tr.waiting td {
   font-weight: 400;
 }
 
+/* The text on the left, the parts it is built from on the right. */
 .facts {
-  min-height: 100svh;
-  padding: clamp(4rem, 14svh, 9rem) var(--side);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem clamp(3rem, 8vw, 8rem);
 }
-main .still img {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.facts h2 {
+  grid-column: 1 / -1;
 }
-.facts .still img {
-  object-position: 100% 50%;
-  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-}
-/* As wide as the attack column, so the rope never crosses the text while it moves aside. */
-.facts > :not(.still) {
-  max-width: min(36rem, (100% - var(--gutter)) / 2);
-}
-.facts > * + * {
-  margin-top: 1.4rem;
+.facts div > * + * {
+  margin-top: 1.2rem;
 }
 .parts {
   display: grid;
@@ -328,74 +284,29 @@ main .still img {
   display: block;
 }
 
-/* Again the words stand above the rope, and the footer below it. */
-.next {
-  min-height: 100svh;
-  padding: clamp(5rem, 14svh, 9rem) var(--side) 2rem;
+.project .work {
+  width: auto;
 }
-.next .still img {
-  object-position: 50% 100%;
-  mask-image: linear-gradient(transparent, #000 24%);
-}
-.project + .foot {
-  position: relative;
-  background: var(--ground);
-}
-.next ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-}
-.next a:not(.button) {
-  color: var(--ink);
-  font: var(--weight) clamp(2.1rem, 4.6vw, 4.6rem) / var(--lines) var(--display);
-  letter-spacing: var(--tight);
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 0.12em;
-}
-.next li p {
-  margin-top: 0.8rem;
-}
-.next .buttons {
-  margin-top: 2.6rem;
+.project .work > .buttons {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
 @media (max-width: 60rem) {
-  /* One column, with the rope as a strip along its left edge. */
   .first,
-  .sides {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .sides,
   .facts {
-    padding-left: calc(var(--edge) + 3.2rem);
-  }
-  :root:not(.live) .sides::before,
-  .facts .still {
-    display: none;
-  }
-  .along::before {
-    left: calc(var(--edge) + 0.9rem);
-    width: 4.8rem;
-  }
-  :root:not(.live) .along::before {
-    content: "";
-  }
-  .facts > :not(.still) {
-    max-width: none;
-  }
-  .next ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sides {
+    background: none;
+  }
+  .first {
+    align-items: start;
   }
 }
-@media (max-aspect-ratio: 4 / 5) {
-  /* On an upright screen the rope crosses the middle: the name above it, the rest below. */
-  .first {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: space-between;
-  }
-  .first h1 {
-    font-size: min(15vw, 7rem);
+@media (max-width: 47.5rem) {
+  .project > .view {
+    aspect-ratio: 4 / 3;
   }
 }
 @media (max-width: 30rem) {

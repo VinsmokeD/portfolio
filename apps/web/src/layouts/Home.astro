@@ -1,19 +1,16 @@
 ---
-/**
- * The home page, in English or Arabic. The words are the same in both themes. In the dark one they stand in front of a
- * storm, in the light one they are painted on the walls of a street (styles/home.css, scene/).
- */
+/** The home page, in English or Arabic. Both themes show the same words in the same places, with other pictures. */
 import "../styles/home.css";
+import "../styles/jobs.css";
 import { profile } from "@allabadi/content";
-import About from "../components/home/About.astro";
+import Foot from "../components/Foot.astro";
 import Ask from "../components/home/Ask.astro";
 import Background from "../components/home/Background.astro";
 import Contact from "../components/home/Contact.astro";
 import Hero from "../components/home/Hero.astro";
 import Work from "../components/home/Work.astro";
-import Stage from "../components/Stage.astro";
 import Top from "../components/Top.astro";
-import { type Lang, words } from "../words.ts";
+import type { Lang } from "../words.ts";
 import Base from "./Base.astro";
 
 interface Props {
@@ -37,16 +34,15 @@ const about = {
   },
 };
 ---
-<Base alternates about={about} first="home" lang={lang} title={title} description={description}>
-  <Stage world="home" pause={words[lang].pause} />
+<Base alternates about={about} first="hero" lang={lang} title={title} description={description}>
   <Top home lang={lang} />
   <main id="main">
     <Hero lang={lang} />
     <Work lang={lang} />
-    <About lang={lang} />
     <Background lang={lang} />
     <Contact lang={lang} />
   </main>
+  <Foot lang={lang} />
   {lang === "en" && <Ask />}
   <script>
     import "../scripts/home.ts";

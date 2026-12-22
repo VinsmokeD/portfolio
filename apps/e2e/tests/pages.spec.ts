@@ -60,7 +60,7 @@ test("the theme follows the system until the visitor picks one, and is remembere
   await expect(root).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Use the dark theme" }).click();
   await expect(root).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#070b12");
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#070a10");
   await page.goto("/work/parallax/");
   await expect(root).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Use the light theme" }).click();
@@ -111,7 +111,7 @@ test("everything on the home page reads without JavaScript", async ({ browser, b
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? "" });
   const page = await context.newPage();
   await page.goto("/");
-  for (const id of ["work", "about", "background", "contact"]) await expect(page.locator(`#${id} h2`)).toBeVisible();
+  for (const id of ["work", "background", "contact"]) await expect(page.locator(`#${id} h2`)).toBeVisible();
   await expect(page.locator("#work article")).toHaveCount(5);
   await expect(page.getByRole("link", { name: /@gmail\.com/ })).toBeVisible();
   await context.close();

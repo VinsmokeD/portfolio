@@ -1,9 +1,8 @@
 ---
 import { profile } from "@allabadi/content";
+import { COVER } from "../../pictures.ts";
 import { facts, type Lang, words } from "../../words.ts";
-import Foot from "../Foot.astro";
-import Signature from "../Signature.astro";
-import Still from "../Still.astro";
+import Picture from "../Picture.astro";
 
 interface Props {
   lang: Lang;
@@ -11,10 +10,10 @@ interface Props {
 const { lang } = Astro.props;
 const say = words[lang];
 ---
-<section class="contact" id="contact" aria-labelledby="contact-title">
-  <Still name="contact" />
-  <div class="reach">
-    <h2 id="contact-title" data-paint>{say.contact}</h2>
+<section class="scene contact" id="contact" aria-labelledby="contact-title">
+  <Picture name="contact" sizes={COVER} />
+  <div class="words">
+    <h2 id="contact-title">{say.contact}</h2>
     <p>{facts(lang).availability}</p>
     <p class="mail"><a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a></p>
     <div class="buttons">
@@ -28,9 +27,5 @@ const say = words[lang];
       <li><a href={profile.links.tryhackme} rel="me">TryHackMe</a></li>
     </ul>
     {lang === "en" && <p class="presence" data-presence hidden></p>}
-  </div>
-  <div class="end">
-    <Signature />
-    <Foot lang={lang} />
   </div>
 </section>

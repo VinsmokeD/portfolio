@@ -1,0 +1,53 @@
+---
+/** One project: its picture, its name, one line, and where to go from here. */
+import { isSecurity, type Project, profile } from "@allabadi/content";
+import { type Lang, words } from "../words.ts";
+import Picture from "./Picture.astro";
+
+interface Props {
+  project: Project;
+  lang?: Lang;
+  /** The first one is as wide as the page. */
+  wide?: boolean;
+}
+const { project: p, lang = "en", wide = false } = Astro.props;
+const say = words[lang];
+const page = isSecurity(p.id) ? `/work/${p.id}/` : undefined;
+// The demos and the code are in English, also when the page is not.
+const english = lang === "en" ? {} : { hreflang: "en" };
+const sizes = { wide: wide ? "min(82rem, 92vw)" : "(max-width: 47.5rem) 92vw, min(40rem, 45vw)" };
+---
+<article class:list={["job", { wide }]} id={p.id} aria-labelledby={`${p.id}-name`}>
+  {
+    page ? (
+      <a class="view" href={page} tabindex="-1" aria-hidden="true">
+        <Picture name={p.id} sizes={sizes} />
+      </a>
+    ) : (
+      <div class="view">
+        <Picture name={p.id} sizes={sizes} />
+      </div>
+    )
+  }
+  <h3 id={`${p.id}-name`} lang="en" dir="ltr">{p.name}</h3>
+  <div class="say">
+    <p>{p.line}</p>
+    {(page || p.public) && (
+      <p class="ways">
+        {page && <a href={page} {...english}>{say.demo}<span class="away">: {p.name}</span></a>}
+        {p.public && <a href={`${profile.links.github}/${p.repo}`}>{say.code}<span class="away">: {p.name}</span></a>}
+      </p>
+    )}
+    {/* The security projects say the rest on their own page, in English. */}
+    {(!page || lang !== "en") && (
+      <details>
+        <summary>{say.more}<span class="away">: {p.name}</span></summary>
+        <p>{p.role}</p>
+        {p.myPart && <p>{p.myPart}</p>}
+        {p.result && <p>{p.result}</p>}
+        <p>{p.details}</p>
+        <p lang="en" dir="ltr">{p.stack.join(", ")}</p>
+      </details>
+    )}
+  </div>
+</article>
