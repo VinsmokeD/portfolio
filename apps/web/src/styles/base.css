@@ -439,6 +439,7 @@
     isolation: isolate;
     min-height: max(100svh, 40rem);
     overflow: clip;
+    background: linear-gradient(var(--sky), var(--haze) 76%, var(--ground));
     color: var(--text);
   }
   .scene :is(img, canvas) {
@@ -449,6 +450,18 @@
     height: 100%;
     object-fit: cover;
     object-position: 50% 35%;
+  }
+  /* A window lower than the picture cuts it above and below. The ground matters more than the top of the sky. */
+  @media (min-aspect-ratio: 16 / 9) {
+    .scene :is(img, canvas) {
+      object-position: 50% 58%;
+    }
+  }
+  /* The same for the tall picture on an upright tablet. */
+  @media (min-aspect-ratio: 3 / 5) and (max-aspect-ratio: 4 / 5) {
+    .scene :is(img, canvas) {
+      object-position: 50% 58%;
+    }
   }
   /* The same picture, moving. It comes in slowly over the still one. */
   .moving {
@@ -491,7 +504,7 @@
     position: absolute;
     z-index: -1;
     inset: auto 0 0;
-    height: 11%;
+    height: clamp(2.2rem, 22svh - 8rem, 7rem);
     background: linear-gradient(
       transparent,
       color-mix(in srgb, var(--ground) 8%, transparent) 25%,

@@ -2,7 +2,7 @@
 
 /* What he does comes first, his name under it. The picture never gets so low that the words touch the person in it. */
 .hero {
-  min-height: max(100svh, 47rem);
+  min-height: max(100svh, 38rem);
 }
 .hero .words {
   padding-top: clamp(5.6rem, 12.5svh, 9rem);
@@ -123,7 +123,7 @@
 
 @media (max-width: 47.5rem) {
   .hero {
-    min-height: max(100svh, 50rem);
+    min-height: max(100svh, 40rem);
   }
   .what {
     font-size: clamp(2.35rem, min(11.6vw, 7svh), 4.4rem);
@@ -144,10 +144,58 @@
     font-size: clamp(1.7rem, min(8.4vw, 5svh), 3.2rem);
   }
 }
+/* Upright tablets have the room for larger words. */
+@media (min-width: 47.51rem) and (max-aspect-ratio: 4 / 5) {
+  .what {
+    font-size: 8.6vw;
+  }
+  .what:lang(ar) {
+    font-size: 5.6vw;
+  }
+  .hero p {
+    font-size: 1.2rem;
+  }
+  .hero p span {
+    display: block;
+  }
+}
+/* On the narrowest phones the words take more lines, and the picture grows with them. */
+@media (max-width: 22rem) {
+  .hero {
+    min-height: max(100svh, 46rem);
+  }
+}
 @media (max-width: 34rem) {
   .row ul {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.4rem;
+  }
+}
+/* On a phone the tall picture is cut at its foot only: the words have all of the sky, and the tree and the person stand whole. */
+@media (max-aspect-ratio: 3 / 5), (max-width: 30rem) {
+  .hero :is(img, canvas) {
+    object-position: 50% 0;
+  }
+}
+/* Small laptops, and phones with the bars of the browser: the words move closer together, so that the tree and the person
+   below them are seen whole. */
+@media (max-height: 48rem) {
+  .hero .words {
+    padding-top: 5.2rem;
+  }
+  .who {
+    margin-top: 0.7rem;
+  }
+  .hero p {
+    margin-top: 0.35rem;
+  }
+  .hero .buttons {
+    margin-top: 1rem;
+  }
+}
+@media (max-height: 48rem) and (min-width: 47.5rem) {
+  .what {
+    font-size: clamp(2.5rem, min(6.5vw, 9.6svh), 7.4rem);
   }
 }
 /* Low windows: phones held sideways, and pages at 200% or more. */

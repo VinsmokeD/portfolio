@@ -62,28 +62,44 @@ test("changing the theme brings the other picture without a gap", async ({ page 
   expect(ready).toBeGreaterThan(0);
 });
 
-for (const [width, height] of [
-  [1920, 1080],
-  [1366, 650],
-  [2560, 1080],
-  [844, 390],
-  [390, 700],
+/** Where the person and the tree start and end in their pictures, from the top. */
+const subject = {
+  dark: { wide: [0.584, 0.825], tall: [0.58, 0.78] },
+  light: { wide: [0.585, 0.875], tall: [0.595, 0.82] },
+} as const;
+
+for (const [width, height, whole] of [
+  // What a browser leaves of a usual screen: computers first, then phones.
+  [1920, 1080, true],
+  [1920, 945, true],
+  [1536, 730, true],
+  [1366, 641, true],
+  [2560, 1080, true],
+  [390, 844, true],
+  [390, 664, true],
+  [360, 672, true],
+  // Too low for all of it. The rest is a short way down.
+  [844, 390, false],
+  [375, 548, false],
 ] as const) {
-  test(`the words do not cover the person in the picture at ${width} by ${height}`, async ({ page }) => {
+  test(`the words leave the person and the tree free at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
-    const buttons = await page.locator(".hero .buttons").boundingBox();
-    const top = await page.locator(".hero img:visible").evaluate(
-      (img: HTMLImageElement, tall) => {
-        const box = img.getBoundingClientRect();
-        const drawn = Math.max(box.height, (box.width * img.naturalHeight) / img.naturalWidth);
-        const place = Number.parseFloat(getComputedStyle(img).objectPosition.split(" ")[1] ?? "50") / 100;
-        // Where the head starts in the picture, from the top.
-        return box.top + (box.height - drawn) * place + drawn * tall;
-      },
-      height > width ? 0.6 : 0.585,
-    );
-    expect(buttons && buttons.y + buttons.height).toBeLessThan(top);
+    for (const theme of ["dark", "light"] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto("/");
+      const buttons = await page.locator(".hero .buttons").boundingBox();
+      const [top, foot] = await page.locator(".hero img:visible").evaluate(
+        (img: HTMLImageElement, places) => {
+          const box = img.getBoundingClientRect();
+          const drawn = Math.max(box.height, (box.width * img.naturalHeight) / img.naturalWidth);
+          const cut = Number.parseFloat(getComputedStyle(img).objectPosition.split(" ")[1] ?? "50") / 100;
+          return places.map((place) => box.top + (box.height - drawn) * cut + drawn * place);
+        },
+        subject[theme][height > width ? "tall" : "wide"],
+      );
+      expect(buttons && buttons.y + buttons.height, theme).toBeLessThan(top ?? 0);
+      if (whole) expect(foot, theme).toBeLessThan(height);
+    }
   });
 }
 
