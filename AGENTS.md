@@ -52,6 +52,7 @@ pnpm e2e                          # browser tests; needs a build first
 pnpm stills                       # after a change in apps/web/src/scene: redraw the still pictures and og.jpg
 pnpm build:cv                     # after a change to the CV or its facts: reprint cv.pdf
 pnpm icons                        # after a change to the mark or the colours
+node scripts/github-settings.mjs  # GitHub settings as code; --apply sets them (owner's own machine only)
 ```
 
 Set `PW_CHROMIUM_PATH` to a local Chrome where Playwright cannot download its own.
