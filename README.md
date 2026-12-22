@@ -1,5 +1,11 @@
 # allabadi
 
+[![CI](https://github.com/VinsmokeD/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VinsmokeD/portfolio/actions/workflows/ci.yml)
+[![Security](https://github.com/VinsmokeD/portfolio/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/VinsmokeD/portfolio/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/VinsmokeD/portfolio/badge)](https://scorecard.dev/viewer/?uri=github.com/VinsmokeD/portfolio)
+
+![The carved screen at dusk, with the M in bone](apps/web/public/og.jpg)
+
 Mahmoud Allabadi's portfolio. His logo is a carved wooden screen that is also a maze, and here it is a real 3D object:
 walk around it, see each project from the attack side and the detection side, then try to get through it unseen.
 
@@ -18,5 +24,5 @@ pnpm e2e              # browser tests against the real Worker
 - [Plan and open items](docs/PLAN.md)
 - [Changing the content](docs/CONTENT_GUIDE.md)
 - [Going live for free](docs/setup.md), [live status](docs/presence.md), [Hack The Box and TryHackMe](docs/training.md)
-- [Security policy](SECURITY.md)
+- [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md)
 - Working on it with an AI agent: [AGENTS.md](AGENTS.md)

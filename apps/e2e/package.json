@@ -10,7 +10,7 @@
   "devDependencies": {
     "@allabadi/range": "workspace:*",
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11"
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12"
   }
 }

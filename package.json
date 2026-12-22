@@ -23,9 +23,9 @@
     "deploy": "node -e \"if(!process.env.SITE_URL){console.error('Set SITE_URL to the site address first (see docs/setup.md).');process.exit(1)}\" && turbo run build --filter=@allabadi/web && pnpm --filter @allabadi/api run deploy"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "lefthook": "2.2.4",
-    "turbo": "2.11.13",
+    "@biomejs/biome": "2.6.11",
+    "lefthook": "2.3.3",
+    "turbo": "2.11.17",
     "typescript": "6.0.3"
   }
 }

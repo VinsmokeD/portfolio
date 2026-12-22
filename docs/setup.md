@@ -13,11 +13,13 @@ Nothing here asks for a card. Steps marked **(you)** need Mahmoud's own accounts
 4. First deploy: `pnpm run deploy` from the repo root. Wrangler creates the D1 database and prints the
    `https://allabadi.<your-subdomain>.workers.dev` address. That address is `SITE_URL` (step 5). For a deploy from
    your PC, set it first: `$env:SITE_URL="https://allabadi.<your-subdomain>.workers.dev"` in PowerShell.
-5. **(you)** Create a GitHub repository, push, and add to the `production` and `preview` environments:
+5. **(you)** On GitHub, add to the `production` and `preview` environments:
    secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variable `SITE_URL` (the address from step 4; the build
    makes canonical links, the sitemap and robots.txt from it, and production refuses to deploy without it). Require a review on `production`
-   if you want to approve each deploy. Turn on secret scanning and push protection (free on public repos).
-6. Optional, Turnstile through code: `cd infra/tofu && tofu init && tofu apply` with the variables in
+   if you want to approve each deploy.
+6. **(you)** Set the repository variable `DEPLOY_ENABLED` to `true` (Settings > Secrets and variables > Actions >
+   Variables). Until then CI skips the preview and production deploys.
+7. Optional, Turnstile through code: `cd infra/tofu && tofu init && tofu apply` with the variables in
    `example.tfvars`. Copy the site key into `TURNSTILE_SITE_KEY`.
 
 ## Later, with a domain

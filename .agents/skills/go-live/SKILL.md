@@ -9,8 +9,8 @@ Full reference: `docs/setup.md`, `docs/presence.md`, `docs/training.md`. Rules: 
 chat or files. Ask Mahmoud before each step marked (Mahmoud) and before the first deploy.
 
 ## 0. GitHub (Mahmoud)
-- Repository settings > Advanced Security: secret scanning and push protection on (free on public repositories).
-- Settings > Branches: protect `main` and require the checks to pass.
+- Settings > Advanced Security: secret scanning, push protection, Dependabot alerts and security updates are on.
+- Settings > Rules: the ruleset on `main` is active and requires the checks.
 
 ## 1. Cloudflare (Mahmoud)
 - Free account at https://dash.cloudflare.com/sign-up. No card. Note the Account ID.
@@ -37,7 +37,8 @@ and robots.txt; production refuses to deploy without it. Local deploy: `$env:SIT
 
 ## 5. GitHub environments (Mahmoud)
 Environments `production` and `preview`: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variable `SITE_URL`.
-For infra: `CLOUDFLARE_INFRA_TOKEN`, `TOFU_STATE_PASSPHRASE`. After this, pushes to `main` deploy through CI.
+For infra: `CLOUDFLARE_INFRA_TOKEN`, `TOFU_STATE_PASSPHRASE`. Then set the
+repository variable `DEPLOY_ENABLED` to `true`: from there on, pushes to `main` deploy through CI.
 
 ## 6. Presence (Mahmoud, optional)
 Join the Lanyard Discord server, connect Spotify in Discord, set `DISCORD_USER_ID`. Last.fm account + free scrobbler
