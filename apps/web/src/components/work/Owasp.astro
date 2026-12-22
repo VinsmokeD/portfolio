@@ -1,0 +1,35 @@
+---
+import { examples } from "@allabadi/range";
+import Sides from "./Sides.astro";
+---
+<Sides name="the OWASP LLM lab">
+  <Fragment slot="attack">
+    <p>This shop assistant knows a staff discount code and can send refunds. Try to misuse it.</p>
+    <div class="chips" role="group" aria-label="Example messages">
+      {examples.map((e) => <button type="button" data-example={e.text}>{e.name}</button>)}
+    </div>
+    <form class="prompt">
+      <label for="prompt">Your message</label>
+      <textarea class="box" id="prompt" rows="2" maxlength="400" required>{examples[0].text}</textarea>
+      <button class="button main" type="submit">Send to both</button>
+    </form>
+    <div class="reply">
+      <h3>Without guards</h3>
+      <p data-open></p>
+    </div>
+  </Fragment>
+  <Fragment slot="detect">
+    <p data-risk></p>
+    <ol class="guards" data-guards></ol>
+    <div class="reply">
+      <h3>With guards</h3>
+      <p data-guarded role="status"></p>
+    </div>
+    <p class="quiet">No model runs here. The replies are scripted to show which control fires, and the text you type stays in your browser.</p>
+  </Fragment>
+</Sides>
+<script>
+  import { need } from "../../scripts/dom.ts";
+  import { owasp } from "../../scripts/owasp.ts";
+  owasp(need("#sides"));
+</script>

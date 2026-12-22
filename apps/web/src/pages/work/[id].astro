@@ -1,0 +1,89 @@
+---
+import "../../styles/controls.css";
+import "../../styles/work.css";
+import { profile, SECURITY } from "@allabadi/content";
+import Foot from "../../components/Foot.astro";
+import Stage from "../../components/Stage.astro";
+import Still from "../../components/Still.astro";
+import Top from "../../components/Top.astro";
+import Owasp from "../../components/work/Owasp.astro";
+import Parallax from "../../components/work/Parallax.astro";
+import Supernova from "../../components/work/Supernova.astro";
+import Base from "../../layouts/Base.astro";
+import { words } from "../../words.ts";
+
+export function getStaticPaths() {
+  return SECURITY.map((id) => ({ params: { id }, props: { id } }));
+}
+const { id } = Astro.props;
+const Demo = { parallax: Parallax, supernova: Supernova, owasp: Owasp }[id];
+const find = (wanted: string) => {
+  const found = profile.projects.find((x) => x.id === wanted);
+  if (!found) throw new Error(`no project ${wanted}`);
+  return found;
+};
+const p = find(id);
+const others = SECURITY.filter((x) => x !== id).map(find);
+---
+<Base first="work" title={`${p.name}: ${profile.name}`} description={`${p.line} ${p.role}`}>
+  <Stage world="work" pause={words.en.pause} />
+  <Top />
+  <main class="project" id="main">
+    <section class="first">
+      <h1>{p.name}</h1>
+      <div class="say">
+        <p class="line">{p.line}</p>
+        <p>{p.role}</p>
+        <div class="buttons">
+          <a class="button main" href="#sides">Try the demo</a>
+          {p.public && <a class="button" href={`${profile.links.github}/${p.repo}`}>See the code</a>}
+        </div>
+      </div>
+    </section>
+    <div class="along">
+      <Demo />
+      <section class="facts" id="facts" aria-labelledby="facts-title">
+        <Still name="near" />
+        <h2 id="facts-title">How it works</h2>
+        <p>{p.details}</p>
+        {p.myPart && <p><strong>My part:</strong> {p.myPart}</p>}
+        {p.result && <p><strong>Result:</strong> {p.result}</p>}
+        <ol class="parts">
+          {
+            p.parts.map((part) => (
+              <li data-kind={part.side}>
+                <strong>{part.name}</strong>
+                <span>{part.note}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p>Built with {p.stack.join(", ")}.</p>
+      </section>
+    </div>
+    <section class="next" aria-labelledby="next-title">
+      <Still name="end" />
+      <h2 class="away" id="next-title">More projects</h2>
+      <ul>
+        {
+          others.map((x) => (
+            <li>
+              <a href={`/work/${x.id}/`}>{x.name}</a>
+              <p>{x.line}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="buttons">
+        <a class="button main" href="/#contact">Get in touch</a>
+        <a class="button" href="/#work">All projects</a>
+      </p>
+    </section>
+  </main>
+  <Foot />
+  <script>
+    import { later } from "../../scripts/dom.ts";
+    import { loadScene } from "../../scripts/scene.ts";
+    later(loadScene);
+  </script>
+</Base>

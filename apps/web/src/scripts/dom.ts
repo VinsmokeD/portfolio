@@ -32,6 +32,26 @@ export function s(tag: string, attrs: Record<string, string | number>, text = ""
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Runs `work` once the page has loaded and has nothing better to do. */
+export function later(work: () => void) {
+  const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+  if (document.readyState === "complete") idle(work);
+  else addEventListener("load", () => idle(work), { once: true });
+}
+
+/** Changes the layout of the page, and stays at the part that the visitor is reading. */
+export function keepPlace(change: () => void) {
+  const middle = innerHeight / 2;
+  const parts = [...document.querySelectorAll("main section, main article")];
+  const here = scrollY > 2 ? parts.findLast((part) => part.getBoundingClientRect().top <= middle) : undefined;
+  const before = here?.getBoundingClientRect();
+  change();
+  if (!here || !before) return;
+  const after = here.getBoundingClientRect();
+  const read = (middle - before.top) / before.height;
+  scrollBy({ top: after.top + read * after.height - middle, behavior: "instant" });
+}
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 
 /** Seconds, the way a person would say them. */

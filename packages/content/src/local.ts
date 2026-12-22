@@ -4,7 +4,7 @@ import { profile } from "./profile.ts";
 export interface LocalAnswer {
   words: readonly string[];
   text: string;
-  /** The element on the page that says more. */
+  /** A link to the part of the site that says more. */
   at: string;
 }
 
@@ -33,18 +33,18 @@ export function localAnswers(): LocalAnswer[] {
   const open: LocalAnswer = {
     words: ["open to", "available", "availability", "hiring", "job", "remote", "relocate", "on-site"],
     text: `${p.availability} He is based in ${p.based}. Email him at ${p.email}.`,
-    at: "contact",
+    at: "#contact",
   };
   const skills: LocalAnswer = {
     words: ["skill", "tools", "stack", "languages", "good at"],
     text: `${p.skills.map((g) => `${g.name}: ${g.items.join(", ")}.`).join(" ")} He speaks ${list(p.languages)}.`,
-    at: "background",
+    at: "#background",
   };
   return [
     open,
     skills,
     ...KEYWORDS.flatMap(([place, words]) =>
-      text[place] ? [{ words, text: text[place], at: PLACES[place] ?? "top" }] : [],
+      text[place] ? [{ words, text: text[place], at: PLACES[place] ?? "#top" }] : [],
     ),
   ];
 }

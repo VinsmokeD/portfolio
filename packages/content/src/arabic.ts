@@ -1,9 +1,11 @@
 /**
- * The facts in profile.ts, in Arabic, for /ar/. The wording comes from Mahmoud's own Arabic pages (branch
- * design/portfolio-v16). Change a fact in profile.ts first, then here. Company and product names stay in Latin letters.
+ * The facts in profile.ts, in Arabic, for /ar/. Most of the wording comes from Mahmoud's own Arabic pages (branch
+ * design/portfolio-v16); `positioning`, `skills` and `languages` were translated from profile.ts. Change a fact in
+ * profile.ts first, then here. Company and product names stay in Latin letters.
  */
 export const arabic = {
   headline: "الأمن الهجومي وهندسة الكشف عن التهديدات",
+  positioning: "أبني بيئة التدريب وأهاجمها وأكتب قواعد الكشف التي ترصد الهجوم.",
   availability: "متاح لجميع الأدوار، عن بُعد أو في الموقع.",
   education: "بكالوريوس في الأمن السيبراني، الجامعة الأردنية، 2026.",
   /** Every project that is not `small`, by id, in the order of profile.ts. */
@@ -39,6 +41,9 @@ export const arabic = {
         "يدير الموظفون التشغيل من شاشة المطعم، ويستطيع الضيوف الاستماع عبر هواتفهم. تتيح واجهة الاستوديو رفع الصوتيات المرخّصة، وتدعم الواجهة العربية والإنجليزية.",
     },
   } as Record<string, { line: string; role: string; details: string }>,
+  /** In the order of `skills` in profile.ts. The tools and terms themselves stay in English. */
+  skills: ["الهجوم", "الكشف", "البرمجة"],
+  languages: ["العربية", "الإنجليزية"],
   /** In the order of `experience` in profile.ts. */
   experience: [
     { title: "متدرب في الأمن الهجومي", summary: "شاركت في بناء أداة لفحص الشبكات ضمن فريق." },

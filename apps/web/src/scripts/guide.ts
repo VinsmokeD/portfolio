@@ -101,7 +101,7 @@ export async function* events(stream: ReadableStream<Uint8Array<ArrayBuffer>>) {
 export async function ask(
   turns: readonly Turn[],
   box: HTMLElement,
-  on: { text(whole: string): void; place(id: string): void },
+  on: { text(whole: string): void; place(href: string): void },
 ): Promise<string> {
   await ensureSession(box);
   const res = await fetch("/api/ask", {

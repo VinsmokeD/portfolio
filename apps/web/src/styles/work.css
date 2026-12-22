@@ -1,0 +1,401 @@
+/*
+ * The page of one security project. A rope of red and blue threads runs through it: across the first screen, down between
+ * the attack and the detection, close by beside the text, and across again at the end (scene/rope). The gutter of .sides
+ * sets how thick it is.
+ */
+.project {
+  --gutter: clamp(5.5rem, 12.5vw, 14.4rem);
+  /* On very wide screens the text stays together in the middle. */
+  --side: max(var(--edge), (100vw - 100rem) / 2);
+}
+/* The rope takes the lower half of the first screen, so the words stay above it. */
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  align-content: start;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  min-height: 100svh;
+  padding: clamp(6.4rem, 15svh, 9.5rem) var(--side) 3rem;
+}
+.first h1 {
+  font-size: clamp(3.2rem, min(8.4vw, 16svh), 9rem);
+}
+.first .say {
+  padding-top: 0.8rem;
+  color: var(--ink);
+}
+.say > * + * {
+  margin-top: 1rem;
+}
+.first .buttons {
+  margin-top: 1.4rem;
+}
+.line {
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.along,
+.sides,
+.facts,
+.next {
+  position: relative;
+}
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem var(--gutter);
+  padding: clamp(5rem, 12vw, 10rem) var(--side);
+}
+/* Until the rope is there, and wherever it cannot be drawn, a picture of it stands in. It repeats without a seam. */
+.sides::before,
+.along::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: calc(var(--gutter) * 1.42);
+  background: url("../assets/stills/rope-dark.avif") 50% 0 / 100% auto;
+  mask:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+  mask-composite: intersect;
+  translate: -50%;
+}
+[data-theme="light"] :is(.sides, .along)::before {
+  background-image: url("../assets/stills/rope-light.avif");
+}
+:root:not(.live) .sides::before {
+  content: "";
+}
+.side > * + * {
+  margin-top: 1.2rem;
+}
+.side h2 {
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+}
+[data-side="attack"] {
+  accent-color: var(--attack);
+}
+[data-side="attack"] h2 {
+  color: var(--attack);
+}
+[data-side="detect"] {
+  accent-color: var(--detect);
+}
+[data-side="detect"] h2 {
+  color: var(--detect);
+}
+.side .quiet {
+  font-size: 0.9375rem;
+}
+
+.choices {
+  padding: 0;
+  border: 0;
+}
+.choices legend,
+.dials label,
+.prompt label {
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.choices input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.log {
+  box-sizing: content-box;
+  height: calc(7 * 1.55rem);
+  overflow: hidden;
+  padding: 0.7rem 0;
+  border-block: 1px solid var(--line);
+  font: 0.8125rem / 1.55rem var(--code);
+}
+.log li {
+  overflow: hidden;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log .hostile {
+  color: var(--attack);
+}
+.number {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+.dials.one {
+  grid-template-columns: 1fr;
+}
+.dials input {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  margin: 0;
+  cursor: pointer;
+}
+.timeline svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.timeline text {
+  fill: var(--quiet);
+  font: 13px var(--body);
+}
+.timeline .lane {
+  stroke: var(--line);
+}
+.timeline .event {
+  stroke: var(--quiet);
+  stroke-width: 2.5;
+}
+.timeline .event.hostile {
+  stroke: var(--attack);
+}
+.timeline .later {
+  opacity: 0.18;
+}
+.timeline .alert {
+  fill: var(--ground);
+  stroke: var(--detect);
+  stroke-width: 3;
+}
+.timeline .span {
+  fill: var(--detect);
+  opacity: 0.18;
+}
+
+.ports {
+  width: 100%;
+  height: auto;
+}
+.hosts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: var(--quiet);
+  font: 0.75rem / 1.5 var(--code);
+}
+.side > .hosts {
+  margin-top: 0.35rem;
+}
+.hosts li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rules li,
+.guards li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+:is(.rules, .guards) li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.rules li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 1.5rem;
+}
+.rules strong {
+  color: var(--quiet);
+}
+:is(.rules, .guards) .fired strong {
+  color: var(--detect);
+}
+.scroller {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+caption {
+  padding-bottom: 0.4rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+th {
+  color: var(--quiet);
+  font-weight: 500;
+  text-align: left;
+}
+th,
+td {
+  padding: 0.55rem 1rem 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr.waiting td {
+  opacity: 0.35;
+}
+
+.prompt {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+}
+.prompt label {
+  margin: 0;
+}
+.prompt .box {
+  resize: vertical;
+}
+.reply h3 {
+  color: var(--quiet);
+  font: 500 1rem / 1.4 var(--body);
+  letter-spacing: 0;
+}
+.reply p {
+  min-height: 3.2em;
+  color: var(--ink);
+  font-weight: 500;
+}
+.guards li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.1rem 1rem;
+}
+.guards .skipped * {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.facts {
+  min-height: 100svh;
+  padding: clamp(4rem, 14svh, 9rem) var(--side);
+}
+main .still img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.facts .still img {
+  object-position: 100% 50%;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.facts > :not(.still) {
+  max-width: min(36rem, 52vw);
+}
+.facts > * + * {
+  margin-top: 1.4rem;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 2rem;
+}
+.parts li {
+  padding-top: 0.6rem;
+  border-top: 3px solid var(--quiet);
+  line-height: 1.4;
+}
+.parts [data-kind="attack"] {
+  border-color: var(--attack);
+}
+.parts [data-kind="detect"] {
+  border-color: var(--detect);
+}
+.parts :is(strong, span) {
+  display: block;
+}
+
+/* Again the words stand above the rope, and the footer below it. */
+.next {
+  min-height: 100svh;
+  padding: clamp(5rem, 14svh, 9rem) var(--side) 2rem;
+}
+.next .still img {
+  object-position: 50% 100%;
+  mask-image: linear-gradient(transparent, #000 24%);
+}
+.project + .foot {
+  position: relative;
+  padding-inline: var(--side);
+  background: var(--ground);
+}
+.next ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+.next a:not(.button) {
+  color: var(--ink);
+  font: var(--weight) clamp(2.1rem, 4.6vw, 4.6rem) / var(--lines) var(--display);
+  letter-spacing: var(--tight);
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.12em;
+}
+.next li p {
+  margin-top: 0.8rem;
+}
+.next .buttons {
+  margin-top: 2.6rem;
+}
+
+@media (max-width: 60rem) {
+  /* One column, with the rope as a strip along its left edge. */
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sides,
+  .facts {
+    padding-left: calc(var(--edge) + 3.2rem);
+  }
+  :root:not(.live) .sides::before,
+  .facts .still {
+    display: none;
+  }
+  .along::before {
+    left: calc(var(--edge) + 0.9rem);
+    width: 4.8rem;
+  }
+  :root:not(.live) .along::before {
+    content: "";
+  }
+  .facts > :not(.still) {
+    max-width: none;
+  }
+  .next ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-aspect-ratio: 4 / 5) {
+  /* On an upright screen the rope crosses the middle: the name above it, the rest below. */
+  .first {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+  }
+  .first h1 {
+    font-size: clamp(3rem, 15vw, 7rem);
+  }
+}
+@media (max-width: 30rem) {
+  .guards li {
+    grid-template-columns: 1fr;
+  }
+}

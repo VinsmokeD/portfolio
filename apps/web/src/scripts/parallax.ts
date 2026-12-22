@@ -1,6 +1,6 @@
 import { judge, type Outcome, type Rule, type Scenario, scenarios } from "@allabadi/range";
 import { need, play, plural, s, span } from "./dom.ts";
-import { scene } from "./scene.ts";
+import { signal } from "./scene.ts";
 
 const LANE = 52;
 
@@ -116,8 +116,8 @@ export function parallax(root: HTMLElement) {
         lines(upTo);
         show(upTo);
         const passed = (at: number) => at > before && at <= upTo;
-        if (alerts.some((a) => passed(a.t))) scene()?.signal("detect");
-        else if (hostile.some(passed)) scene()?.signal("attack", 0.7);
+        if (alerts.some((a) => passed(a.t))) signal("detect");
+        if (hostile.some(passed)) signal("attack");
         before = upTo;
       },
       () => {

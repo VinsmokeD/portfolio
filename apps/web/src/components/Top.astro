@@ -1,29 +1,40 @@
 ---
 import { getCollection } from "astro:content";
 import { profile } from "@allabadi/content";
+import { type Lang, words } from "../words.ts";
 import Mark from "./Mark.astro";
 
 interface Props {
+  lang?: Lang;
   /** The home page scrolls to its own parts; every other page links back to them. */
   home?: boolean;
 }
-const { home = false } = Astro.props;
-const at = home ? "" : "/";
+const { lang = "en", home = false } = Astro.props;
+const say = words[lang];
+const name = lang === "ar" ? profile.nameAr : profile.name;
+const start = lang === "ar" ? "/ar/" : "/";
+const at = home ? "" : start;
 // Write-ups join the menu once two real ones are published.
 const writeups = (await getCollection("writeups", (p) => !p.data.draft)).length >= 2;
 const here = Astro.url.pathname.replace(/\/?$/, "/");
+const current = (path: string) => (here.startsWith(path) ? "page" : undefined);
 ---
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{say.skip}</a>
 <header class="top">
-  <a class="home" href={home ? "#top" : "/"}><Mark />{profile.name}</a>
-  <button class="menu-button" type="button" popovertarget="menu">Menu</button>
-  <nav class="menu" id="menu" popover aria-label="Main">
-    <a href={`${at}#work`}>Work</a>
-    <a href={`${at}#maze`}>Maze</a>
-    <a href={`${at}#background`}>Background</a>
-    <a href={`${at}#contact`}>Contact</a>
-    {writeups && <a href="/writeups/" aria-current={here.startsWith("/writeups/") ? "page" : undefined}>Write-ups</a>}
-    <a href="/cv/" aria-current={here === "/cv/" ? "page" : undefined}>CV</a>
-    {home && <button class="ask-open" type="button" data-ask>Ask about Mahmoud</button>}
-  </nav>
+  <div class="bar">
+    <a class="brand" href={home ? "#top" : start}><Mark />{name}</a>
+    <nav class="menu" id="menu" popover aria-label={say.main}>
+      <a href={`${at}#work`}>{say.work}</a>
+      <a href={`${at}#background`}>{say.background}</a>
+      {lang === "en" && <a href="/cv/" aria-current={current("/cv/")}>{say.cv}</a>}
+      {lang === "en" && writeups && <a href="/writeups/" aria-current={current("/writeups/")}>Write-ups</a>}
+      {lang === "en" && home && <button type="button" data-ask>Ask about Mahmoud</button>}
+      <a class="to-contact" href={`${at}#contact`}>{say.contact}</a>
+    </nav>
+    <button class="switch" type="button" data-switch hidden>
+      <span class="in-dark">{say.theme.dark}</span>
+      <span class="in-light">{say.theme.light}</span>
+    </button>
+    <button class="menu-button" type="button" popovertarget="menu">{say.menu}</button>
+  </div>
 </header>

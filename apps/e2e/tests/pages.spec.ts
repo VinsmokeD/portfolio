@@ -1,12 +1,26 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "./page.ts";
 
-const PAGES = ["/", "/cv/", "/privacy/", "/ar/", "/writeups/", "/nothing-here"];
+const PAGES = [
+  "/",
+  "/ar/",
+  "/work/parallax/",
+  "/work/supernova/",
+  "/work/owasp/",
+  "/maze/",
+  "/cv/",
+  "/privacy/",
+  "/writeups/",
+  "/nothing-here",
+];
+const THEMES = ["dark", "light"] as const;
 
-for (const path of PAGES) {
-  test(`${path} is accessible, fits every width and obeys the CSP`, async ({ page }) => {
+for (const [path, theme] of PAGES.flatMap((path) => THEMES.map((theme) => [path, theme] as const))) {
+  test(`${path} in the ${theme} theme is accessible, fits every width and obeys the CSP`, async ({ page }) => {
     // The guide's box and the menu are checked in their own tests.
+    await page.emulateMedia({ colorScheme: theme });
     const res = await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     expect(res?.status()).toBe(path === "/nothing-here" ? 404 : 200);
     const csp = res?.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("style-src 'self'");
@@ -39,6 +53,30 @@ test("the menu opens on a phone, goes to a section and closes", async ({ page })
   await expect(page.locator("#background-title")).toBeInViewport();
 });
 
+test("the theme follows the system until the visitor picks one, and is remembered", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Use the dark theme" }).click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#070b12");
+  await page.goto("/work/parallax/");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Use the light theme" }).click();
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("changing the theme keeps the visitor at the same part", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#background");
+  await expect(page.locator("#background-title")).toBeInViewport();
+  await page.getByRole("button", { name: "Use the light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#background")).toBeInViewport({ ratio: 0.3 });
+});
+
 test("the CV is a page and a PDF", async ({ page, request }) => {
   await page.goto("/cv/");
   await expect(page.locator("h1")).toContainText("Allabadi");
@@ -51,7 +89,8 @@ test("everything on the home page reads without JavaScript", async ({ browser, b
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? "" });
   const page = await context.newPage();
   await page.goto("/");
-  for (const id of ["work", "builds", "background", "contact"]) await expect(page.locator(`#${id} h2`)).toBeVisible();
+  for (const id of ["work", "about", "background", "contact"]) await expect(page.locator(`#${id} h2`)).toBeVisible();
+  await expect(page.locator("#work article")).toHaveCount(5);
   await expect(page.getByRole("link", { name: /@gmail\.com/ })).toBeVisible();
   await context.close();
 });

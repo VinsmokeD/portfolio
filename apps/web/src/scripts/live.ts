@@ -60,19 +60,13 @@ async function get<T>(path: string): Promise<T | null> {
 
 async function labs() {
   const body = await get<{ profiles?: Lab[] }>("/api/training");
-  const lines: string[] = [];
   for (const p of body?.profiles ?? []) {
     const facts = labFacts(p).join(", ");
     const line = document.querySelector<HTMLElement>(`[data-lab=${p.platform}]`);
     if (!facts || !line) continue;
     line.textContent = facts;
     line.hidden = false;
-    lines.push(`${p.platform === "hackthebox" ? "Hack The Box" : "TryHackMe"}: ${facts}`);
   }
-  const top = document.querySelector<HTMLElement>("[data-labs]");
-  if (!top || !lines.length) return;
-  top.textContent = lines.join(". ");
-  top.hidden = false;
 }
 
 async function presence() {
@@ -150,9 +144,10 @@ export function live() {
     );
     seen.observe(el);
   };
-  void labs();
   near("builds", repos);
-  near("background", self);
+  near("background", async () => {
+    await Promise.all([labs(), self()]);
+  });
   near("contact", async () => {
     await presence();
     let last = Date.now();

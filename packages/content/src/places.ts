@@ -1,18 +1,21 @@
 import { profile } from "./profile.ts";
 
-/** The three projects shown from both sides, each with its own part of the page. The rest share a list. */
+/** The three projects with a page of their own, /work/<id>/, and a demo that shows them from both sides. */
 export const SECURITY = ["parallax", "supernova", "owasp"] as const;
 export const isSecurity = (id: string): boolean => (SECURITY as readonly string[]).includes(id);
 
-/** Places on the page the guide can point to. Keys are what it may emit; values are element ids. */
+const placeOf = (p: { id: string; small?: boolean | undefined }) =>
+  isSecurity(p.id) ? `/work/${p.id}/` : p.small ? "#builds" : `#${p.id}`;
+
+/** Where the guide can send a visitor. Keys are what it may name; values are links from the home page. */
 export const PLACES: Readonly<Record<string, string>> = Object.freeze({
-  top: "top",
-  work: "work",
-  builds: "builds",
-  maze: "maze",
-  background: "background",
-  contact: "contact",
-  ...Object.fromEntries(profile.projects.map((p) => [p.id, isSecurity(p.id) ? p.id : "builds"])),
+  top: "#top",
+  work: "#work",
+  builds: "#builds",
+  maze: "/maze/",
+  background: "#background",
+  contact: "#contact",
+  ...Object.fromEntries(profile.projects.map((p) => [p.id, placeOf(p)])),
 });
 
 export const KEYWORDS: ReadonlyArray<readonly [place: string, words: readonly string[]]> = [
@@ -44,7 +47,7 @@ export const KEYWORDS: ReadonlyArray<readonly [place: string, words: readonly st
 ];
 
 /**
- * Picks the part of the page that answers a visitor's question. Deterministic on purpose:
+ * Picks the part of the site that answers a visitor's question. Deterministic on purpose:
  * it works with any model (or none), costs nothing, and cannot be steered by prompt injection
  * into anything other than a known place.
  */

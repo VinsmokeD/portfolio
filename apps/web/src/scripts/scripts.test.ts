@@ -116,7 +116,7 @@ describe("the guide", () => {
   });
 
   it("finds a ready answer by its words, or none", () => {
-    const ready = { unsure: "?", answers: [{ words: ["intern"], text: "Two.", at: "background" }] };
+    const ready = { unsure: "?", answers: [{ words: ["intern"], text: "Two.", at: "#background" }] };
     expect(find(ready, "Any INTERNSHIPS?")?.text).toBe("Two.");
     expect(find(ready, "weather")).toBeNull();
   });

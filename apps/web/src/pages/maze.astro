@@ -1,0 +1,64 @@
+---
+import "../styles/controls.css";
+import "../styles/maze.css";
+import { profile } from "@allabadi/content";
+import { patrol } from "@allabadi/range";
+import { bars, letter, route, SIZE, type Wall } from "@allabadi/range/maze";
+import Foot from "../components/Foot.astro";
+import Top from "../components/Top.astro";
+import Base from "../layouts/Base.astro";
+
+const line = ({ dir, x, y }: Wall) => (dir === "v" ? `M${x} ${y}v1` : `M${x} ${y}h1`);
+const frame = `M0 1V${SIZE}H7M8 ${SIZE}H${SIZE}V0H0`;
+---
+<Base title={`The maze: ${profile.name}`} description="The logo of this site is a real maze. Get through it without setting off an alert.">
+  <Top />
+  <main class="maze" id="main" data-maze>
+    <div class="how">
+      <h1>Get through the screen</h1>
+      <p>The logo is a maze with one way out. Lead the light from the top left corner to the gap at the bottom.</p>
+      <p>Two detection rules watch your moves.</p>
+      <ul>
+        <li data-watch="walls">
+          <span>{patrol.walls.count} walls hit in {patrol.walls.window} seconds</span>
+          <meter min="0" max={patrol.walls.count} value="0" aria-label="Walls hit"></meter>
+        </li>
+        <li data-watch="speed">
+          <span>{patrol.speed.count} steps in {patrol.speed.window} seconds</span>
+          <meter min="0" max={patrol.speed.count} value="0" aria-label="Steps taken quickly"></meter>
+        </li>
+      </ul>
+    </div>
+    <div class="field" data-field tabindex="0" role="application" aria-label="Maze. Use the arrow keys to move the light.">
+      <svg class="plan" viewBox={`-0.3 -0.3 ${SIZE + 0.6} ${SIZE + 0.6}`} aria-hidden="true">
+        <path class="plan-frame" d={frame}></path>
+        <path class="plan-bars" d={bars.map(line).join("")}></path>
+        <path class="plan-letter" d={letter.map(line).join("")}></path>
+        <polyline class="plan-way" points={route.map(([x, y]) => `${x + 0.5},${y + 0.5}`).join(" ")}></polyline>
+        <circle class="plan-light" cx="0.5" cy="0.5" r="0.27" data-plan-light></circle>
+      </svg>
+    </div>
+    <div class="play">
+      <p class="verdict" data-maze-status role="status">Drag the light, or use the arrows.</p>
+      <div class="controls">
+        <div class="pad" role="group" aria-label="Move the light">
+          <button type="button" data-way="u" aria-label="Up"></button>
+          <button type="button" data-way="l" aria-label="Left"></button>
+          <button type="button" data-way="r" aria-label="Right"></button>
+          <button type="button" data-way="d" aria-label="Down"></button>
+        </div>
+        <div class="buttons">
+          <button class="button" type="button" data-again>Start again</button>
+          <button class="button" type="button" data-show>Show the way</button>
+        </div>
+      </div>
+      <p class="quiet" data-totals hidden></p>
+    </div>
+  </main>
+  <Foot />
+  <script>
+    import { need } from "../scripts/dom.ts";
+    import { maze } from "../scripts/maze.ts";
+    maze(need("[data-maze]"));
+  </script>
+</Base>

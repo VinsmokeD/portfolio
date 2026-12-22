@@ -1,7 +1,6 @@
-import { color } from "@allabadi/brand";
 import { findings, HOSTS, PORTS, type ScanResult, scan, speeds } from "@allabadi/range";
 import { need, play, span } from "./dom.ts";
-import { scene } from "./scene.ts";
+import { signal } from "./scene.ts";
 
 export const pace = (perSecond: number) =>
   perSecond < 1
@@ -30,12 +29,17 @@ const open = new Set([
 function draw(canvas: HTMLCanvasElement, done: number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  const style = getComputedStyle(canvas);
+  const [waiting, closed, ink, attack] = ["--line", "--quiet", "--ink", "--attack"].map((c) =>
+    style.getPropertyValue(c).trim(),
+  ) as [string, string, string, string];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < HOSTS * PORTS; i++) {
     const [host, port] = [Math.floor(i / PORTS), i % PORTS];
     // The scan takes the same port on every machine before it moves to the next.
     const seen = port * HOSTS + host < done;
-    ctx.fillStyle = !seen ? color.rail : risky.has(i) ? color.attack : open.has(i) ? color.bone : "#48627f";
+    ctx.fillStyle = !seen ? waiting : risky.has(i) ? attack : open.has(i) ? ink : closed;
+    ctx.globalAlpha = seen && !open.has(i) ? 0.5 : 1;
     ctx.beginPath();
     ctx.arc(host * 210 + 10 + (port % 10) * 19, 12 + Math.floor(port / 10) * 20, seen && open.has(i) ? 7 : 4.5, 0, 7);
     ctx.fill();
@@ -96,7 +100,8 @@ export function supernova(root: HTMLElement) {
         const at = t * result.takes;
         status.textContent = t < 1 ? "Scanning. Time is sped up." : `Done in ${span(result.takes)} of lab time.`;
         const fires = [result.fast, result.slow].some((f) => f !== null && f > before && f <= at);
-        scene()?.signal(fires ? "detect" : "attack", fires ? 1 : 0.35);
+        signal("attack");
+        if (fires) signal("detect");
         before = at;
       },
       () => {
@@ -105,5 +110,7 @@ export function supernova(root: HTMLElement) {
       },
     );
   });
+  // The dots are drawn in the colours of the theme.
+  document.documentElement.addEventListener("theme", rest);
   rest();
 }

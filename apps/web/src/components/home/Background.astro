@@ -1,90 +1,129 @@
 ---
 import { profile } from "@allabadi/content";
+import { facts, type Lang, small, words } from "../../words.ts";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { experience, degree, skills, languages } = facts(lang);
+const say = words[lang];
 ---
-<section class="solid background" id="background" aria-labelledby="background-title">
-  <div class="wrap">
-    <h2 id="background-title">Background</h2>
-    <div class="ledger">
-      <div>
-        <h3>Education</h3>
+<section class="background" id="background" aria-labelledby="background-title">
+  <h2 id="background-title">{say.background}</h2>
+  <div class="columns">
+    <div>
+      <h3>{say.internships}</h3>
+      <ul>
         {
-          profile.education.map((e) => (
-            <div class="entry">
-              <h4>{e.title}</h4>
-              <p class="quiet">{e.where}</p>
+          experience.map((e) => (
+            <li>
+              <strong>{e.title}</strong>
+              <span lang="en" dir="ltr">{e.where}</span>
               <p>{e.summary}</p>
-            </div>
+            </li>
           ))
         }
-      </div>
-      <div>
-        <h3>Internships</h3>
+      </ul>
+    </div>
+    <div>
+      <h3>{say.education}</h3>
+      <ul>
         {
-          profile.experience
-            .filter((e) => !e.unconfirmed)
-            .map((e) => (
-              <div class="entry">
-                <h4>{e.title}</h4>
-                <p class="quiet">{e.where}</p>
+          lang === "en" ? (
+            profile.education.map((e) => (
+              <li>
+                <strong>{e.title}</strong>
+                <span>{e.where}</span>
                 <p>{e.summary}</p>
-              </div>
+              </li>
             ))
+          ) : (
+            <li><p>{degree}</p></li>
+          )
         }
-      </div>
+      </ul>
       {
-        profile.credentials.length > 0 && (
-          <div>
+        lang === "en" && profile.credentials.length > 0 && (
+          <>
             <h3>Certificates</h3>
-            {profile.credentials.map((c) => (
-              <div class="entry">
-                <h4>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</h4>
-                <p class="quiet">{c.issuer}, {c.year}</p>
-              </div>
-            ))}
-          </div>
+            <ul>
+              {profile.credentials.map((c) => (
+                <li>
+                  <strong>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</strong>
+                  <span>{c.issuer}, {c.year}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )
       }
-      <div>
-        <h3>Skills</h3>
+    </div>
+    <div>
+      <h3>{say.skills}</h3>
+      <ul>
         {
-          profile.skills.map((g) => (
-            <div class="entry">
-              <h4>{g.name}</h4>
-              <p>{g.items.join(", ")}</p>
-            </div>
+          skills.map((g) => (
+            <li>
+              <strong>{g.name}</strong>
+              <p lang="en" dir="ltr">{g.items.join(", ")}</p>
+            </li>
           ))
         }
-        <div class="entry">
-          <h4>Languages</h4>
-          <p>{profile.languages.join(" and ")}</p>
-        </div>
-      </div>
-      <div>
-        <h3>Practice labs</h3>
-        <div class="entry">
-          <h4><a href={profile.links.hackthebox} rel="me">Hack The Box</a></h4>
-          <p data-lab="hackthebox" hidden></p>
-        </div>
-        <div class="entry">
-          <h4><a href={profile.links.tryhackme} rel="me">TryHackMe</a></h4>
-          <p data-lab="tryhackme" hidden></p>
-        </div>
-      </div>
-      <div>
-        <h3>This site</h3>
-        <div class="entry">
-          <h4>No trackers</h4>
-          <p>No analytics, no ads. A cookie is set only if you ask the guide a question. <a href="/privacy/">What is stored</a></p>
-        </div>
-        <div class="entry" data-grade hidden>
-          <h4>Security headers</h4>
-          <p></p>
-        </div>
-        <div class="entry" data-probes hidden>
-          <h4>Bots</h4>
-          <p></p>
-        </div>
-      </div>
+        <li>
+          <strong>{say.languages}</strong>
+          <p>{languages}</p>
+        </li>
+      </ul>
     </div>
+    {
+      lang === "en" && (
+        <>
+          <div id="builds">
+            <h3>Smaller projects</h3>
+            <ul>
+              {small.map((p) => (
+                <li>
+                  <strong>{p.site ? <a href={p.site}>{p.name}</a> : p.name}</strong>
+                  <span>{p.role}</span>
+                  <p>{p.line}</p>
+                  <p class="quiet" data-repo={p.repo} hidden></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Practice labs</h3>
+            <ul>
+              <li>
+                <strong><a href={profile.links.hackthebox} rel="me">Hack The Box</a></strong>
+                <p data-lab="hackthebox" hidden></p>
+              </li>
+              <li>
+                <strong><a href={profile.links.tryhackme} rel="me">TryHackMe</a></strong>
+                <p data-lab="tryhackme" hidden></p>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>This site</h3>
+            <ul>
+              <li>
+                <strong>No trackers</strong>
+                <p>No analytics, no ads. A cookie is set only if you ask the guide a question. <a href="/privacy/">What is stored</a></p>
+              </li>
+              <li data-grade hidden>
+                <strong>Security headers</strong>
+                <p></p>
+              </li>
+              <li data-probes hidden>
+                <strong>Bots</strong>
+                <p></p>
+              </li>
+            </ul>
+          </div>
+        </>
+      )
+    }
   </div>
 </section>

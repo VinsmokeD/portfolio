@@ -1,356 +1,492 @@
-/* The page around the scene: ground, type, links, buttons, header, footer. */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-* {
-  margin: 0;
-}
-html {
-  background: var(--ink);
-  color: var(--mist);
-  font: 400 1.0625rem / 1.6 var(--text);
-  scroll-padding-top: 5rem;
-  -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
-  accent-color: var(--detect);
-}
-body {
-  min-height: 100svh;
-  overflow-wrap: break-word;
-}
-h1,
-h2,
-h3 {
-  color: var(--bone);
-  font-family: var(--display);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-h1 {
-  font-size: clamp(2.75rem, 1.7rem + 4.4vw, 5.5rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-h2 {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-}
-h3 {
-  font-size: 1.375rem;
-}
-h4 {
-  color: var(--bone);
-  font: 600 1.0625rem / 1.4 var(--text);
-}
-p {
-  max-width: 62ch;
-  text-wrap: pretty;
-}
-ul,
-ol {
-  padding: 0;
-  list-style: none;
-}
-img,
-svg,
-canvas {
-  display: block;
-  max-width: 100%;
-}
-a {
-  color: var(--detect);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-a:hover {
-  color: var(--bone);
-}
-:focus-visible {
-  outline: 2px solid var(--detect);
-  outline-offset: 3px;
-}
-[hidden] {
-  display: none !important;
-}
-::selection {
-  background: var(--detect);
-  color: var(--ink);
-}
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-.wrap {
-  width: min(76rem, 100% - 2 * clamp(1.25rem, 4vw, 3rem));
-  margin-inline: auto;
-}
-.quiet {
-  color: var(--dusk);
-}
-.away {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Buttons: the main one is bone, like the inlay; the rest are outlines. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.15rem;
-  border: 1px solid var(--dusk);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--bone);
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-quick),
-    border-color var(--dur-quick),
-    color var(--dur-quick);
-}
-.button:hover {
-  border-color: var(--bone);
-  background: rgb(242 234 216 / 0.08);
-  color: var(--bone);
-}
-.button.main {
-  border-color: var(--bone);
-  background: var(--bone);
-  color: var(--ink);
-}
-.button.main:hover {
-  background: #fff;
-  border-color: #fff;
-}
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-/* A line with a gap in it, like the one missing bar in the logo. */
-.breach {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(90deg, var(--rail) 0 71%, transparent 71% 74.5%, var(--rail) 74.5%);
-}
-
-.skip {
-  position: fixed;
-  z-index: 30;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.6rem 1rem;
-  background: var(--bone);
-  color: var(--ink);
-  transform: translateY(-200%);
-}
-.skip:focus {
-  transform: none;
-}
-
-.top {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
-}
-.top::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 -1.5rem;
-  background: linear-gradient(rgb(4 10 20 / 0.97) 55%, rgb(4 10 20 / 0));
-  pointer-events: none;
-}
-.home {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 2.75rem;
-  color: var(--bone);
-  font: 600 1.0625rem / 1 var(--display);
-  text-decoration: none;
-}
-.home svg {
-  width: 1.7rem;
-  height: 2.05rem;
-}
-.menu {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--bone);
-}
-.menu a,
-.menu button,
-.menu-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.8rem;
-  border: 0;
-  background: none;
-  color: var(--bone);
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-.menu a:hover,
-.menu button:hover {
-  text-decoration: underline;
-}
-.menu [aria-current] {
-  text-decoration: underline;
-}
-.menu .ask-open {
-  margin-left: 0.5rem;
-  border: 1px solid var(--dusk);
-  border-radius: 3px;
-}
-.menu-button {
-  display: none;
-}
-@media (min-width: 54.01rem) {
-  .menu[popover] {
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    overflow: visible;
-  }
-}
-@media (max-width: 54rem) {
-  .menu-button {
-    display: inline-flex;
-    border: 1px solid var(--dusk);
-    border-radius: 3px;
-  }
-  .menu:not(:popover-open) {
-    display: none;
-  }
-  .menu:popover-open {
-    position: fixed;
-    inset: 4.25rem 1.25rem auto auto;
-    display: grid;
-    min-width: 14rem;
-    padding: 0.5rem;
-    border: 1px solid var(--rail);
-    border-radius: 3px;
-    background: var(--room);
-    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.6);
-  }
-  .menu .ask-open {
-    margin: 0.5rem 0 0;
-    justify-content: center;
-  }
-}
-
-.foot {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  padding: 1.25rem 0 2rem;
-  font-size: 0.9375rem;
-}
-.foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--mist);
-}
-
-/* Plain pages: privacy, write-ups, not found, Arabic. */
-.page {
-  width: min(46rem, 100% - 2.5rem);
-  margin-inline: auto;
-  padding: clamp(3rem, 9vh, 7rem) 0 5rem;
-}
-.page h1 {
-  font-size: clamp(2.5rem, 2rem + 2.5vw, 4rem);
-}
-.page h1 + p {
-  margin-top: 1.25rem;
-  font-size: 1.25rem;
-}
-.page h2 {
-  margin: 3rem 0 0.75rem;
-  font-size: 1.6rem;
-}
-.page h3 {
-  margin: 2rem 0 0.5rem;
-}
-.page p + p,
-.page p + ul,
-.page p + pre,
-.page pre + p,
-.page ul + p {
-  margin-top: 1rem;
-}
-.page li + li {
-  margin-top: 0.9rem;
-}
-.page strong {
-  color: var(--bone);
-  font-weight: 600;
-}
-.page code {
-  font: 0.9em / 1.5 var(--code);
-}
-.page pre {
-  overflow-x: auto;
-  padding: 1rem;
-  border: 1px solid var(--rail);
-  background: var(--room);
-}
-.page .buttons {
-  margin-top: 2rem;
-}
-[dir="rtl"] :is(h1, h2, h3) {
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
+/*
+ * What every page shares: type, links, buttons, the bar at the top, the footer, and the plain pages. It is a layer of its
+ * own, so that the rules of a page always win, in whatever order the browser gets the files.
+ */
+@layer base {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    box-sizing: border-box;
   }
-}
-@media (forced-colors: active) {
+  * {
+    margin: 0;
+  }
+  :root {
+    --weight: 400;
+    --tight: -0.012em;
+    --lines: 1.02;
+    --edge: clamp(1.25rem, 4vw, 4rem);
+    /* What the bar, the menu and quiet buttons are made of. The world shows through a little. */
+    --glass: color-mix(in srgb, var(--ground) 74%, transparent);
+    --rim: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  :root[data-theme="light"] {
+    --weight: 700;
+    --tight: -0.035em;
+    --lines: 0.96;
+    --glass: color-mix(in srgb, var(--panel) 90%, transparent);
+  }
+  :root:lang(ar) {
+    --weight: 600;
+    --tight: 0;
+    --lines: 1.3;
+  }
+  html {
+    background: var(--ground);
+    color: var(--text);
+    font: 400 1.0625rem / 1.6 var(--body);
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    accent-color: var(--accent);
+  }
+  body {
+    min-height: 100svh;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: var(--weight);
+    line-height: var(--lines);
+    letter-spacing: var(--tight);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 1.7rem + 4.4vw, 5.5rem);
+  }
+  h2 {
+    font-size: clamp(2.4rem, 1.5rem + 3vw, 4.2rem);
+  }
+  h3 {
+    font-size: 1.6rem;
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  img,
+  svg,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--ground);
+  }
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  summary {
+    cursor: pointer;
+  }
+  .quiet {
+    color: var(--quiet);
+  }
+  .away {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Pictures and words that belong to one theme only. */
+  :root[data-theme="light"] .in-dark,
+  :root:not([data-theme="light"]) .in-light {
+    display: none;
+  }
+
+  .mark {
+    fill: none;
+  }
+  .mark-way {
+    stroke: var(--way);
+  }
+  .mark-bars {
+    stroke: currentColor;
+  }
+
   .button {
-    border: 1px solid ButtonText;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 1.4rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--rim);
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-quick),
+      color var(--dur-quick);
+  }
+  .button:hover {
+    background: var(--panel);
+  }
+  .button.main {
+    background: var(--button);
+    box-shadow: none;
+    color: var(--on);
+  }
+  .button.main:hover {
+    background: color-mix(in srgb, var(--button) 86%, var(--on));
+  }
+  .button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .skip {
+    position: fixed;
+    z-index: 30;
+    top: 0.75rem;
+    inset-inline-start: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-radius: 99px;
+    background: var(--button);
+    color: var(--on);
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+
+  /* The bar floats above the page, so it is the same on every page and in both themes. */
+  .top {
+    position: fixed;
+    z-index: 20;
+    inset: 0.9rem 0 auto;
+    display: flex;
+    justify-content: center;
+    padding-inline: 0.75rem;
+    pointer-events: none;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    max-width: 100%;
+    padding: 0.35rem;
+    border-radius: 99px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--rim);
+    color: var(--ink);
+    backdrop-filter: blur(16px) saturate(1.3);
+    pointer-events: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font: var(--weight) 1.2rem / 1 var(--display);
+    letter-spacing: var(--tight);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand .mark {
+    width: 1.3rem;
+    height: 1.58rem;
+  }
+  .menu {
+    align-items: center;
+    gap: 0.2rem;
+    color: inherit;
+  }
+  .menu a,
+  .menu button,
+  .menu-button,
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    font-size: 0.9688rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :is(.menu a, .menu button, .menu-button, .switch):hover {
+    background: var(--rim);
+  }
+  .menu [aria-current] {
+    text-decoration: underline;
+  }
+  .menu .to-contact {
+    background: var(--button);
+    color: var(--on);
+    font-weight: 600;
+  }
+  .menu .to-contact:hover {
+    background: color-mix(in srgb, var(--button) 86%, var(--on));
+  }
+  /* The switch between the themes: half in the light, half in the dark. Its words are for screen readers. */
+  .switch {
+    order: 1;
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+  .switch::before {
+    content: "";
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .switch span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .menu-button {
+    order: 2;
+  }
+  @media (min-width: 60.01rem) {
+    .menu[popover] {
+      position: static;
+      display: flex;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      overflow: visible;
+    }
+    .menu-button {
+      display: none;
+    }
+  }
+  @media (max-width: 60rem) {
+    .menu:popover-open {
+      position: fixed;
+      inset: 4.6rem 0.75rem auto auto;
+      display: grid;
+      min-width: 15rem;
+      padding: 0.5rem;
+      border: 0;
+      border-radius: 1.6rem;
+      background: var(--panel);
+      box-shadow:
+        inset 0 0 0 1px var(--rim),
+        0 1.5rem 3rem rgb(0 0 0 / 0.35);
+    }
+    [dir="rtl"] .menu:popover-open {
+      inset: 4.6rem auto auto 0.75rem;
+    }
+    .menu a,
+    .menu button {
+      min-height: 3rem;
+    }
+    .menu .to-contact {
+      justify-content: center;
+      margin-top: 0.4rem;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.6rem;
+    padding: 1rem var(--edge) 1.4rem;
+    font-size: 0.9375rem;
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* Plain pages: privacy, write-ups, not found. */
+  .page {
+    width: min(46rem, 100% - 2 * var(--edge));
+    min-height: calc(100svh - 5rem);
+    margin-inline: auto;
+    padding: clamp(7rem, 18vh, 10rem) 0 5rem;
+  }
+  .page h1 {
+    font-size: clamp(2.6rem, 2rem + 3vw, 4.4rem);
+  }
+  .page h1 + p {
+    margin-top: 1.5rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+  }
+  .page h2 {
+    margin: 3rem 0 0.9rem;
+    font-size: 1.8rem;
+  }
+  .page h3 {
+    margin: 2rem 0 0.6rem;
+  }
+  .page p + p,
+  .page p + ul,
+  .page p + pre,
+  .page pre + p,
+  .page ul + p {
+    margin-top: 1rem;
+  }
+  .page li + li {
+    margin-top: 0.9rem;
+  }
+  .page code {
+    font: 0.9em / 1.5 var(--code);
+  }
+  .page pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 0.6rem;
+    background: var(--panel);
+  }
+  .page .buttons {
+    margin-top: 2rem;
+  }
+
+  /* The world behind a page. The still picture is there first; the canvas comes over it when it can. */
+  .stage {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 100svh;
+    min-height: 40rem;
+    overflow: hidden;
+  }
+  .stage :is(img, canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .still img {
+    object-fit: cover;
+  }
+  /* Pages that read from right to left show the world as in a mirror, so that it leaves room for their words. */
+  [dir="rtl"] :is(.still img, .stage canvas) {
+    scale: -1 1;
+  }
+  .stage canvas {
+    opacity: 0;
+    transition: opacity 900ms;
+  }
+  .live .stage {
+    position: fixed;
+    height: 100lvh;
+    min-height: 0;
+  }
+  .live .stage canvas {
+    opacity: 1;
+  }
+  .live main .still {
+    display: none;
+  }
+  .pause {
+    position: fixed;
+    z-index: 10;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    inset-inline-end: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--rim);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .pause:hover {
+    background: var(--panel);
+  }
+  .pause::before {
+    content: "";
+    display: block;
+    width: 0.75rem;
+    height: 0.85rem;
+    margin: auto;
+    border: solid currentColor;
+    border-width: 0 0.22rem;
+  }
+  /* Pressed: the motion is paused, and the button shows the sign for play. */
+  .pause[aria-pressed="true"]::before {
+    width: 0.8rem;
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .pause {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .button,
+    .bar,
+    .menu:popover-open,
+    .pause {
+      border: 1px solid ButtonText;
+    }
+    .still {
+      display: none;
+    }
   }
 }

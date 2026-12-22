@@ -1,33 +1,9 @@
 ---
 import { profile } from "@allabadi/content";
-import Ask from "../components/home/Ask.astro";
-import Background from "../components/home/Background.astro";
-import Builds from "../components/home/Builds.astro";
-import Contact from "../components/home/Contact.astro";
-import Hero from "../components/home/Hero.astro";
-import Maze from "../components/home/Maze.astro";
-import Work from "../components/home/Work.astro";
-import Top from "../components/Top.astro";
-import Base from "../layouts/Base.astro";
-import "../styles/home.css";
+import Home from "../layouts/Home.astro";
 ---
-<Base
-  alternates
+<Home
+  lang="en"
   title={`${profile.name}: ${profile.headline}`}
   description={`${profile.headline}, based in ${profile.based}. ${profile.positioning}`}
->
-  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
-  <Top home />
-  <main id="main">
-    <Hero />
-    <Work />
-    <Builds />
-    <Maze />
-    <Background />
-    <Contact />
-  </main>
-  <Ask />
-  <script>
-    import "../scripts/home.ts";
-  </script>
-</Base>
+/>

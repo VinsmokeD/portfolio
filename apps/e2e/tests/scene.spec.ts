@@ -1,73 +1,111 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./page.ts";
 
-// CI has no graphics card. ?scene=on draws the scene in software anyway: slow, but the same code.
-const ON = "/?scene=on";
-const up = (page: Page) => expect(page.locator("html.scene-on")).toBeAttached({ timeout: 60_000 });
+// CI has no graphics card. ?scene=on draws the world in software anyway: small and slow, but the same code.
+const live = (page: Page) => expect(page.locator("html.live")).toBeAttached({ timeout: 60_000 });
+const still = (page: Page) => expect(page.locator("html.live")).toHaveCount(0);
+/** The scripts and pictures of the 3D worlds. */
 const downloads = (page: Page) => {
   const got: string[] = [];
   page.on("request", (r) => {
-    if (/\/stage\.[^/]+\.js/.test(r.url())) got.push(r.url());
+    if (/\/(world|storm|day|rope|person|tree|plaster|stone|cloud-noise)[^/]*\.(js|bin|avif)$/.test(r.url()))
+      got.push(r.url());
   });
   return got;
 };
+/** How many different colours a part of the window shows. A black or empty canvas has one. */
+const colours = async (page: Page) => {
+  const shot = await page.locator(".stage canvas").screenshot();
+  return page.evaluate(
+    async (bytes) => {
+      const picture = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+      const ctx = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
+      ctx?.drawImage(picture, 0, 0);
+      const { data } = ctx?.getImageData(0, 0, picture.width, picture.height) ?? { data: [] };
+      const seen = new Set<number>();
+      for (let i = 0; i < data.length; i += 4 * 97)
+        seen.add((((data[i] ?? 0) >> 4) << 8) | (((data[i + 1] ?? 0) >> 4) << 4) | ((data[i + 2] ?? 0) >> 4));
+      return seen.size;
+    },
+    [...shot],
+  );
+};
 
-test("the scene draws, and hands back to the pictures when the graphics card goes away", async ({ page }) => {
-  test.slow();
-  await page.goto(ON);
-  await up(page);
-  // A real picture, not a black window: the sky is blue on the right of the first view.
-  const shot = await page.screenshot({ clip: { x: 1000, y: 380, width: 40, height: 40 } });
-  expect(shot.length).toBeGreaterThan(400);
-  await page.evaluate(() => {
-    const gl = (document.getElementById("scene") as HTMLCanvasElement).getContext("webgl2");
-    const card = gl?.getExtension("WEBGL_lose_context");
-    card?.loseContext();
-    setTimeout(() => card?.restoreContext(), 1500);
-  });
-  await expect(page.locator("html.scene-on")).toHaveCount(0);
-  await up(page);
-});
-
-test("the maze can be played on the 3D screen by dragging", async ({ page }) => {
-  test.slow();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(ON);
-  await up(page);
-  await page.locator("#maze").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  const field = page.locator("[data-field]");
-  await expect(field).toBeInViewport();
-  const box = await field.boundingBox();
-  if (!box) throw new Error("no field");
-  // Look for the light: a press near it holds it, and a pull to the right moves it.
-  const status = page.locator("[data-maze-status]");
-  for (let y = box.y + 12; y < box.y + 90 && !/watching/i.test((await status.textContent()) ?? ""); y += 20) {
-    for (let x = box.x + 4; x < box.x + 200; x += 24) {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x + 90, y, { steps: 3 });
-      await page.mouse.up();
-      if (/watching/i.test((await status.textContent()) ?? "")) break;
-    }
+for (const theme of ["dark", "light"] as const) {
+  for (const path of ["/", "/work/parallax/"]) {
+    test(`the world behind ${path} draws in the ${theme} theme`, async ({ page }) => {
+      test.slow();
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`${path}?scene=on`);
+      await live(page);
+      expect(await colours(page)).toBeGreaterThan(12);
+    });
   }
-  await expect(status).toContainText("They are watching");
+}
+
+test("a wall in the street can be read and used", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/?scene=on");
+  await live(page);
+  await page.locator("#supernova").evaluate((el) => el.scrollIntoView());
+  const link = page.getByRole("link", { name: "Try the demo: SUPERNOVA" });
+  await expect(link).toBeInViewport();
+  await link.click();
+  await expect(page.getByRole("heading", { level: 1, name: "SUPERNOVA" })).toBeVisible();
 });
 
-test("a device that would draw it in software keeps the pictures and skips the download", async ({ page }) => {
+test("changing the theme changes the world", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/?scene=on");
+  await live(page);
+  await page.getByRole("button", { name: "Use the light theme" }).click();
+  await still(page);
+  await live(page);
+  await expect(page.locator(".stage canvas")).toHaveCount(1);
+});
+
+test("the motion can be paused", async ({ page }) => {
+  test.slow();
+  await page.goto("/work/owasp/?scene=on");
+  const pause = page.getByRole("button", { name: "Pause motion" });
+  await expect(pause).toBeHidden();
+  await live(page);
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the page hands back to the pictures when the graphics card goes away, and tries again", async ({ page }) => {
+  test.slow();
+  await page.goto("/work/parallax/?scene=on");
+  await live(page);
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>(".stage canvas")?.getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  });
+  await still(page);
+  await live(page);
+});
+
+test("a device without a graphics card keeps the pictures and downloads nothing of the world", async ({ page }) => {
+  const got = downloads(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator("html.scene-on")).toHaveCount(0);
-  await expect(page.locator(".still img").first()).toBeVisible();
+  await still(page);
+  expect(got).toEqual([]);
+  await expect(page.locator(".stage .still:visible img")).toBeVisible();
 });
 
-test("without WebGL nothing of the scene is downloaded and the maze still works", async ({ page }) => {
+test("without WebGL everything still works", async ({ page }) => {
   const got = downloads(page);
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "WebGL2RenderingContext");
   });
-  await page.goto("/");
+  await page.goto("/work/parallax/?scene=on");
   await page.waitForLoadState("networkidle");
   expect(got).toEqual([]);
-  await page.getByRole("button", { name: "Right" }).click();
-  await expect(page.locator("[data-maze-status]")).toContainText("They are watching");
+  await expect(page.locator("[data-verdict]")).toContainText("Caught");
 });

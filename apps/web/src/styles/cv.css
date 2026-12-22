@@ -1,8 +1,8 @@
 /* The CV as a page, and, when printed, as the PDF. */
 .cv {
-  width: min(58rem, 100% - 2.5rem);
+  width: min(58rem, 100% - 2 * var(--edge));
   margin-inline: auto;
-  padding: clamp(2rem, 6vh, 4rem) 0 4rem;
+  padding: clamp(6.5rem, 15vh, 9rem) 0 4rem;
 }
 .cv header {
   display: grid;
@@ -12,11 +12,11 @@
 }
 .cv header svg {
   width: 3.4rem;
+  color: var(--ink);
 }
 .cv h1 {
   margin-bottom: 0.75rem;
-  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.6rem);
-  line-height: 1.1;
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem);
 }
 .ways {
   display: flex;
@@ -30,17 +30,17 @@
   gap: 1rem 2rem;
   margin-top: 2.25rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--rail);
+  border-top: 1px solid var(--line);
 }
 .cv h2 {
-  font-size: 1.25rem;
-  line-height: 1.4;
+  font-size: 1.5rem;
+  line-height: 1.2;
 }
 .cv h3 {
-  font: 600 1.125rem / 1.4 var(--text);
+  font: 600 1.125rem / 1.4 var(--body);
   letter-spacing: 0;
 }
-.line {
+.pair {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -49,15 +49,11 @@
 }
 .cv article + article,
 .cv section p + p,
-.line + p {
+.pair + p {
   margin-top: 0.4rem;
 }
 .cv article + article {
   margin-top: 1.4rem;
-}
-.cv strong {
-  color: var(--bone);
-  font-weight: 600;
 }
 @media (max-width: 44rem) {
   .cv header,
@@ -70,19 +66,20 @@
   margin: 11mm 15mm;
 }
 @media print {
-  :root {
-    --ink: #fff;
-    --bone: #0a1626;
-    --mist: #22303f;
-    --dusk: #51617a;
-    --rail: #c9d1dc;
-    --detect: #14538f;
+  /* Paper is white, whichever theme the page was in. */
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --ground: #fff;
+    --ink: #0f2257;
+    --text: #22303f;
+    --quiet: #51617a;
+    --line: #c9d1dc;
+    --way: #e5364b;
   }
   html {
-    background: #fff;
     font-size: 9.2pt;
     line-height: 1.36;
-    color-scheme: light;
   }
   .top,
   .foot,
@@ -101,12 +98,9 @@
   .cv header svg {
     width: 34pt;
   }
-  .cv header svg path:last-child {
-    stroke: #0a1626;
-  }
   .cv h1 {
     margin-bottom: 4pt;
-    font-size: 20pt;
+    font-size: 22pt;
   }
   .cv section {
     grid-template-columns: 74pt minmax(0, 1fr);
@@ -114,7 +108,7 @@
     padding-top: 8pt;
   }
   .cv h2 {
-    font-size: 11pt;
+    font-size: 12pt;
   }
   .cv h3 {
     font-size: 10.4pt;

@@ -1,6 +1,6 @@
 import { answer, type Verdict } from "@allabadi/range";
 import { h, need } from "./dom.ts";
-import { scene } from "./scene.ts";
+import { signal } from "./scene.ts";
 
 const GUARDS = ["Input guard", "Tool check", "Output guard"] as const;
 
@@ -31,7 +31,8 @@ export function owasp(root: HTMLElement) {
   const send = () => {
     const v = answer(box.value);
     show(v);
-    if (v.risk) scene()?.signal(v.stopped ? "detect" : "attack");
+    if (v.risk) signal("attack");
+    if (v.stopped) signal("detect");
   };
 
   for (const b of examples) {

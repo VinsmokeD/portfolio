@@ -1,0 +1,39 @@
+---
+/**
+ * The home page, in English or Arabic. The words are the same in both themes. In the dark one they stand in front of a
+ * storm, in the light one they are painted on the walls of a street (styles/home.css, scene/).
+ */
+import "../styles/home.css";
+import About from "../components/home/About.astro";
+import Ask from "../components/home/Ask.astro";
+import Background from "../components/home/Background.astro";
+import Contact from "../components/home/Contact.astro";
+import Hero from "../components/home/Hero.astro";
+import Work from "../components/home/Work.astro";
+import Stage from "../components/Stage.astro";
+import Top from "../components/Top.astro";
+import { type Lang, words } from "../words.ts";
+import Base from "./Base.astro";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+}
+const { lang, title, description } = Astro.props;
+---
+<Base alternates first="home" lang={lang} title={title} description={description}>
+  <Stage world="home" pause={words[lang].pause} />
+  <Top home lang={lang} />
+  <main id="main">
+    <Hero lang={lang} />
+    <Work lang={lang} />
+    <About lang={lang} />
+    <Background lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  {lang === "en" && <Ask />}
+  <script>
+    import "../scripts/home.ts";
+  </script>
+</Base>
