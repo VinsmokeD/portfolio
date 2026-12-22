@@ -4,8 +4,8 @@ Updated 22 Dec 2026.
 
 ## Where things stand
 
-- **Site**: redesigned from the ground up around the logo (branch `redesign`). Version 14, the night meadow, is kept at
-  the tag `v14` and in its own live preview.
+- **Site**: version 17, redesigned from the ground up around the logo (branch `redesign`). Version 14, the night meadow,
+  is kept at the tag `v14` and in its own live preview. Version 16 stays on the branch `design/portfolio-v16`.
 - **Platform**: built and tested locally and in CI. Never deployed.
 - **Content**: confirmed facts only. The open questions are below.
 
@@ -26,5 +26,5 @@ Updated 22 Dec 2026.
 ## Next for us
 
 - Bring the brand book (`design/brand`, tokens v4) up to the new colours and typefaces once he is happy with the look.
-- A full Arabic version, if he asks. `/ar/` has a short page today.
+- The demos and the maze in Arabic, if he asks. `/ar/` has his projects, internships and contact details today.
 - After going live: check the real Core Web Vitals and the header grade on the public address.

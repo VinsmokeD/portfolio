@@ -10,10 +10,12 @@ export class Limiter extends DurableObject {
     const window = Math.floor(now / 1000 / windowSeconds);
     const stored = (await this.ctx.storage.get<{ window: number; count: number }>("c")) ?? { window, count: 0 };
     const count = stored.window === window ? stored.count + 1 : 1;
+    // Over the limit nothing is written: a flood must not eat the free storage writes.
+    if (count > limit) return { ok: false, remaining: 0 };
     await this.ctx.storage.put("c", { window, count });
     // Clean up once the window has passed, so idle keys don't keep storage.
-    await this.ctx.storage.setAlarm(now + windowSeconds * 2000);
-    return { ok: count <= limit, remaining: Math.max(0, limit - count) };
+    if (count === 1) await this.ctx.storage.setAlarm(now + windowSeconds * 2000);
+    return { ok: true, remaining: limit - count };
   }
 
   override async alarm(): Promise<void> {

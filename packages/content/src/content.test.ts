@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factSheet, guidePrompt, localAnswers, PLACES, placeFor, profile, SECURITY } from "./index.ts";
+import { arabic, factSheet, guidePrompt, localAnswers, PLACES, placeFor, profile, SECURITY } from "./index.ts";
 import { Credential, Project } from "./schema.ts";
 
 describe("profile", () => {
@@ -14,6 +14,12 @@ describe("profile", () => {
       const f = facts.projects.find((x) => x.id === p.id);
       expect(f?.code).not.toContain(`github.com/VinsmokeD/${p.repo}`);
     }
+  });
+
+  it("has every main project and both internships in Arabic", () => {
+    const main = profile.projects.filter((p) => !p.small).map((p) => p.id);
+    expect(Object.keys(arabic.projects)).toEqual(main);
+    expect(arabic.experience).toHaveLength(profile.experience.length);
   });
 
   it("keeps personal repositories off the allow-list", () => {

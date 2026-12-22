@@ -1,7 +1,8 @@
 # Changing the content
 
 Every fact lives in one file, `packages/content/src/profile.ts`. The pages, the CV, the search data and the AI guide
-read from it. After any change run:
+read from it. The Arabic page has the same facts in `arabic.ts` beside it: when you change one, change the other. After
+any change run:
 
 ```sh
 pnpm build:cv     # builds the site and reprints cv.pdf

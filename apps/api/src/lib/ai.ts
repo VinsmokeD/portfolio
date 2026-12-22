@@ -14,15 +14,20 @@ export async function* streamAnswer(env: Env, system: string, turns: Turn[], sig
     { messages: [{ role: "system", content: system }, ...turns], stream: true, max_tokens: MAX_OUTPUT_TOKENS },
     { signal } as AiOptions,
   )) as unknown as ReadableStream<Uint8Array>;
-  yield* parseSse(stream);
+  yield* parseSse(stream, signal);
 }
 
 /** Workers AI streams server-sent events. Models emit either {response} or OpenAI-style deltas. */
-export async function* parseSse(stream: ReadableStream<Uint8Array>) {
+export async function* parseSse(stream: ReadableStream<Uint8Array>, signal?: AbortSignal) {
   const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+  // A read that waits for a quiet model does not end by itself when the signal fires, so it races the signal.
+  const stopped = new Promise<never>((_, no) => {
+    signal?.addEventListener("abort", () => no(signal.reason), { once: true });
+  });
+  stopped.catch(() => {});
   let buf = "";
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await Promise.race([reader.read(), stopped]);
     if (done) break;
     buf += value;
     let nl = buf.indexOf("\n");

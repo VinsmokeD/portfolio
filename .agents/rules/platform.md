@@ -17,7 +17,7 @@ description: "Platform, backend and DevOps rules: zero cost, security, supply ch
 - **Input.** Every non-GET call needs our `Origin` and JSON under 16 KB, checked with Zod. The Worker replays a maze run
   instead of believing a score. Text from the AI, from upstreams and from visitors goes into the page with
   `textContent`.
-- **Privacy.** No IP address is stored; limiter keys are HMACs. If you store a new field, say so on `/privacy/`.
+- **Privacy.** No IP address is stored; limiter keys are HMACs that change every day. If you store a new field, say so on `/privacy/`.
 - **Secrets** go in with `pnpm wrangler secret put NAME` (in `apps/api`) or as GitHub environment secrets, typed by
   Mahmoud. They never appear in code, docs, commits or chat.
 - **Packages.** Exact versions, at least 3 days old, install scripts off except the toolchain, Actions pinned to a

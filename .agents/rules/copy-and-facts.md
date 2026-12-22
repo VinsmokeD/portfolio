@@ -13,7 +13,8 @@ happens ("Download CV", "Start again"). If a line only sets a mood, cut it.
 
 ## Facts
 
-`packages/content/src/profile.ts` is the source for the site, the CV, the search data and the guide. Employers act on
+`packages/content/src/profile.ts` is the source for the site, the CV, the search data and the guide; `arabic.ts` beside it
+says the same for `/ar/`, so change both. Employers act on
 it, so only facts he has confirmed go in. Project order: security work first (Parallax, SUPERNOVA, OWASP LLM lab), then
 Tfaddal and CDR Radio, then the smaller projects.
 

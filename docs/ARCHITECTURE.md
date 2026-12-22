@@ -55,7 +55,8 @@ past a free limit requests fail, and nothing is billed, because no payment metho
   same-origin opener and resource policies. `/api/security/score` grades them live.
 - **AI guide**: the browser sends only the visitor's words; the prompt and the facts stay on the server, so it cannot be
   used as a free chatbot. Turnstile comes first, then an HMAC-signed `__Host-` cookie (`HttpOnly`, `Secure`,
-  `SameSite=Strict`). Limits: 10 questions a minute per IP, 6 a minute per session, 250 a day in all, 10 turns of 1,200 characters.
+  `SameSite=Strict`). Limits: 10 questions a minute per IP, 6 a minute per session, 250 a day in all, 10 turns of 1,200
+  characters, and 25 seconds for an answer. Once a limit is reached, further calls write nothing.
   Answers are written to the page with `textContent`.
 - **Writes**: every non-GET call must carry this site's own `Origin` and JSON under 16 KB. Maze runs are replayed, capped
   in length and time, limited to 6 a minute per IP, and only totals are stored.
@@ -74,7 +75,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 ## Privacy
 
 No analytics and no third-party requests except the Turnstile check before the first question. No IP address is stored:
-limiter keys are HMACs, probes keep the time, the path type and the country for 30 days. Worker request logs are off
+limiter keys are HMACs that change every day, probes keep the time, the path type and the country for 30 days. Worker request logs are off
 because they would keep addresses; error logs last 7 days. `/privacy/` says all of this to visitors, so change it with
 the code.
 

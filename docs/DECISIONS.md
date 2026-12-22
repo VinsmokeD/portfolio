@@ -23,11 +23,12 @@ What Mahmoud asked for, approved and turned down, and what we decided, so that n
 | v4      | "Looks Lego'd up"                                                                                                 | No boxy shapes                                           |
 | v8      | "Two very distinct themes with no inspiration"; "colours so faded, like playing a game on minimum graphics"       | One coherent look, vivid colour, high fidelity           |
 | v11     | "I don't want mountains, just a great clear horizon"                                                              | No mountains                                             |
-| v12     | "Fix the character that looks like an alien and fix the red ground"                                               | A person in the scene is hard to get right: v15 has none |
+| v12     | "Fix the character that looks like an alien and fix the red ground"                                               | A person in the scene is hard to get right: v17 has none |
 | v14     | "OK, continue"                                                                                                    |                                                          |
-| v15     | "Rework and redesign, enhance fully on all aspects and make it original, new and next gen on all levels" (22 Dec) | The redesign below                                       |
+| v16     | His own panels, project pages and Arabic text on the meadow (16 to 18 Dec, branch `design/portfolio-v16`)         | His projects are worth reading in Arabic too             |
+| v17     | "Rework and redesign, enhance fully on all aspects and make it original, new and next gen on all levels" (22 Dec) | The redesign below                                       |
 
-## Version 15: the logo becomes the site (22 Dec 2026)
+## Version 17: the logo becomes the site (22 Dec 2026)
 
 The meadow was a beautiful backdrop that said nothing about him. The logo already did: a mashrabiya screen lets you see
 out without being seen, which is what attack and detection are about, and his is also a maze with one way through. So the
@@ -43,6 +44,10 @@ site is now that screen, carved in walnut with the M in bone, at night.
 | Kufam and Hanken Grotesk                                                                                                      | Kufam was drawn for Latin and Arabic together.                                                                        |
 | A one-page CV printed from the page                                                                                           | Selectable text that hiring systems can read, instead of a picture made in the browser.                               |
 | Removed: poppy field, figure, nebula, glass orbs, repository stars, code columns, photo mode, sound, terminal, paid AI option | None of them helped a visitor understand his work, and each one cost weight, upkeep or coherence.                     |
+
+From version 16, which stays untouched on its branch, this one carries over his Arabic project texts (`/ar/`), the
+address hash that changes every day, and three guards in the API: no caching by default, no storage writes from a flood,
+and a time limit on the guide's answers.
 
 ## The brand
 

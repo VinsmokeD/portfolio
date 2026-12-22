@@ -23,6 +23,11 @@ export const api = new Hono<AppEnv>()
       referrerPolicy: "strict-origin-when-cross-origin",
     }),
   )
+  // Nothing here belongs in a cache unless its route says for how long.
+  .use(async (c, next) => {
+    await next();
+    if (!c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
+  })
   // State-changing requests must come from our own pages, whatever their content type.
   .use(async (c, next) => {
     if (c.req.method !== "GET" && c.req.method !== "HEAD") {

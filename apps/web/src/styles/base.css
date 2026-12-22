@@ -331,8 +331,7 @@ textarea {
 .page .buttons {
   margin-top: 2rem;
 }
-[dir="rtl"] h1,
-[dir="rtl"] h2 {
+[dir="rtl"] :is(h1, h2, h3) {
   letter-spacing: 0;
   line-height: 1.3;
 }

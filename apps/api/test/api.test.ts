@@ -1,4 +1,4 @@
-import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { createExecutionContext, env, runInDurableObject, waitOnExecutionContext } from "cloudflare:test";
 import { type Cell, route } from "@allabadi/range/maze";
 import { describe, expect, it, vi } from "vitest";
 import worker from "../src/index.ts";
@@ -50,7 +50,26 @@ describe("snapshots", () => {
   });
 });
 
+describe("limiter", () => {
+  it("stops writing once the limit is reached, so a flood costs no free storage writes", async () => {
+    const stub = E.LIMITER.get(E.LIMITER.idFromName("flood"));
+    const now = Date.now();
+    const hits = [];
+    for (let i = 0; i < 5; i++) hits.push((await stub.hit(2, 60, now)).ok);
+    expect(hits).toEqual([true, true, false, false, false]);
+    const stored = await runInDurableObject(stub, (_, state) => state.storage.get<{ count: number }>("c"));
+    expect(stored?.count).toBe(2);
+    expect((await stub.hit(2, 60, now + 60_000)).ok).toBe(true);
+  });
+});
+
 describe("api", () => {
+  it("keeps every answer out of caches unless its route says how long it may stay", async () => {
+    expect((await call("/api/session/config")).headers.get("cache-control")).toBe("no-store");
+    expect((await call("/api/nothing")).headers.get("cache-control")).toBe("no-store");
+    expect((await call("/api/runs")).headers.get("cache-control")).toBe("public, max-age=30");
+  });
+
   it("stores the repositories once even when GitHub is down, then serves it from D1", async () => {
     const gh = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("GitHub down"));
     try {

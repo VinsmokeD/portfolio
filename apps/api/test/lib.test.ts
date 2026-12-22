@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseSse } from "../src/lib/ai.ts";
-import { safeEqual } from "../src/lib/crypto.ts";
+import { ipBucket, safeEqual } from "../src/lib/crypto.ts";
 import { gradeHeaders } from "../src/lib/headers.ts";
 import { verifyTurnstile } from "../src/lib/turnstile.ts";
 import { kindOf } from "../src/routes/probes.ts";
@@ -38,6 +38,13 @@ describe("helpers", () => {
     expect(safeEqual("abc", "abcd")).toBe(false);
   });
 
+  it("gives an address a new bucket every day, so days cannot be linked", async () => {
+    const secret = "s".repeat(32);
+    const at = (iso: string) => ipBucket(secret, "192.0.2.1", new Date(iso));
+    expect(await at("2026-12-22T00:01:00Z")).toBe(await at("2026-12-22T23:59:00Z"));
+    expect(await at("2026-12-22T23:59:00Z")).not.toBe(await at("2026-12-23T00:01:00Z"));
+  });
+
   it("parses Workers AI event streams of both shapes", async () => {
     const enc = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
@@ -50,6 +57,18 @@ describe("helpers", () => {
     let out = "";
     for await (const t of parseSse(body)) out += t;
     expect(out).toBe("Hello");
+  });
+
+  it("stops waiting for a model that goes quiet halfway", async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start: (c) => c.enqueue(new TextEncoder().encode('data: {"response":"Hel"}\n\n')),
+    });
+    const read = async () => {
+      let out = "";
+      for await (const t of parseSse(body, AbortSignal.timeout(50))) out += t;
+      return out;
+    };
+    await expect(read()).rejects.toThrow();
   });
 });
 
