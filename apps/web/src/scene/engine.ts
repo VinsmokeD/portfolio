@@ -27,6 +27,7 @@ import {
 } from "three";
 import { clamp } from "./math.ts";
 import { BLUR, develop, GROW, MEASURE, PASS, SCREEN, SHRINK, SOFTEN } from "./shaders.ts";
+import { pulse, saves, Tuner } from "./tuner.ts";
 
 export type Uniforms = Record<string, IUniform>;
 export const uniform = <T>(value: T): IUniform<T> => ({ value });
@@ -182,11 +183,7 @@ export class Engine {
   /** Pages that read from right to left show the world as in a mirror. */
   private readonly across = document.documentElement.dir === "rtl" ? -1 : 1;
   private readonly pointer = new Vector2();
-  private level: number;
-  private best = 0;
-  private steady = 0;
-  private hopeless = 0;
-  private samples: number[] = [];
+  private readonly tuner: Tuner;
   private frames = 0;
   private until = 0;
   private last = 0;
@@ -249,7 +246,7 @@ export class Engine {
     this.camera.up.set(0, 0, 1);
     const small = matchMedia("(pointer: coarse)").matches;
     const builtIn = /intel|iris|uhd/i.test(card) && !/arc/i.test(card);
-    this.level = small ? 3 : builtIn ? 2 : 1;
+    this.tuner = new Tuner(small ? 3 : builtIn ? 2 : 1, LEVELS.length - 1);
     this.develop = pass(develop(options.curve, options.finish ?? "vec3 finish(vec3 c, vec2 u) { return c; }"), {
       image: uniform<Texture | null>(null),
       blurred: uniform<Texture | null>(null),
@@ -278,11 +275,13 @@ export class Engine {
     return this.paused || this.calm.matches;
   }
 
-  /** Compiles every shader in the background, so the page never freezes. */
+  /** Compiles every shader in the background, so the page never freezes, and finds out how often the browser draws. */
   async compile(...more: readonly (readonly [scene: Object3D, camera?: Camera])[]): Promise<void> {
     const passes = [this.measure, this.blur, this.soften, this.shrink, this.grow, this.develop];
     const scenes = [[this.scene, this.camera] as const, ...more, ...passes.map((p) => [p.scene] as const)];
+    const beat = this.fixed ? 0 : pulse();
     await Promise.all(scenes.map(([scene, camera]) => this.renderer.compileAsync(scene, camera ?? EYE)));
+    this.tuner.saving = saves(await beat);
   }
 
   /** Runs a full-screen shader. `layer` picks one slice of a volume. */
@@ -294,7 +293,7 @@ export class Engine {
   /** Fits everything to the canvas and the quality level, right before the next picture. */
   private size() {
     const { canvas } = this.options;
-    const quality = this.fixed ?? LEVELS[this.level] ?? LEVELS[0];
+    const quality = this.fixed ?? LEVELS[this.tuner.level] ?? LEVELS[0];
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
     const wanted = Math.min(devicePixelRatio || 1, quality.density);
@@ -457,35 +456,18 @@ export class Engine {
     this.options.update(this, seconds);
     this.render();
     if (this.frames === 2) this.options.shown?.();
-    this.tune(passed);
+    if (!this.fixed) this.tune(passed * 1000);
     const travelling = Math.abs(scrollY - this.scroll) > 0.3;
     const wanted = !this.still || this.frames < this.until || travelling;
     if (this.running && !document.hidden && wanted) this.request = requestAnimationFrame(this.tick);
   };
 
-  /** Follows the speed of the machine: down a level when pictures are slow, up when they come without effort. */
-  private tune(seconds: number) {
-    if (this.fixed || seconds > 0.5) return;
-    this.samples.push(seconds * 1000);
-    if (this.samples.length < 40) return;
-    const sorted = this.samples.sort((a, b) => a - b);
-    const [usual = 0, worst = 0] = [sorted[20], sorted[36]];
-    this.samples = [];
-    const lowest = LEVELS.length - 1;
-    const before = this.level;
-    if (usual > 24 && this.level < lowest) {
-      this.level = Math.min(lowest, this.level + (usual > 45 ? 2 : 1));
-      this.best = this.level;
-      this.steady = 0;
-    } else if (usual > 60) {
-      if (++this.hopeless < 3) return;
-      this.stop();
-      this.options.failed?.("slow");
-    } else if (worst < usual * 1.3 && this.level > this.best && ++this.steady >= 3) {
-      this.level--;
-      this.steady = 0;
-    }
-    if (before !== this.level) this.stale = true;
+  private tune(milliseconds: number) {
+    const answer = this.tuner.add(milliseconds);
+    if (answer === "changed") this.stale = true;
+    if (answer !== "too slow") return;
+    this.stop();
+    this.options.failed?.("slow");
   }
 
   private release() {

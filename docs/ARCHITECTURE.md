@@ -20,16 +20,28 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 
 ## The page
 
-- **The scene** (`apps/web/src/scene`) is the logo as a real object: about 27 KB of our own WebGL2 code for the whole
-  home page, no 3D library. `lattice.ts` turns the maze into turned wood and bone, `renderer.ts` draws it with soft
-  shadows, a mirror floor and light in the air, `views.ts` holds the four camera positions (hero, the two sides, the maze,
-  the shadow on the floor) and `stage.ts` moves between them with the page.
-- It draws **only when something moves**, steps its quality down when frames are slow, and stops when the tab is hidden.
-- **Without WebGL, on a software GPU, with Save-Data or without JavaScript** the page shows still pictures of the same
-  scene (`pnpm stills` makes them). With reduced motion the camera cuts instead of travelling.
+- **HTML first.** Every page is complete without the 3D: words, pictures and at most 9 KB of script (gzipped). A small
+  script in the head sets the theme before anything is painted.
+- **Three worlds** (`apps/web/src/scene`): `storm` and `day` behind the home page in the dark and the light theme, `rope`
+  behind the project pages in both. They are built on three.js with our own shaders. A world is loaded after the page is
+  done, compiled in the background, and fades in over the still picture of the same view.
+
+  | World   | What is drawn                                                                                                            | Loaded with it, besides about 140 KB of shared script    |
+  | ------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+  | `storm` | a cloud marched as a volume and averaged over frames, thousands of grass blades and poppies, a person with coat and hair | 15 KB of script, 1.1 MB of shapes and volumes            |
+  | `day`   | sun with soft shadows, plaster and stone with depth, trees with leaves that let light through, words as paint            | 15 KB of script, 520 KB of shapes and textures           |
+  | `rope`  | 168 threads of fibre laid into one rope, loose fibres, lamps or sun with shadows                                         | 7 KB of script, and 260 KB of plaster in the light theme |
+
+- **The engine** (`engine.ts`) draws in light values without a limit, with up to 4 samples a pixel, then adds blur by distance,
+  a small glow and a tone curve. It measures its own speed and moves between five levels of quality (`tuner.ts`). If even
+  the lowest is too slow it stops, and the still pictures come back for the rest of the visit.
+- **The page leads.** Each world reads where the sections are and ties its camera to them (`path.ts`). It stops drawing
+  when the tab is hidden, or when nothing moves because motion is paused or reduced.
+- **Still pictures only**: without WebGL 2, on a software GPU, with Save-Data, without JavaScript, and in windows too low
+  for the words. `pnpm stills` makes them from the same code at the highest quality.
 - **The demos run the real thing.** `packages/range` holds a small detection engine and its rules. The Parallax demo
-  runs them over a password spray you control, the SUPERNOVA demo scans a made-up network, and the OWASP demo passes
-  prompts through real guards. No server is involved, and nothing typed there leaves the browser.
+  runs them over attacks you start and rules you tune, the SUPERNOVA demo scans a made-up network, and the OWASP demo
+  passes prompts through real guards. No server is involved, and nothing typed there leaves the browser.
 - **The maze is scored by the server.** The browser sends the moves, never a score. The Worker replays them with the same
   code and rules, so a made-up result is refused.
 
@@ -39,7 +51,7 @@ past a free limit requests fail, and nothing is billed, because no payment metho
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cloudflare Workers with static assets           | 100k API requests a day free, static pages unlimited, no card. One address, so no CORS and `connect-src 'self'`.                                                      |
 | Astro, static                                   | Real HTML for search engines and for visitors without JavaScript. Scripts load only where a section needs them.                                                       |
-| Our own WebGL2 instead of three.js              | One object and four camera positions do not need an engine. The page went from about 246 KB of JavaScript to 27 KB (gzipped).                                         |
+| three.js with our own shaders                   | Three worlds need instancing, volumes, shadow maps and context handling, which it does well. It loads after the page, and only where a graphics card can use it.      |
 | Hono, Zod                                       | Small typed router and input checks.                                                                                                                                  |
 | D1 (SQLite)                                     | Maze totals, probe counts and copies of upstream data. Plain SQL migrations.                                                                                          |
 | Durable Object `Limiter`                        | Exact per-session and per-day question counts. Per-IP limits use the Rate Limiting binding, which stores nothing.                                                     |

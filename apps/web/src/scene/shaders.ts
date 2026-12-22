@@ -7,6 +7,17 @@ export const GRAIN = /* glsl */ `
   }
 `;
 
+/**
+ * How much more a surface shines at a flat angle, 0 to 1. After Schlick (1994). The angle is clamped: two unit vectors can
+ * give a little more than 1, and a power of a number below 0 is not a number, which would leave black holes in the picture.
+ */
+export const GRAZE = /* glsl */ `
+  float graze(float c) {
+    float k = 1.0 - clamp(c, 0.0, 1.0), q = k * k;
+    return q * q * k;
+  }
+`;
+
 /** AgX, a film-like tone curve with a firm contrast, and the final grade. */
 export const FILM = /* glsl */ `
   vec3 agx(vec3 c) {
@@ -58,6 +69,7 @@ export const SCREEN = /* glsl */ `
 /** Starts every full-screen fragment shader. */
 export const PASS = /* glsl */ `
   precision highp float;
+  precision highp sampler2D;
   precision highp sampler3D;
   in vec2 uv;
   out vec4 color;
@@ -79,11 +91,11 @@ export const MEASURE = /* glsl */ `
     vec3 s = vec3(0);
     float w = 0.0, c = 0.0;
     for (int i = 0; i < 4; i++) {
-      vec2 u = uv + texel * (vec2(i & 1, i >> 1) * 1.0 - 0.5);
+      vec2 u = uv + texel * (vec2(i & 1, i >> 1) - 0.5);
       float d = depthAt(u);
       float k = 1.0 - lens.x / d;
       k = k < 0.0 ? max(k * lens.y, -lens.y * 1.6) : k * farBlur;
-      vec3 q = min(textureLod(image, u, 0.0).rgb, vec3(24.0));
+      vec3 q = clamp(textureLod(image, u, 0.0).rgb, 0.0, 24.0);
       float a = 1.0 / (1.0 + max(q.r, max(q.g, q.b)) * 0.25);
       s += q * a;
       w += a;
@@ -197,10 +209,13 @@ export const develop = (curve: "agx" | "neutral", finish: string) => /* glsl */ 
   ${GRAIN}
   ${finish}
 
+  vec3 lightAt(float x, float y) {
+    return max(texture(image, uv + texel * vec2(x, y)).rgb, 0.0);
+  }
+
   void main() {
-    vec3 c = texture(image, uv).rgb;
-    vec3 around = texture(image, uv + vec2(texel.x, 0)).rgb + texture(image, uv - vec2(texel.x, 0)).rgb
-        + texture(image, uv + vec2(0, texel.y)).rgb + texture(image, uv - vec2(0, texel.y)).rgb;
+    vec3 c = lightAt(0.0, 0.0);
+    vec3 around = lightAt(1.0, 0.0) + lightAt(-1.0, 0.0) + lightAt(0.0, 1.0) + lightAt(0.0, -1.0);
     vec3 sharp = c + (c - around * 0.25) * 0.35;
     c = clamp(sharp, min(c, around * 0.2), max(c, around * 0.3) + 0.02);
     vec4 f = texture(blurred, uv);

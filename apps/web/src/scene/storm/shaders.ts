@@ -54,6 +54,7 @@ export const HILL = /* glsl */ `
 export const LIGHT = /* glsl */ `
   precision highp float;
   precision highp int;
+  precision highp sampler2D;
   precision highp sampler2DShadow;
   out vec4 color;
   uniform vec3 keyDir, keyColor, warmDir, warmColor, coolDir, coolColor, fillDir, fillColor, eye;
@@ -79,7 +80,7 @@ export const LIGHT = /* glsl */ `
       float k = sqrt((i + 0.5) / 10.0) * r, b = i * 2.399963 + a;
       t += textureLod(shadowMap, vec3(s.xy + vec2(cos(b), sin(b)) * k, s.z - 0.0012), 0.0);
     }
-    vec2 e = smoothstep(vec2(0.5), vec2(0.42), abs(s.xy - 0.5));
+    vec2 e = 1.0 - smoothstep(0.42, 0.5, abs(s.xy - 0.5));
     return mix(1.0, t / 10.0, e.x * e.y);
   }
 
@@ -257,7 +258,7 @@ export const CLOUD_MARCH = /* glsl */ `
     vec4 h4 = lastView * vec4(eye + d * dist, 1.0);
     vec2 u = h4.xy / h4.w * 0.5 + 0.5;
     if (keep > 0.0 && all(greaterThan(u, vec2(0.0))) && all(lessThan(u, vec2(1.0)))) {
-      vec4 old = texture(lastFrame, u);
+      vec4 old = textureLod(lastFrame, u, 0.0);
       float k = keep * (1.0 - clamp(length((u - uv) * size) * 0.012, 0.0, 0.5));
       now = mix(now, old, k);
     }
@@ -280,6 +281,7 @@ export const BACKDROP_VERTEX = /* glsl */ `
 /** Sky with the cloud in front of it. The cloud is drawn small and enlarged with a smooth (cubic) filter. */
 export const BACKDROP = /* glsl */ `
   precision highp float;
+  precision highp sampler2D;
   in vec2 uv;
   out vec4 color;
   uniform sampler2D cloudMap;
@@ -423,15 +425,18 @@ export const FLOWER = /* glsl */ `
           0.4) * (1.0 - smoothstep(1.5, 5.0, length(eye - world))));
     }
     vec3 c = leafLight(world, N, alb * 0.42, tr * 0.46, ao, 0.0035);
-    float fr = pow(1.0 - abs(dot(N, E)), 3.0);
+    float fr = 1.0 - min(abs(dot(N, E)), 1.0);
     c += (warmColor * max(dot(N, warmDir), 0.0) + coolColor * max(dot(N, coolDir), 0.0)
-        + keyColor * 0.35 * max(dot(N, keyDir), 0.0)) * sp * fr * 4.0 * ao;
+        + keyColor * 0.35 * max(dot(N, keyDir), 0.0)) * sp * fr * fr * fr * 4.0 * ao;
     c *= mix(0.45, 1.0, smoothstep(0.02, 0.30, above));
     color = vec4(air(c, world), 1.0);
   }
 `;
 
-/** One blade. Blades keep their place in the world while the patch they belong to moves along with the camera. */
+/**
+ * One blade. Blades keep their place in the world while the patch they belong to moves along with the camera. Within
+ * reach of the lens they stay short, or a single one would cross the whole picture.
+ */
 export const GRASS_VERTEX = /* glsl */ `
   in vec3 position;
   in vec4 seed;
@@ -460,19 +465,19 @@ export const GRASS_VERTEX = /* glsl */ `
     }
     float cl = noise(q * 1.9), big = noise(q * 0.35 + 40.0);
     float h = TALL * (0.30 + 0.55 * seed2.x + 0.42 * cl * seed2.y + 0.30 * big * seed2.x) * keep
-        * smoothstep(0.10, 0.42, d0);
+        * smoothstep(0.10, 1.10, d0);
     float stalk = step(0.965, seed2.y);
     h *= 1.0 + stalk * 0.55;
     vec3 root = vec3(q, hill(q) - 0.012);
     float t = position.y / joints, s = position.x;
-    float bd = (0.12 + 0.75 * seed2.x * seed2.x) * h * (1.0 - 0.6 * stalk);
+    float bend = (0.12 + 0.75 * seed2.x * seed2.x) * (1.0 - 0.6 * stalk);
     vec2 dir = vec2(cos(seed.z), sin(seed.z)), sd = vec2(-dir.y, dir.x);
     vec2 gust = wind(q, seed.w * 40.0);
-    vec3 c = root + vec3(dir * bd * t * t + gust * h * 0.62 * t * t,
-        h * (t - 0.26 * t * t * bd / h) - dot(gust, gust) * h * 0.25 * t * t);
-    vec3 along = normalize(vec3(dir * 2.0 * bd * t + gust * h * 1.24 * t, h * (1.0 - 0.52 * t * bd / h)));
+    vec3 c = root + h * vec3((dir * bend + gust * 0.62) * t * t,
+        t - (0.26 * bend + dot(gust, gust) * 0.25) * t * t);
+    vec3 along = normalize(vec3((dir * 2.0 * bend + gust * 1.24) * t, 1.0 - 0.52 * bend * t));
     float dist = length(c - eye);
-    float prof = mix(pow(1.0 - t, 0.75), 0.35
+    float prof = mix(pow(max(1.0 - t, 0.0), 0.75), 0.35
         + 1.5 * smoothstep(0.72, 0.80, t) * (1.0 - smoothstep(0.90, 1.02, t)), stalk);
     float wd = (0.0013 + 0.0021 * seed2.y * (1.0 - stalk)) * WIDE * prof;
     float mn = dist * pixel * 0.55 * (1.0 - 0.7 * t);
@@ -552,15 +557,15 @@ export const PERSON = /* glsl */ `
       float f = noise(vec2(body.x * 26.0 + body.y * 20.0, body.z * 5.0));
       N = normalize(N + (vec3(noise(body.xz * 300.0), noise(body.yz * 300.0 + 9.0), noise(body.xy * 300.0 + 4.0))
           - 0.5) * 0.30);
-      c *= 0.75 + 0.35 * t * 0.5 + 0.25 * f;
+      c *= 0.75 + 0.175 * t + 0.25 * f;
     }
     float s = shadow(world, 0.004);
-    float fr = 1.0 - max(dot(N, E), 0.0);
+    float fr = 1.0 - clamp(dot(N, E), 0.0, 1.0);
     float sheen = pow(fr, 2.4) * (kind < 0.5 ? 0.10 : 0.34);
     vec3 k = keyColor * s * (1.0 + flash * 2.0);
     vec3 d = k * max(dot(N, keyDir), 0.0) + warmColor * max(dot(N, warmDir) * 0.8 + 0.2, 0.0)
         + coolColor * max(dot(N, coolDir) * 0.8 + 0.2, 0.0) + fillColor * max(dot(N, fillDir), 0.0);
-    vec3 q = c * (d + skylight(N) * 1.0) * ao
+    vec3 q = c * (d + skylight(N)) * ao
         + (k * max(dot(N, keyDir) * 0.6 + 0.4, 0.0) * 0.45 + warmColor * max(dot(N, warmDir) * 0.6 + 0.4, 0.0)
         + coolColor * max(dot(N, coolDir) * 0.6 + 0.4, 0.0) + skylight(N) * 0.4) * sheen * 0.055 * ao;
     q *= mix(0.25, 1.0, smoothstep(0.05, 0.5, body.z));

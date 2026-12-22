@@ -1,10 +1,11 @@
 /** The shaders of the daylight world. Metres, z is up. The walls face -y, the sea lies behind them. */
-import { GRAIN } from "../shaders.ts";
+import { GRAIN, GRAZE } from "../shaders.ts";
 
 /** Light on everything in the street: the sun with soft shadows, the sky, and light that bounced off the paving and the painted walls. */
 export const SUN = /* glsl */ `
   precision highp float;
   precision highp int;
+  precision highp sampler2D;
   precision highp sampler2DShadow;
   out vec4 color;
   uniform vec3 eye, sunDir, sunColor;
@@ -15,6 +16,7 @@ export const SUN = /* glsl */ `
   uniform mat4 shadowMatrix;
   uniform float softness;
   ${GRAIN}
+  ${GRAZE}
 
   vec3 sky(vec3 d) {
     float z = max(d.z, 0.0);
@@ -87,7 +89,7 @@ export const SUN = /* glsl */ `
 
   vec3 spec(vec3 n, vec3 e, float a) {
     vec3 h = normalize(e + sunDir);
-    float f = 0.04 + 0.96 * pow(1.0 - max(dot(e, h), 0.0), 5.0);
+    float f = 0.04 + 0.96 * graze(dot(e, h));
     return sunColor * ggx(max(dot(n, h), 0.0), a) * f * 0.25 * max(dot(n, sunDir),
         0.0) / max(max(dot(n, e), dot(n, sunDir)), 0.08);
   }
@@ -99,7 +101,7 @@ export const SUN = /* glsl */ `
     for (int i = 0; i < 16; i++) {
       vec4 c = contacts[i];
       if (c.z > 0.0) {
-        float d = length((p - c.xy) * vec2(1.0, 1.0)) / c.z;
+        float d = length(p - c.xy) / c.z;
         a *= mix(0.30, 1.0, smoothstep(0.80, 2.1, d));
       }
     }
@@ -160,14 +162,14 @@ export const PLASTER = /* glsl */ `
     vec3 an = abs(N);
     vec2 q = an.y > 0.6 ? world.xz : an.x > 0.6 ? world.yz : world.xy;
     vec3 a = texture(plasterMap, q * 0.31).rgb, b = texture(plasterMap, q.yx * 0.93 + 0.37).rgb;
-    vec2 k = (a.xy - 0.502) * 1.0 + (b.xy - 0.502) * 0.45;
+    vec2 k = (a.xy - 0.502) + (b.xy - 0.502) * 0.45;
     float tn = (a.b - 0.5) * 0.75 + (b.b - 0.5) * 0.35;
     vec3 M = an.y > 0.6 ? vec3(k.x, 0.0, k.y) : an.x > 0.6 ? vec3(0.0, k.x, k.y) : vec3(k.x, k.y, 0.0);
     N = normalize(N + M * 0.62);
     alb *= 1.0 + tn * 0.16;
     float s = shadow(world + facing * 0.012, 0.0011);
     float ao = 1.0 - 0.34 * exp(-max(world.z, 0.0) * 7.0);
-    vec3 c = alb * (sunColor * max(dot(N, sunDir), 0.0) * s + around(world, N) * vec3(1.0) * ao);
+    vec3 c = alb * (sunColor * max(dot(N, sunDir), 0.0) * s + around(world, N) * ao);
     c += spec(N, normalize(eye - world), 0.55) * s * 0.25;
     return c;
   }
@@ -231,7 +233,7 @@ export const PAVING = /* glsl */ `
     vec3 near = wl.rgb * (sunColor * max(-sunDir.y, 0.0) + 0.35) * 0.42 * exp(world.y * 0.75);
     vec3 c = alb * (sunColor * max(dot(N, sunDir), 0.0) * s
         + (fromSky() * 0.78 + vec3(0.10, 0.09, 0.075) + near) * ao);
-    float f = 0.04 + 0.96 * pow(1.0 - max(dot(N, E), 0.0), 5.0);
+    float f = 0.04 + 0.96 * graze(dot(N, E));
     vec3 rd = reflect(-E, N);
     c += mirror(world, vec3(rd.x, rd.y, abs(rd.z) + 0.02)) * f * 0.30 * ao + spec(N, E, 0.42) * s * 0.6;
     return c;
@@ -364,7 +366,7 @@ export const LEAF = /* glsl */ `
     vec3 amb = around(world, N) * ao;
     vec3 q = c * (sunColor * max(nl, 0.0) * s * 1.05 + amb)
         + c * vec3(1.9, 1.75, 0.55) * (sunColor * max(-nl, 0.0) * s * 0.62 + around(world, -N) * ao * 0.30);
-    float nv = max(dot(N, E), 0.0), f = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
+    float f = 0.04 + 0.96 * graze(dot(N, E));
     q += mirror(world, reflect(-E, N)) * f * 0.55 * ao + spec(N, E, 0.20) * s * 1.1;
     color = vec4(q, 1.0);
   }
@@ -429,7 +431,7 @@ export const FRUIT = /* glsl */ `
     float ao = mix(0.30, 1.0, clamp(trait.x * 1.4, 0.0, 1.0));
     vec3 wrap = max((nl + vec3(0.34, 0.16, 0.05)) / (1.0 + vec3(0.34, 0.16, 0.05)), 0.0);
     vec3 q = c * (sunColor * wrap * mix(s, 1.0, 0.06) + around(world, N) * ao);
-    float f = 0.04 + 0.96 * pow(1.0 - max(dot(N, E), 0.0), 5.0);
+    float f = 0.04 + 0.96 * graze(dot(N, E));
     q += mirror(world, reflect(-E, N)) * f * 0.7 * ao + spec(N, E, 0.20) * s;
     color = vec4(q, 1.0);
   }
@@ -464,7 +466,7 @@ export const BRANCH = /* glsl */ `
     vec3 c = mix(vec3(0.13, 0.10, 0.07), vec3(0.34, 0.285, 0.215),
         clamp(t.b * 0.9 + t2.b * 0.7 - 0.35, 0.0, 1.0));
     float s = shadow(world + N * 0.006, 0.0007);
-    float ao = mix(0.42, 1.0, smoothstep(2.2, 1.0, local.z)) * mix(0.5, 1.0, smoothstep(0.44, 0.62, local.z));
+    float ao = mix(1.0, 0.42, smoothstep(1.0, 2.2, local.z)) * mix(0.5, 1.0, smoothstep(0.44, 0.62, local.z));
     color = vec4(c * (sunColor * max(dot(N, sunDir), 0.0) * s + around(world, N) * ao), 1.0);
   }
 `;
@@ -514,7 +516,7 @@ export const POT = /* glsl */ `
     vec3 c = potColor * (0.84 + 0.32 * t.b);
     c = mix(c, c * 0.72, smoothstep(0.60, 0.75, t.b));
     vec3 q = c * (sunColor * max(dot(N, sunDir), 0.0) * s + around(world, N) * ao);
-    float f = 0.045 + 0.955 * pow(1.0 - max(dot(N, E), 0.0), 5.0);
+    float f = 0.045 + 0.955 * graze(dot(N, E));
     q += mirror(world, reflect(-E, N)) * f * ao + spec(N, E, 0.10) * s * 1.1;
     color = vec4(q, 1.0);
   }
@@ -533,7 +535,7 @@ export const SEA = /* glsl */ `
     vec2 a = (texture(plasterMap, world.xy * vec2(0.010, 0.030) + time * vec2(0.0016, 0.004)).xy - 0.5)
         + (texture(plasterMap, world.yx * vec2(0.055, 0.021) - time * vec2(0.006, 0.002)).xy - 0.5) * 0.8;
     vec3 N = normalize(vec3(a * 0.55 * (fade * 0.8 + 0.2), 1.0));
-    float f = 0.02 + 0.98 * pow(1.0 - max(dot(N, E), 0.0), 5.0);
+    float f = 0.02 + 0.98 * graze(dot(N, E));
     vec3 rd = reflect(-E, N);
     rd.z = abs(rd.z);
     vec3 deep = mix(vec3(0.004, 0.150, 0.40), vec3(0.05, 0.13, 0.27), dusk);

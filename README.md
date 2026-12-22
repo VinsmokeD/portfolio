@@ -4,12 +4,16 @@
 [![Security](https://github.com/VinsmokeD/portfolio/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/VinsmokeD/portfolio/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/VinsmokeD/portfolio/badge)](https://scorecard.dev/viewer/?uri=github.com/VinsmokeD/portfolio)
 
-![The carved screen at dusk, with the M in bone](apps/web/public/og.jpg)
+![A person in a field of red poppies under a huge turning storm cloud, with Mahmoud's name](apps/web/public/og.jpg)
 
-Mahmoud Allabadi's portfolio. His logo is a carved wooden screen that is also a maze, and here it is a real 3D object:
-walk around it, see each project from the attack side and the detection side, then try to get through it unseen.
+Mahmoud Allabadi's portfolio: offensive security and detection engineering.
 
-The 3D scene is plain WebGL2 with no library, the pages are static, and the small API runs on one Cloudflare Worker.
+The home page stands in a real-time 3D world. In the dark theme it is a storm over a field of poppies, in the light theme
+a sunny street with one painted wall for each project. Every security project has a page where you can run an attack on the
+left and watch the detection on the right, with a rope of red and blue threads between them. The logo is a maze, and you can
+play it.
+
+The worlds are three.js with their own shaders, the pages are static, and the small API runs on one Cloudflare Worker.
 Everything runs on free tiers.
 
 ```sh

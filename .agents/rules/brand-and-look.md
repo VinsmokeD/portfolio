@@ -1,54 +1,59 @@
 ---
 trigger: model_decision
-description: "Read before any visual change: colours, CSS, layout, logo, 3D scene, shaders, motion or images."
+description: "Read before any visual change: colours, CSS, layout, logo, 3D worlds, shaders, motion or images."
 ---
 
 # Brand and look
 
-The site is one object: Mahmoud's logo, a mashrabiya screen carved in walnut with an M in bone, standing in a dark
-stone room just after sunset, with the sea and a clear sky behind it. Everything else on the page stays quiet so that the object carries it.
+Three 3D worlds, one design. Mahmoud liked all three looks, asked for "real full quality graphics and 3D full", and then
+chose "All three in one site" (22 Dec 2026). Both themes share the words, their order, the bar and the pill buttons. The
+world behind them, the colours and the typeface of the headings change.
 
-## The four views (`apps/web/src/scene/views.ts`)
-
-| View | Section | What it says |
+| Where | World | Code in `apps/web/src/scene` |
 | --- | --- | --- |
-| `hero` | top | The screen from the side, moonlight through it, his name |
-| `split` | security work | End on: red light on the attack side, blue on the detection side |
-| `maze` | maze | Straight on, playable |
-| `floor` | contact | From above in warm light: the shadow writes the M on the stone |
+| Home, dark theme | **Storm.** A person seen from behind in a field of poppies, under one huge turning cloud, with a clear blue horizon | `storm` |
+| Home, light theme | **Daylight.** A street by the sea: his name on a white wall with an orange tree, one painted wall and fruit tree for each project, and the logo as a shadow on the last wall | `day` |
+| Project pages, both themes | **Twisted pair.** One rope laid from red threads (the attack) and blue ones (the detection). It lies across the first screen, runs down between the two columns, and lies across again at the end | `rope` |
 
-## Light and materials (`shaders.ts`, asked for by him on 22 Dec 2026)
+## Words and world
 
-- Sky: deep blue at the top, turquoise lower down, a thin gold line on a clear sea horizon. No grey, no purple. A full
-  moon, never a crescent. Thin clouds, baked once into a texture.
-- Light: cool moonlight from outside against one warm lamp inside. That contrast carries the picture.
-- Walnut is a solid with real year rings, so turned pieces show ovals and beams show long lines. The bone is let into
-  the frame as a narrow band of diamonds, as in Levantine marquetry; keep it that narrow.
-- Limestone slabs and blocks: broad, quiet differences between stones, soft sheen. No bright specks.
-- The light in the maze is a small red ember with a small glow, never pink or neon.
-- Thin parts must not sparkle: `calm()` widens the shine where a surface turns within a pixel, and desktops draw at
-  1.5 times the screen's pixels or more.
+- Words are always HTML. In the street, `scene/day` hangs each `.pane` on its wall, and shows the words marked
+  `data-paint` as paint on the plaster. The HTML stays under it for screen readers, search and copying.
+- No line of text lies on leaves, threads or bright cloud. Text needs 4.5:1 against what is really behind it. When a
+  picture or a size changes, look at that size: 390 x 844, 844 x 390, 960 x 940, 1440 x 900 and 2560 x 1080.
+- Every stop of the camera has still pictures in three shapes (`src/stills.ts`). They come first on every device and stay
+  where the 3D cannot run, so they must show the same picture as the world. After a change there, run `pnpm stills`.
+
+## Light, material, quality
+
+- Dark: cool light from inside the cloud, deep blue sky, red as the only strong colour. Light: one warm sun with sharp
+  shadows, white plaster, clean colours. Neither is ever grey, hazy or purple.
+- Things are built like the real ones: a cloud is a volume, leaves let light through, thread has a fibre direction,
+  plaster has a slope. Prefer that over effects laid on top.
+- The picture is developed like film: light values without a limit, blur by distance, a small glow, and one tone curve per
+  theme (`engine.ts`). Text over the dark world gets a soft shade behind it, never a box.
+- The engine measures its own speed and moves between five levels. Every level must still look finished.
 
 ## Colours (`packages/brand/tokens.json`)
 
-ink `#040a14` page, room `#0a1626` panels, rail `#21364f` lines, bone `#f2ead8` headings, mist `#b0becf` text,
-dusk `#8296ae` secondary text, attack `#ff6b57`, detect `#62b8ff` (also links), walnut `#a86a3e` fills only,
-poppy `#e5364b` the breach in the mark. Red always means the attack and blue the detection, so use them for nothing else.
-Text needs 4.5:1 against what is really behind it, including the scene.
+Each name has a value for both themes, so use names in the CSS and never a value. `attack` is red and `detect` is blue in
+both, and they mean only that. The five painted walls are in the same file; `scene/day` and the page both read them.
 
-Type: Kufam for headings and names, Hanken Grotesk for text, the system monospace for log lines and code. The Arabic
-signature is `packages/brand/signature.svg`, in bone.
+## Type
+
+Headings: Libre Caslon Condensed in the dark theme, Familjen Grotesk in the light one, Kufam in Arabic. Text: Hanken
+Grotesk. Log lines and code: the system's monospace. The Arabic signature is `packages/brand/signature.svg`.
 
 ## The mark
 
 "The Screen" is final (approved 7 Dec 2026). `packages/brand/src/mark.ts` draws its small form from the maze itself;
-`pnpm icons` makes every icon from it. The breach stays open: it is the way through.
+`pnpm icons` makes every icon from it. The gap at the bottom stays open: it is the way through.
 
 ## What he has turned down, and why it matters
 
 He judges by feel, and these all read as cheap or wrong to him: goofy, blocky, Minecraft- or Lego-like, faded or
-low-graphics, two themes on one page, mountains, a person that looks off. Prefer real materials, real light and
-contrast over effects.
+low-graphics, the carved wooden screen of version 17, two themes that have nothing in common, mountains, a person that
+looks off. Prefer real materials, real light and contrast over effects.
 
 Motifs to keep out, because they carry meanings he does not want near his name: eyes, almonds or slits; pyramids; rays
 from a point; stars of any kind; flags or flag colours together; maps; religious or political signs; arches around the
@@ -57,5 +62,6 @@ pulsing glows, spinning.
 
 ## Motion
 
-One travelling camera, moved by the reader's own scrolling, is the whole show. Controls answer in 160 ms. With reduced
-motion the camera cuts. Nothing loops on its own.
+The camera moves only with the reader's own scrolling. The cloud, the grass, the leaves and the rope move by themselves,
+slowly. Lightning comes as at most two weak flashes and then rests for nine seconds or more. The button at the bottom
+right pauses all of it. With reduced motion nothing moves by itself and the camera cuts. Controls answer in 160 ms.

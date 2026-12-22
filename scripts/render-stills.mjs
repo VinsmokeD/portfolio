@@ -122,7 +122,7 @@ if (want("og")) {
     card,
     `<!doctype html><meta charset="utf-8"><style>
       @font-face { font-family: D; src: url(${font("@fontsource-variable/libre-caslon-condensed", "libre-caslon-condensed-latin-wght-normal.woff2")}); font-weight: 400 700 }
-      body { margin: 0; width: 1200px; height: 630px; display: grid; align-content: start; justify-items: center; gap: 22px; text-align: center; color: ${color.dark.ink}; background: url(data:image/png;base64,${sky.toString("base64")}) }
+      body { margin: 0; width: 1200px; height: 630px; display: grid; align-content: start; justify-items: center; gap: 22px; text-align: center; color: ${color.dark.ink}; background: radial-gradient(700px 260px at 50% 40%, rgb(10 16 24 / 0.6), transparent), url(data:image/png;base64,${sky.toString("base64")}) }
       h1 { margin: 74px 0 0; width: 1000px; font: 400 88px/1.02 D; letter-spacing: -.012em; text-wrap: balance } p { margin: 0; font: 400 36px/1.1 D }
     </style><h1>${profile.headline}</h1><p>${profile.name}</p>`,
   );

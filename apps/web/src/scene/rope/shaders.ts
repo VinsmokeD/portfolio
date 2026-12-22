@@ -1,5 +1,5 @@
 /** The shaders of the rope: 84 red and 84 blue threads, laid into one rope that lies along x. */
-import { GRAIN } from "../shaders.ts";
+import { GRAIN, GRAZE } from "../shaders.ts";
 
 /** Where a thread runs. s is -1 for red and 1 for blue, X the place along the rope. */
 export const STRAND = /* glsl */ `
@@ -94,6 +94,7 @@ export const THREAD_VERTEX = /* glsl */ `
 /** The lamps and their shadows. In the bright room the sun is the only lamp. */
 export const LAMPS = /* glsl */ `
   precision highp float;
+  precision highp sampler2D;
   precision highp sampler2DShadow;
 #ifdef BRIGHT
 #define COUNT 1
@@ -108,6 +109,7 @@ export const LAMPS = /* glsl */ `
   uniform mat4 matrix0, matrix1, matrix2;
   uniform vec3 fillPos, fillColor, ambient, bounce;
   ${GRAIN}
+  ${GRAZE}
 
   float pcf(highp sampler2DShadow t, mat4 m, vec3 p, float r) {
     vec4 q = m * vec4(p, 1.0);
@@ -175,7 +177,7 @@ export const THREAD = /* glsl */ `
     float occ = mix(0.10, 1.0, ao) * mix(0.16, 1.0, ao2);
     vec3 q = vec3(0.0);
     float a0 = 0.145;
-    float nv = max(dot(N, E), 0.02);
+    float nv = clamp(dot(N, E), 0.02, 1.0), rim = (1.0 - nv) * (1.0 - nv);
     for (int i = 0; i < COUNT; i++) {
       vec3 l = lampPos[i] - world;
       float d = length(l);
@@ -192,10 +194,10 @@ export const THREAD = /* glsl */ `
       vec3 H = normalize(l + E);
       float a = min(a0 + lampSize[i] / (3.4 * d), 1.0);
       float D = ggx(max(dot(N, H), 0.0), a0) * pow(a0 / a, 1.1);
-      float F = 0.045 + 0.955 * pow(1.0 - max(dot(E, H), 0.0), 5.0);
+      float F = 0.045 + 0.955 * graze(dot(E, H));
       float vis = 0.25 / (mix(nv, 1.0, a0 * 0.5) * mix(max(nl, 0.02), 1.0, a0 * 0.5));
       q += E0 * D * F * vis * max(nl, 0.0) * mix(0.2, 1.0, occ);
-      q += E0 * alb * pow(1.0 - nv, 4.0) * max(nl + 0.3, 0.0) * 0.16 * occ;
+      q += E0 * alb * rim * rim * max(nl + 0.3, 0.0) * 0.16 * occ;
     }
     // soft light from the camera side, held back in the gaps
     {
@@ -307,8 +309,8 @@ export const PLASTER = /* glsl */ `
     float d = length(l);
     l /= d;
     // the rope keeps some of the light from all around away from the wall
-    float z = world.z - 0.035 * sin(world.x * 1.3);
-    float near = 0.30 * world.y / (world.y * world.y + z * z) * smoothstep(laid + 0.9, laid - 0.4, abs(world.x));
+    float z = world.z - 0.035 * sin(world.x * 1.12199);
+    float near = 0.30 * world.y / (world.y * world.y + z * z) * (1.0 - smoothstep(laid - 0.4, laid + 0.9, abs(world.x)));
     vec3 light = lampColor[0] / (d * d) * 0.3183 * max(dot(N, l), 0.0) * pcf(shadow0, matrix0, world, 0.0055)
         + ambient * 1.25 * (1.0 - near);
     color = vec4(vec3(0.83, 0.82, 0.79) * (1.0 + tone * 0.16) * light, 1.0);
