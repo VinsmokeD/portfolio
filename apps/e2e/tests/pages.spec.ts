@@ -63,7 +63,11 @@ test("the theme follows the system until the visitor picks one, and is remembere
   await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#070a10");
   await page.goto("/work/parallax/");
   await expect(root).toHaveAttribute("data-theme", "dark");
+  // Also when the visitor leaves before the pictures of the other theme have come.
+  const pictures = "**/*-light-*.avif";
+  await page.route(pictures, () => {});
   await page.getByRole("button", { name: "Use the light theme" }).click();
+  await page.unroute(pictures);
   await page.reload();
   await expect(root).toHaveAttribute("data-theme", "light");
 });
