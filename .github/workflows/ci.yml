@@ -76,7 +76,7 @@ jobs:
           name: web-dist
           path: apps/web/dist
       - run: pnpm --filter @allabadi/e2e exec playwright install --with-deps chromium
-      # Runs the real Worker locally (no Cloudflare account): CSP, no-WebGL fallback, API shape, header grade.
+      # Runs the real Worker locally (no Cloudflare account): CSP, the pictures and their movement, API shape, header grade.
       - run: pnpm --filter @allabadi/e2e run e2e
         env:
           CI: "true"

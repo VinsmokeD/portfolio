@@ -1,0 +1,36 @@
+---
+/**
+ * One picture in the version of the visitor's theme. The other version is only fetched when they switch. Pictures say
+ * nothing that the words do not, so screen readers pass them by.
+ */
+import { versions } from "../pictures.ts";
+
+interface Props {
+  name: string;
+  /** How wide it is drawn, for the browser to choose a file. */
+  sizes: { tall?: string; wide: string };
+}
+const { name, sizes } = Astro.props;
+---
+{
+  versions(name).map(({ theme, shapes }) => (
+    <picture class:list={["picture", `in-${theme}`]} aria-hidden="true">
+      {shapes.map(({ shape, media, srcset, src, size, data }) =>
+        shape === "tall" ? (
+          <source media={media} srcset={srcset} sizes={sizes.tall ?? sizes.wide} {...size} {...data} />
+        ) : (
+          <img
+            src={src}
+            srcset={srcset}
+            sizes={sizes.wide}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            {...size}
+            {...data}
+          />
+        ),
+      )}
+    </picture>
+  ))
+}

@@ -1,6 +1,5 @@
 import tokens from "../tokens.json" with { type: "json" };
 
-/** Storm is the dark theme, Daylight the light one. */
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -18,16 +17,16 @@ export const COLORS = [
   "button",
   "on",
   "way",
+  "sky",
+  "haze",
 ] as const;
 export type ColorName = (typeof COLORS)[number];
 
 const colors = (theme: Theme) =>
   Object.fromEntries(tokens.color.map((c) => [c.name, c[theme]])) as Record<ColorName, string>;
 
-/** Colours by theme and name, e.g. color.dark.ink === "#f4f2ed". The page itself reads them from tokens.css. */
+/** Colours by theme and name, e.g. color.dark.ink === "#f5f7fa". The page itself reads them from tokens.css. */
 export const color: Record<Theme, Record<ColorName, string>> = { dark: colors("dark"), light: colors("light") };
-/** The painted walls of the light theme, one for each project: their colour, the words on them, and the wall in the sun. */
-export const walls = tokens.walls;
 export const type = tokens.type;
 export const motion = tokens.motion;
 export default tokens;

@@ -1,0 +1,81 @@
+/* The projects, on the home page and at the end of each project page. The picture says what it is before the words do. */
+.work {
+  width: var(--wide);
+  margin-inline: auto;
+  padding-block: var(--gap);
+}
+.jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3.4rem, 6vw, 5.6rem) clamp(1.4rem, 3vw, 2.8rem);
+  margin-top: clamp(1.8rem, 3.4vw, 3rem);
+}
+.view {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--panel);
+}
+.view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.job h3 {
+  margin-top: 1.3rem;
+  font-size: clamp(1.8rem, 1.4rem + 1.3vw, 2.6rem);
+}
+.say {
+  margin-top: 0.5rem;
+}
+.say > * + * {
+  margin-top: 0.7rem;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+.ways a,
+.say summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+:is(.ways a, .say summary):hover {
+  text-decoration-thickness: 2px;
+}
+.say summary {
+  list-style: none;
+}
+.say summary::-webkit-details-marker {
+  display: none;
+}
+.say details p {
+  margin-top: 0.7rem;
+}
+@media (min-width: 47.51rem) {
+  .job.wide {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+  .wide .view {
+    grid-column: 1 / -1;
+    aspect-ratio: 2.2;
+  }
+  .wide .say {
+    margin-top: 1.5rem;
+  }
+}
+@media (max-width: 47.5rem) {
+  .jobs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -6,9 +6,9 @@ export type Lang = "en" | "ar";
 const en = {
   skip: "Skip to content",
   main: "Main",
+  footer: "More pages",
   menu: "Menu",
   work: "Work",
-  about: "About",
   background: "Background",
   contact: "Get in touch",
   cv: "CV",
@@ -30,9 +30,9 @@ const en = {
 const ar: typeof en = {
   skip: "انتقل إلى المحتوى",
   main: "التنقل",
+  footer: "صفحات أخرى",
   menu: "القائمة",
   work: "المشاريع",
-  about: "نبذة",
   background: "التدريب والتعليم",
   contact: "للتواصل",
   cv: "السيرة الذاتية",

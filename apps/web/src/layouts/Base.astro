@@ -1,16 +1,14 @@
 ---
-import "@fontsource-variable/familjen-grotesk";
 import "@fontsource-variable/hanken-grotesk";
 import "@fontsource-variable/libre-caslon-condensed";
 import "@allabadi/brand/tokens.css";
 import "../styles/base.css";
-import { color, THEMES } from "@allabadi/brand";
+import { color, type Theme } from "@allabadi/brand";
 import { profile } from "@allabadi/content";
-import light from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
 import text from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
-import dark from "@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url";
+import display from "@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url";
+import { COVER, versions } from "../pictures.ts";
 import theme from "../scripts/theme.js?url";
-import { shapes } from "../stills.ts";
 
 interface Props {
   title: string;
@@ -23,7 +21,7 @@ interface Props {
   about?: { "@type": string; [property: string]: unknown };
   /** Keep the page out of search results (404, empty lists). */
   noindex?: boolean;
-  /** The still picture at the top of the page, fetched early. */
+  /** The picture that fills the first screen, fetched early. */
   first?: string;
 }
 const {
@@ -39,12 +37,12 @@ const {
 const site = Astro.site ?? new URL("https://allabadi.workers.dev");
 const canonical = new URL(path, site).href;
 const data = JSON.stringify({ "@context": "https://schema.org", ...about }).replaceAll("<", "\\u003c");
-/** Which files a theme needs early. scripts/theme.js copies the one for the visitor's theme into `media`. */
-const only = (name: string, media = "all") =>
-  Object.fromEntries(THEMES.map((t) => [`data-${t}`, t === name ? media : "not all"]));
-const display = { dark, light };
-/** The sky above the painted walls. */
-const sky = first === "home" ? "#4aa5f2" : color.light.ground;
+/** For a file that only one theme needs. scripts/theme.js copies the value of the visitor's theme into `media`. */
+const only = (theme: Theme, media: string) => ({
+  "data-dark": "not all",
+  "data-light": "not all",
+  [`data-${theme}`]: media,
+});
 ---
 <!doctype html>
 <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-theme="dark">
@@ -53,26 +51,23 @@ const sky = first === "home" ? "#4aa5f2" : color.light.ground;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={color.dark.ground} data-dark={color.dark.ground} data-light={sky} />
+    <meta name="theme-color" content={color.dark.ground} data-dark={color.dark.ground} data-light={color.light.ground} />
     <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
-    {
-      lang === "en" &&
-        THEMES.map((t) => (
-          <link rel="preload" href={display[t]} as="font" type="font/woff2" crossorigin media="not all" {...only(t)} />
-        ))
-    }
+    {lang === "en" && <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />}
     {
       first &&
-        THEMES.flatMap((t) =>
-          shapes(first, t).map(({ media, url }) => (
+        versions(first).flatMap(({ theme, shapes }) =>
+          shapes.map(({ shape, media, srcset, src }) => (
             <link
               rel="preload"
-              href={url}
+              href={src}
+              imagesrcset={srcset}
+              imagesizes={COVER[shape]}
               as="image"
               type="image/avif"
               fetchpriority="high"
               media="not all"
-              {...only(t, media)}
+              {...only(theme, media)}
             />
           )),
         )

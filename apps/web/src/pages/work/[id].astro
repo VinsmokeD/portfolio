@@ -1,16 +1,17 @@
 ---
 import "../../styles/controls.css";
+import "../../styles/jobs.css";
 import "../../styles/work.css";
 import { profile, SECURITY } from "@allabadi/content";
 import Foot from "../../components/Foot.astro";
-import Stage from "../../components/Stage.astro";
-import Still from "../../components/Still.astro";
+import Job from "../../components/Job.astro";
+import Picture from "../../components/Picture.astro";
 import Top from "../../components/Top.astro";
 import Owasp from "../../components/work/Owasp.astro";
 import Parallax from "../../components/work/Parallax.astro";
 import Supernova from "../../components/work/Supernova.astro";
 import Base from "../../layouts/Base.astro";
-import { words } from "../../words.ts";
+import { PAGE } from "../../pictures.ts";
 
 export function getStaticPaths() {
   return SECURITY.map((id) => ({ params: { id }, props: { id } }));
@@ -33,8 +34,7 @@ const about = {
   contributor: { "@type": "Person", name: profile.name, url: Astro.site?.href },
 };
 ---
-<Base about={about} first="work" title={`${p.name}: ${profile.name}`} description={`${p.line} ${p.role}`}>
-  <Stage world="work" pause={words.en.pause} />
+<Base about={about} title={`${p.name}: ${profile.name}`} description={`${p.line} ${p.role}`}>
   <Top />
   <main class="project" id="main">
     <section class="first">
@@ -48,40 +48,34 @@ const about = {
         </div>
       </div>
     </section>
-    <div class="along">
-      <Demo />
-      <section class="facts" id="facts" aria-labelledby="facts-title">
-        <Still name="near" />
-        <h2 id="facts-title">How it works</h2>
+    <div class="view">
+      <Picture name={id} sizes={PAGE} />
+    </div>
+    <Demo />
+    <section class="facts" id="facts" aria-labelledby="facts-title">
+      <h2 id="facts-title">How it works</h2>
+      <div>
         <p>{p.details}</p>
         {p.myPart && <p><strong>My part:</strong> {p.myPart}</p>}
         {p.result && <p><strong>Result:</strong> {p.result}</p>}
-        <ol class="parts">
-          {
-            p.parts.map((part) => (
-              <li data-kind={part.side}>
-                <strong>{part.name}</strong>
-                <span>{part.note}</span>
-              </li>
-            ))
-          }
-        </ol>
         <p>Built with {p.stack.join(", ")}.</p>
-      </section>
-    </div>
-    <section class="next" aria-labelledby="next-title">
-      <Still name="end" />
-      <h2 class="away" id="next-title">More projects</h2>
-      <ul>
+      </div>
+      <ol class="parts">
         {
-          others.map((x) => (
-            <li>
-              <a href={`/work/${x.id}/`}>{x.name}</a>
-              <p>{x.line}</p>
+          p.parts.map((part) => (
+            <li data-kind={part.side}>
+              <strong>{part.name}</strong>
+              <span>{part.note}</span>
             </li>
           ))
         }
-      </ul>
+      </ol>
+    </section>
+    <section class="work" aria-labelledby="next-title">
+      <h2 id="next-title">More projects</h2>
+      <div class="jobs">
+        {others.map((project) => <Job project={project} />)}
+      </div>
       <p class="buttons">
         <a class="button main" href="/#contact">Get in touch</a>
         <a class="button" href="/#work">All projects</a>
@@ -89,9 +83,4 @@ const about = {
     </section>
   </main>
   <Foot />
-  <script>
-    import { later } from "../../scripts/dom.ts";
-    import { loadScene } from "../../scripts/scene.ts";
-    later(loadScene);
-  </script>
 </Base>

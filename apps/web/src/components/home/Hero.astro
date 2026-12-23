@@ -1,5 +1,7 @@
 ---
+import { COVER } from "../../pictures.ts";
 import { facts, halves, type Lang, words } from "../../words.ts";
+import Picture from "../Picture.astro";
 
 interface Props {
   lang: Lang;
@@ -8,18 +10,18 @@ const { lang } = Astro.props;
 const { name, headline, degree, availability } = facts(lang);
 const say = words[lang];
 ---
-<section class="hero" id="top">
-  <div class="pane">
+<section class="scene hero" id="top">
+  <Picture name="hero" sizes={COVER} />
+  <div class="words">
     <h1>
-      <span class="who" data-paint>{name.split(" ").map((part) => <><span>{part}</span>{" "}</>)}</span>
-      <span class="what" data-paint>{halves(headline).map((part) => <><span>{part}</span>{" "}</>)}</span>
+      <span class="what">{halves(headline).map((part) => <><span>{part}</span>{" "}</>)}</span>
+      <span class="who">{name}</span>
     </h1>
-    <div class="intro">
-      <p>{degree} <span>{availability}</span></p>
-      <div class="buttons">
-        <a class="button main" href="#work">{say.see}</a>
-        <a class="button" href="#contact">{say.contact}</a>
-      </div>
+    <p>{degree} <span>{availability}</span></p>
+    <div class="buttons">
+      <a class="button main" href="#work">{say.see}</a>
+      <a class="button" href="#contact">{say.contact}</a>
     </div>
   </div>
+  <button class="pause" type="button" title={say.pause} aria-label={say.pause} data-pause hidden></button>
 </section>

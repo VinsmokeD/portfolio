@@ -1,34 +1,21 @@
 /* Generated from tokens.json by build.mjs. Do not edit. */
 :root {
   color-scheme: dark;
-  --ground: #070b12;
-  --panel: #0f1621;
-  --line: #2b3846;
-  --ink: #f4f2ed;
-  --text: #c3ced5;
-  --quiet: #93a1ad;
+  --ground: #070a10;
+  --panel: #0e1420;
+  --line: #232d3d;
+  --ink: #f5f7fa;
+  --text: #c3ccd8;
+  --quiet: #93a0b2;
   --accent: #ff7a78;
   --attack: #ff6b63;
   --detect: #7ea6ff;
-  --button: #f4f2ed;
-  --on: #0b1119;
+  --button: #f5f7fa;
+  --on: #070a10;
   --way: #ff5a5f;
+  --sky: #15171c;
+  --haze: #56677a;
   --display: "Libre Caslon Condensed Variable", Georgia, serif;
-  --wall-1: #1638a8;
-  --words-1: #ffffff;
-  --lit-1: #0a2fb0;
-  --wall-2: #f58a1f;
-  --words-2: #1a1230;
-  --lit-2: #fb8a22;
-  --wall-3: #0b5a40;
-  --words-3: #ffffff;
-  --lit-3: #005a3c;
-  --wall-4: #8fc3ee;
-  --words-4: #0f2257;
-  --lit-4: #8cc4f4;
-  --wall-5: #f3f1ec;
-  --words-5: #1638a8;
-  --lit-5: #f3f1ec;
   --body: "Hanken Grotesk Variable", system-ui, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(.2,.7,.2,1);
@@ -37,19 +24,20 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --ground: #f3f1ec;
-  --panel: #ffffff;
-  --line: #cfd2dc;
-  --ink: #0f2257;
-  --text: #2b3a63;
-  --quiet: #55608a;
-  --accent: #1638a8;
+  --ground: #ffffff;
+  --panel: #f3f6fa;
+  --line: #d8dee8;
+  --ink: #0b1a38;
+  --text: #38455f;
+  --quiet: #5b6780;
+  --accent: #1b4bc4;
   --attack: #c4202c;
   --detect: #1d4fd0;
-  --button: #1638a8;
+  --button: #0b1a38;
   --on: #ffffff;
   --way: #e5364b;
-  --display: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --sky: #1c53a5;
+  --haze: #5289c4;
 }
 :root:lang(ar) {
   --display: "Kufam Variable", system-ui, sans-serif;

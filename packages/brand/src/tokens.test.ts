@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import tokens, { COLORS, color, THEMES, walls } from "./index.ts";
+import tokens, { COLORS, color, THEMES } from "./index.ts";
 
 /** WCAG contrast ratio of two hex colours. */
 function contrast(a: string, b: string) {
@@ -27,17 +27,12 @@ describe("brand tokens", () => {
       expect(dark).toContain(`--${c.name}: ${c.dark};`);
       expect(light).toContain(`--${c.name}: ${c.light};`);
     }
-    walls.forEach((w, i) => {
-      expect(css).toContain(`--wall-${i + 1}: ${w.wall};`);
-      expect(css).toContain(`--words-${i + 1}: ${w.words};`);
-      expect(css).toContain(`--lit-${i + 1}: ${w.lit};`);
-    });
     for (const [k, v] of Object.entries(tokens.motion)) expect(css).toContain(`--${k}: ${v};`);
   });
 });
 
 describe.each(THEMES)("the %s theme", (theme) => {
-  const { ground, panel, button, on, way, ...rest } = color[theme];
+  const { ground, panel, button, on, way, sky, haze, ...rest } = color[theme];
 
   it.each(["ink", "text", "quiet", "accent", "attack", "detect"] as const)("%s is readable as text", (name) => {
     expect(contrast(rest[name], ground)).toBeGreaterThan(4.5);
@@ -48,11 +43,9 @@ describe.each(THEMES)("the %s theme", (theme) => {
     expect(contrast(on, button)).toBeGreaterThan(4.5);
     expect(contrast(way, ground)).toBeGreaterThan(3);
   });
-});
 
-describe("the painted walls", () => {
-  it.each(walls)("$words is readable on $wall", ({ wall, words, lit }) => {
-    expect(contrast(words, wall)).toBeGreaterThan(4.5);
-    expect(contrast(words, lit)).toBeGreaterThan(4.5);
+  it("shows the white words of a large picture before the picture is there", () => {
+    expect(contrast("#ffffff", sky)).toBeGreaterThan(4.5);
+    expect(contrast("#ffffff", haze)).toBeGreaterThan(3);
   });
 });

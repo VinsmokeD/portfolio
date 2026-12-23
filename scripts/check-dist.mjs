@@ -81,8 +81,7 @@ try {
 if (readFileSync(HASH_FILE, "utf8").trim() !== cvHash(resolve("."), resolve(dist)))
   fail.push("cv.pdf is out of date: run `pnpm build:cv` and commit the result");
 
-// What a page costs. The first number is what every visitor pays: the page's own scripts with all they import, and its
-// styles. The 3D worlds come after that, and only to devices with a graphics card. Sizes are after gzip.
+// What a page costs: its own scripts with all they import, its styles (both after gzip), and each picture by its width.
 const size = (file) => gzipSync(readFileSync(file)).length;
 const sum = (list) => [...list].reduce((n, file) => n + size(file), 0);
 const within = (what, bytes, budget) => {
@@ -105,9 +104,8 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   within(`${f}, scripts`, sum(scripts), 9_000);
   within(`${f}, styles`, sum(linked(/<link rel="stylesheet" href="(\/[^"]+)"/g)), 9_000);
 }
-within("all scripts with the 3D worlds", sum(files.filter((f) => f.endsWith(".js"))), 205_000);
-for (const f of files.filter((f) => /\.(avif|bin)$/.test(f)))
-  within(f, statSync(f).size, /-(wide|tall|small)\./.test(f) ? 125_000 : 490_000);
+for (const f of files.filter((f) => f.endsWith(".avif")))
+  within(f, statSync(f).size, 150 * Number(/-(\d+)\.[^.]+\.avif$/.exec(f)?.[1] ?? 1920));
 
 const sitemaps = readdirSync(dist).filter((f) => /^sitemap-\d+\.xml$/.test(f));
 const writeupsLive = walk(join(dist, "writeups")).some(
@@ -121,4 +119,4 @@ if (fail.length) {
   console.error(fail.map((f) => `✗ ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ ${dist}: at most ${heaviest} bytes of script before the 3D, links and CV good`);
+console.log(`✓ ${dist}: at most ${heaviest} bytes of script, pictures, links and CV good`);

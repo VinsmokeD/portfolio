@@ -1,48 +1,15 @@
 ---
-import { walls } from "@allabadi/brand";
-import { isSecurity, profile } from "@allabadi/content";
 import { facts, type Lang, words } from "../../words.ts";
-import Still from "../Still.astro";
+import Job from "../Job.astro";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const say = words[lang];
-// The demos and the code are in English, also when the page is not.
-const english = lang === "en" ? {} : { hreflang: "en" };
 ---
 <section class="work" id="work" aria-labelledby="work-title">
-  <h2 id="work-title">{say.work}</h2>
-  {
-    facts(lang).projects.map((p, i) => (
-      <article class="job" id={p.id} aria-labelledby={`${p.id}-name`}>
-        <Still name={`wall${(i % walls.length) + 1}`} only="light" />
-        <div class="pane">
-          <h3 id={`${p.id}-name`} data-paint lang="en" dir="ltr">{p.name}</h3>
-          <div class="say">
-            <p class="line">{p.line}</p>
-            {(isSecurity(p.id) || p.public) && (
-              <p class="buttons">
-                {isSecurity(p.id) && (
-                  <a class="button main" href={`/work/${p.id}/`} {...english}>{say.demo}<span class="away">: {p.name}</span></a>
-                )}
-                {p.public && (
-                  <a class="button" href={`${profile.links.github}/${p.repo}`}>{say.code}<span class="away">: {p.name}</span></a>
-                )}
-              </p>
-            )}
-            <details>
-              <summary>{say.more}<span class="away">: {p.name}</span></summary>
-              <p>{p.role}</p>
-              {p.myPart && <p>{p.myPart}</p>}
-              {p.result && <p>{p.result}</p>}
-              <p>{p.details}</p>
-              <p lang="en" dir="ltr">{p.stack.join(", ")}</p>
-            </details>
-          </div>
-        </div>
-      </article>
-    ))
-  }
+  <h2 id="work-title">{words[lang].work}</h2>
+  <div class="jobs">
+    {facts(lang).projects.map((project, i) => <Job project={project} lang={lang} wide={i === 0} />)}
+  </div>
 </section>

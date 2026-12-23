@@ -43,7 +43,7 @@ test("the projects lead to each other and back to the home page", async ({ page 
   await page.goto("/");
   await page.getByRole("link", { name: /^Try the demo.*Parallax$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Parallax" })).toBeVisible();
-  await page.getByRole("link", { name: "SUPERNOVA" }).click();
+  await page.getByRole("link", { name: /^Try the demo.*SUPERNOVA$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "SUPERNOVA" })).toBeVisible();
   await page.getByRole("link", { name: "All projects" }).click();
   await expect(page).toHaveURL(/\/#work$/);

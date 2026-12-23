@@ -1,713 +1,214 @@
-/*
- * The home page. Both themes read the same words. In the dark one they stand in front of a storm; in the light one they
- * are signs on the walls of a street. `live` on the root means the 3D world is running behind the page. scene/day hangs
- * each .pane on its wall then, and says where that wall starts and ends: --above and --below.
- */
+/* The home page: a picture with his name, the projects, his background, and a picture with his address. */
+
+/* What he does comes first, his name under it. The picture never gets so low that the words touch the person in it. */
 .hero {
-  position: relative;
-  min-height: max(100svh, var(--stage));
+  min-height: max(100svh, 38rem);
+}
+.hero .words {
+  padding-top: clamp(5.6rem, 12.5svh, 9rem);
 }
 .hero h1 {
-  display: flex;
-  flex-direction: column;
-  letter-spacing: var(--tight);
-}
-.intro {
-  color: var(--ink);
-  font-weight: 500;
-}
-.intro .buttons {
-  margin-top: 1.5rem;
-}
-.say > * + * {
-  margin-top: 1.1rem;
-}
-.line {
-  color: var(--ink);
-}
-.say summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  list-style: none;
-}
-.say summary::-webkit-details-marker {
-  display: none;
-}
-.say details p {
-  margin-top: 0.7rem;
-}
-.about,
-.contact,
-.job {
-  position: relative;
-}
-.about,
-.contact {
-  isolation: isolate;
-}
-main .still img {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.statement {
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: var(--weight);
-  line-height: var(--lines);
-  letter-spacing: var(--tight);
-  text-wrap: balance;
-}
-.background {
-  position: relative;
-}
-.columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3.2rem clamp(2rem, 4vw, 4.5rem);
-  margin-top: 3rem;
 }
-.columns h3 {
-  margin-bottom: 1.1rem;
+.what {
+  font-size: clamp(2.5rem, min(6.5vw, 10.6svh), 7.4rem);
 }
-.columns ul + h3 {
-  margin-top: 2.4rem;
-}
-.columns li + li {
-  margin-top: 1.2rem;
-}
-.columns :is(strong, span) {
+.what span {
   display: block;
 }
-.columns span {
+/* The same two lines in Arabic, which is set larger and with more air. */
+.what:lang(ar) {
+  font-size: clamp(1.9rem, min(4.6vw, 7.4svh), 5.2rem);
+}
+.who {
+  margin-top: 1.1rem;
+  font-size: clamp(1.45rem, min(2.1vw, 4svh), 2.3rem);
+  line-height: 1.15;
+}
+.hero p {
+  max-width: none;
+  text-wrap: balance;
+  margin-top: 0.7rem;
+  font-size: clamp(1rem, 1.15vw, 1.2rem);
+}
+.hero .buttons {
+  margin-top: 1.5rem;
+}
+
+.background {
+  width: var(--wide);
+  margin-inline: auto;
+  padding-bottom: var(--gap);
+}
+.statement {
+  max-width: 21em;
+  margin-top: 1.6rem;
+  color: var(--ink);
+  font: var(--weight) clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem) / 1.25 var(--display);
+}
+/* A row says what it is about on the left and the rest beside it. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 1.4rem 2rem;
+  padding-top: 2.2rem;
+}
+.statement + .row {
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+.row + .row {
+  margin-top: 2.6rem;
+  border-top: 1px solid var(--line);
+}
+.row ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8rem 2.4rem;
+}
+.row :is(strong, span) {
+  display: block;
+}
+.row span {
   color: var(--quiet);
 }
+.row li p {
+  margin-top: 0.25rem;
+}
+
+.contact .words {
+  align-content: start;
+  gap: 1rem;
+}
+.contact h2 {
+  font-size: clamp(2.9rem, min(7vw, 13svh), 7.4rem);
+}
+/* A low window shows the fruit at the foot of its picture, and the sky above the flowers in the other one. */
+@media (min-aspect-ratio: 16 / 9) {
+  .contact .in-light img {
+    object-position: 50% 75%;
+  }
+  .contact .in-dark img {
+    object-position: 50% 0;
+  }
+}
 .mail {
-  color: var(--ink);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
   font-weight: 500;
 }
 .links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.1rem 1.6rem;
 }
 .links a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--ink);
   font-weight: 600;
-}
-.signature {
-  width: 11rem;
-  margin-inline: var(--edge);
-  color: var(--ink);
 }
 .presence {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
 }
 .presence i {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--quiet);
+  background: currentColor;
 }
 .presence .online {
-  background: #2f9e67;
+  background: #5fd39a;
 }
 .presence .idle {
-  background: #d99a1c;
+  background: #ffc658;
 }
 .presence .dnd {
-  background: var(--attack);
+  background: #ff8a85;
 }
 
-/* ------------------------------------------------------------------ dark: the storm */
-:root[data-theme="dark"] {
-  /* The cloud is bright, so it is a little darker and softer right behind the small text. */
-  --dusk: rgb(10 16 24 / 0.6);
-  --halo: 0 0 0.3em rgb(10 16 24 / 0.75), 0 0 1.2em rgb(10 16 24 / 0.85);
-
-  & .stage .still img {
-    mask-image: linear-gradient(#000 72%, transparent);
-  }
-  & .hero {
-    background: radial-gradient(min(56vw, 56rem) max(25svh, 13rem) at 50% max(34svh, 14rem), var(--dusk), transparent)
-      no-repeat;
-  }
-  & .hero .pane {
-    display: grid;
-    justify-items: center;
-    padding: clamp(6rem, 13.5svh, 9.5rem) 1.25rem 3rem;
-    text-align: center;
-  }
-  /* What he does comes first here, his name under it. */
-  & .what {
-    order: -1;
-    font-size: clamp(2.7rem, min(6.2vw, 11svh), 6.9rem);
-  }
-  & .what span {
-    display: block;
-  }
-  & .who {
-    margin-top: 1.3rem;
-    font-size: clamp(1.6rem, 2.3vw, 2.4rem);
-    line-height: 1.1;
-  }
-  & .intro {
-    margin-top: 0.5rem;
-    font-size: clamp(1.02rem, 1.2vw, 1.2rem);
-    text-shadow: var(--halo);
-  }
-  & .intro span {
-    display: block;
-  }
-  & :is(.intro, .reach) .buttons {
-    justify-content: center;
-    text-shadow: none;
-  }
-  & :is(.work, .background) {
-    width: min(70rem, 100% - 2 * var(--edge));
-    margin-inline: auto;
-  }
-  & .work {
-    padding-top: clamp(4rem, 14vh, 9rem);
-  }
-  & .job {
-    border-top: 1px solid var(--rim);
-  }
-  & .job:first-of-type {
-    margin-top: 2.2rem;
-  }
-  & .job:last-of-type {
-    border-bottom: 1px solid var(--rim);
-  }
-  & .job .pane {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 1rem 1.5rem;
-    padding: 2.2rem 0;
-  }
-  & .job h3 {
-    font-size: clamp(2.1rem, 3.7vw, 3.4rem);
-  }
-  & .line {
-    font-size: 1.1875rem;
-    line-height: 1.5;
-  }
-  & .about {
-    display: flex;
-    align-items: center;
-    min-height: min(92svh, 56rem);
-    margin-top: clamp(4rem, 14vh, 9rem);
-    padding-inline: max(var(--edge), (100% - 70rem) / 2);
-    overflow: clip;
-  }
-  & .about .still img {
-    object-position: 78% 50%;
-    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
-  }
-  & .statement {
-    position: relative;
-    max-width: 15ch;
-    font-size: clamp(2.5rem, 5.6vw, 5.6rem);
-  }
-  & .statement::before {
-    position: absolute;
-    z-index: -1;
-    inset: -60% -45%;
-    background: radial-gradient(closest-side, var(--dusk) 50%, transparent);
-    content: "";
-  }
-  & .background {
-    padding-top: clamp(3rem, 9vh, 6rem);
-  }
-  & .contact {
-    display: flex;
-    flex-direction: column;
-    min-height: 100svh;
-    margin-top: clamp(6rem, 24vh, 15rem);
-  }
-  & .contact .still img {
-    mask-image: linear-gradient(transparent, #000 30%);
-  }
-  & .reach {
-    display: grid;
-    flex: 1;
-    align-content: start;
-    justify-items: center;
-    gap: 1.1rem;
-    padding: clamp(6rem, 15svh, 10rem) var(--edge) 2rem;
-    color: var(--ink);
-    text-align: center;
-    text-shadow: var(--halo);
-  }
-  & .reach::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: radial-gradient(min(56vw, 42rem) max(26svh, 13rem) at 50% max(44svh, 17rem), var(--dusk), transparent)
-      no-repeat;
-    content: "";
-  }
-  & .reach h2 {
-    font-size: clamp(3rem, min(7.4vw, 14svh), 7.6rem);
-  }
-  & .mail {
-    font-size: clamp(1.1rem, 1.7vw, 1.5rem);
-  }
-  & .links {
-    justify-content: center;
-  }
-  /* The person stands in the middle, so the last row keeps to the two corners. */
-  & .end {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: end;
-    justify-content: space-between;
-    padding-inline-end: 3rem;
-    background: linear-gradient(transparent, var(--dusk));
-    color: var(--ink);
-    text-shadow: var(--halo);
-  }
-  & .signature {
-    margin-bottom: 1.4rem;
-  }
-}
-
-/* ------------------------------------------------------------------ light: the street */
-:root[data-theme="light"] {
-  /* Where a wall starts and ends in its picture, and the free space inside it. The world sets the first two itself. */
-  --above: 18.6svh;
-  --below: 16.8svh;
-  --air: clamp(1.2rem, 4.4svh, 3rem);
-
-  & .stage .still img {
-    object-position: 62% 42%;
-  }
-  & :is(.hero, .job) .pane {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: calc(var(--above) + var(--air)) var(--edge) calc(var(--below) + var(--air));
-  }
-  & .hero {
-    display: grid;
-    color: var(--accent);
-  }
-  & .hero h1 {
-    color: var(--accent);
-  }
-  & .who {
-    margin-left: -0.05em;
-    font-size: clamp(3.6rem, min(10.4vw, 18.5svh), 12rem);
-    line-height: 0.92;
-  }
-  & .who span {
-    display: block;
-  }
-  & .what {
-    max-width: 24ch;
-    margin-top: 1.4rem;
-    font: 600 clamp(1.15rem, 1.75vw, 1.9rem) / 1.25 var(--body);
-    letter-spacing: 0;
-  }
-  /* The tree starts at the middle of the window. */
-  & .intro p {
-    max-width: clamp(16rem, 40vw, 26rem);
-    color: var(--accent);
-    font-weight: 600;
-  }
-  & .work > h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  /* The five walls, in page order. scene/day paints them in the same colours. */
-  & .job {
-    --wall: var(--wall-1);
-    --words: var(--words-1);
-    --lit: var(--lit-1);
-    --above: 15.6svh;
-    --below: 12.9svh;
-    z-index: 0;
-    background: var(--wall);
-    color: var(--words);
-  }
-  & .job:nth-of-type(5n + 2) {
-    --wall: var(--wall-2);
-    --words: var(--words-2);
-    --lit: var(--lit-2);
-  }
-  & .job:nth-of-type(5n + 3) {
-    --wall: var(--wall-3);
-    --words: var(--words-3);
-    --lit: var(--lit-3);
-  }
-  & .job:nth-of-type(5n + 4) {
-    --wall: var(--wall-4);
-    --words: var(--words-4);
-    --lit: var(--lit-4);
-  }
-  & .job:nth-of-type(5n) {
-    --wall: var(--wall-5);
-    --words: var(--words-5);
-    --lit: var(--lit-5);
-  }
-  & .job .still img {
-    object-position: 62% 50%;
-  }
-  & .job .pane {
-    height: 100svh;
-  }
-  & .job :is(h3, .line, summary) {
-    color: inherit;
-  }
-  & .job h3 {
-    max-width: 7.4em;
-    font-size: clamp(3rem, min(9vw, 17svh), 10rem);
-    line-height: 0.92;
-  }
-  & .job .say {
-    width: min(35rem, 48vw);
-    max-height: 62%;
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  /* Opened text can be longer than its wall. Then it scrolls, and fades where it goes on. */
-  & .job .say:has(details[open]) {
-    padding-bottom: 1.8rem;
-    mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent);
-  }
-  & .line {
-    font-size: clamp(1.25rem, 1.75vw, 1.65rem);
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  & .job .button {
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px currentColor;
-    color: inherit;
-  }
-  & .job .button:hover {
-    background: color-mix(in srgb, var(--words) 14%, transparent);
-  }
-  & .job .button.main {
-    background: var(--words);
-    box-shadow: none;
-    color: var(--wall);
-  }
-  & .job .button.main:hover {
-    background: color-mix(in srgb, var(--words) 88%, var(--wall));
-  }
-  & .about {
-    min-height: min(100svh, 62rem);
-    padding: clamp(7rem, 17svh, 10rem) var(--edge) 4rem;
-  }
-  /* The leaves start at 0.56 of the picture. Here that is always right of the words. */
-  & .about .still img {
-    --tall: min(100svh, 62rem);
-    object-position: min(0px, max(100vw - 1.778 * var(--tall), 48vw - 0.996 * var(--tall))) 100%;
-  }
-  & .statement {
-    max-width: 14.5ch;
-    color: var(--accent);
-    font-size: clamp(2.35rem, min(5.4vw, 10svh), 6rem);
-  }
-  & .background {
-    padding: clamp(5rem, 10vw, 8rem) var(--edge);
-    background: var(--panel);
-  }
-  & .background :is(h2, h3) {
-    color: var(--accent);
-  }
-  & .contact {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 100svh;
-    overflow: hidden;
-    color: var(--accent);
-  }
-  & .contact .still img {
-    object-position: 70% 50%;
-  }
-  & .reach {
-    display: grid;
-    flex: 1;
-    align-content: center;
-    justify-items: start;
-    gap: 1rem;
-    max-width: 62rem;
-    padding: 21svh var(--edge) 1rem;
-    font-weight: 600;
-  }
-  & .reach h2 {
-    color: var(--accent);
-    font-size: clamp(3.4rem, min(9.6vw, 17svh), 10.5rem);
-  }
-  & .mail {
-    font-size: clamp(1.1rem, 1.9vw, 1.9rem);
-    font-weight: 600;
-  }
-  & .contact :is(.mail, .links a, .signature) {
-    color: var(--accent);
-  }
-  & .end .foot {
-    color: var(--ink);
-  }
-}
-
-/* ------------------------------------------------------------------ the street in 3D */
-:root[data-theme="light"].live {
-  & :is(.hero, .job) .pane {
-    position: fixed;
-    inset: 0;
-    height: 100svh;
-    /* The canvas is as tall as the largest window, the pane as the smallest one. */
-    padding-bottom: calc(var(--below) + 100svh - 100lvh + var(--air));
-    will-change: transform;
-  }
-  & .job {
-    z-index: auto;
-    height: 115svh;
-    background: none;
-    /* The camera rests where a wall starts, so a link to it must stop exactly there. */
-    scroll-margin-top: -6rem;
-  }
-  & .job:last-of-type {
-    height: 100svh;
-  }
-  & .about {
-    min-height: 112svh;
-  }
-  & .background {
-    background: none;
-  }
-  & .contact {
-    height: 100svh;
-  }
-  & :is(.about, .background, .contact) {
-    z-index: 2;
-  }
-  /* The same words are now paint on the wall. They stay here for screen readers, and to be found and copied. */
-  & [data-paint] {
-    color: transparent;
-    transition: color 250ms 850ms;
-  }
-}
-/* Without a world yet, a pane is an ordinary part of the page. */
-:root:not(.live) .pane {
-  transform: none !important;
-}
-
-/* ------------------------------------------------------------------ narrow and upright screens */
-@media (max-width: 60rem) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 47.5rem) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
+  .hero {
+    min-height: max(100svh, 40rem);
   }
-  :root[data-theme="dark"] {
-    & .hero .pane {
-      padding-top: clamp(5.3rem, 12.5svh, 7.5rem);
-    }
-    & .what {
-      font-size: clamp(2.3rem, min(11.4vw, 6.4svh), 4rem);
-    }
-    & .what span {
-      display: inline;
-    }
-    & .who {
-      margin-top: 0.9rem;
-    }
-    & .intro {
-      font-size: 0.97rem;
-      line-height: 1.5;
-    }
-    & .intro .buttons {
-      margin-top: 1.1rem;
-    }
-    & .job .pane {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 1.7rem 0;
-    }
-    & .end {
-      justify-content: center;
-      padding: 0;
-    }
-    & .foot {
-      justify-content: center;
-    }
+  .what {
+    font-size: clamp(2.35rem, min(11.6vw, 7svh), 4.4rem);
+  }
+  .hero p span {
+    display: block;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
   }
   .links {
     gap: 0.1rem 0.8rem;
-    font-size: clamp(0.85rem, 4vw, 1rem);
+    font-size: clamp(0.88rem, 3.9vw, 1rem);
   }
-  /* The picture needs the little room there is. */
-  .end .signature {
-    display: none;
-  }
-}
-@media (max-aspect-ratio: 4 / 5) {
-  :root[data-theme="dark"] {
-    /* The flowers fill the middle here, so the words go above them. */
-    & .about {
-      align-items: flex-start;
-      padding-top: clamp(6.4rem, 17svh, 9rem);
-    }
-    & .about .still img {
-      object-position: 58% 50%;
-    }
-  }
-  :root[data-theme="light"] {
-    --above: 14.3svh;
-    --below: 10.9svh;
-    --air: 1.1rem;
-
-    & .stage .still img {
-      object-position: 50% 75%;
-    }
-    & :is(.hero, .job) .pane {
-      justify-content: flex-start;
-      gap: 0.8rem;
-    }
-    & .who {
-      font-size: clamp(3rem, 17vw, 9rem);
-    }
-    & .what {
-      max-width: none;
-      margin-top: 0.8rem;
-      font-size: clamp(1.05rem, 4.4vw, 1.9rem);
-    }
-    & .intro p {
-      max-width: 26rem;
-      font-size: 0.97rem;
-      line-height: 1.5;
-    }
-    & .intro .buttons {
-      margin-top: 1rem;
-    }
-    & .job {
-      --above: 19.5svh;
-      --below: 10.9svh;
-    }
-    & .job .still img {
-      object-position: 50% 50%;
-    }
-    & .job h3 {
-      font-size: clamp(2.6rem, 12.5vw, 6rem);
-    }
-    & .line {
-      font-size: clamp(1.1rem, 4.6vw, 1.65rem);
-    }
-    & .say > * + * {
-      margin-top: 0.8rem;
-    }
-    & .job .say {
-      width: 100%;
-      max-height: 58%;
-    }
-    /* The tree stands behind the text here, so opened text gets a plain piece of wall. */
-    & .job .say:has(details[open]) {
-      width: calc(100% + 1.6rem);
-      max-height: 68%;
-      margin-inline: -0.8rem;
-      padding-inline: 0.8rem;
-      border-radius: 0.8rem;
-      background: var(--lit);
-    }
-    & .about {
-      background: #eceae6;
-    }
-    & .about .still img {
-      top: auto;
-      height: 62%;
-      object-position: 88% 100%;
-      mask-image: linear-gradient(transparent, #000 24%);
-    }
-    & .reach {
-      align-content: start;
-      gap: 0.7rem;
-      padding-top: calc(var(--above) + var(--air));
-    }
-    & .reach h2 {
-      font-size: clamp(2.6rem, 13.4vw, 8rem);
-    }
-    & .contact .still img {
-      object-position: 50% 75%;
-    }
-  }
-  :root[data-theme="light"].live .about {
-    background: none;
+  .what:lang(ar) {
+    font-size: clamp(1.7rem, min(8.4vw, 5svh), 3.2rem);
   }
 }
-@media (max-height: 45rem) and (min-width: 47.51rem) {
-  :root[data-theme="dark"] {
-    & .hero .pane {
-      padding-top: 5.4rem;
-    }
-    & .what {
-      font-size: min(6vw, 10.2svh);
-    }
-    & .who {
-      margin-top: 0.9rem;
-      font-size: 1.5rem;
-    }
-    & .intro .buttons {
-      margin-top: 1rem;
-    }
-    & .reach {
-      gap: 0.6rem;
-      padding-top: 5.4rem;
-    }
-    & .reach h2 {
-      font-size: min(6.4vw, 11.5svh);
-    }
+/* Upright tablets have the room for larger words. */
+@media (min-width: 47.51rem) and (max-aspect-ratio: 4 / 5) {
+  .what {
+    font-size: 8.6vw;
+  }
+  .what:lang(ar) {
+    font-size: 5.6vw;
+  }
+  .hero p {
+    font-size: 1.2rem;
+  }
+  .hero p span {
+    display: block;
   }
 }
-/* Phones held sideways, and pages at 200% or more: no 3D here (scripts/scene.ts), so the walls grow with their words. */
-@media (max-height: 34rem) {
-  :root[data-theme="light"]:not(.live) {
-    --stage: 28rem;
-
-    & .job .pane {
-      height: auto;
-      min-height: 100svh;
-    }
-    & .job .say {
-      max-height: none;
-    }
+/* On the narrowest phones the words take more lines, and the picture grows with them. */
+@media (max-width: 22rem) {
+  .hero {
+    min-height: max(100svh, 46rem);
   }
 }
-/* The words get the plain part of the picture where there is no room beside the tree. */
-@media (max-width: 47.5rem) and (min-aspect-ratio: 4 / 5) {
-  :root[data-theme="light"] {
-    & :is(.stage, .job) .still img {
-      object-position: 20% 42%;
-    }
-    & .contact .still img {
-      object-position: 0 100%;
-    }
-    & .job .say {
-      width: min(35rem, 62vw);
-    }
+@media (max-width: 34rem) {
+  .row ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+}
+/* On a phone the tall picture is cut at its foot only: the words have all of the sky, and the tree and the person stand whole. */
+@media (max-aspect-ratio: 3 / 5), (max-width: 30rem) {
+  .hero :is(img, canvas) {
+    object-position: 50% 0;
+  }
+}
+/* Small laptops, and phones with the bars of the browser: the words move closer together, so that the tree and the person
+   below them are seen whole. */
+@media (max-height: 48rem) {
+  .hero .words {
+    padding-top: 5.2rem;
+  }
+  .who {
+    margin-top: 0.7rem;
+  }
+  .hero p {
+    margin-top: 0.35rem;
+  }
+  .hero .buttons {
+    margin-top: 1rem;
+  }
+  .contact .words {
+    gap: 0.6rem;
+    padding-top: 5.6rem;
+  }
+  .contact h2 {
+    font-size: clamp(2.9rem, min(7vw, 11svh), 7.4rem);
+  }
+}
+@media (max-height: 48rem) and (min-width: 47.5rem) {
+  .what {
+    font-size: clamp(2.5rem, min(6.5vw, 9.6svh), 7.4rem);
   }
 }
